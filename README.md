@@ -1,9 +1,32 @@
-# CloudBP Scripts
+# CloudBP
 
-Shell scripts for the Azure provisioning of the API de Lançamentos POC (Banco Carrefour).
+CloudBP is a lightweight Bash CLI tool for step-by-step cloud resource provisioning.
+It runs one action at a time: create, inspect, or delete one resource.
+Each application project keeps its own YAML files with parameters and resource names.
 
 The scripts use Bash and the provider CLI. For Azure, that CLI is `az`.
 The tool is CloudBP. It can get more providers later, for example AWS and GCP.
+
+**Core principle:** standardize the provisioning workflow, not the cloud providers' resources.
+
+## Goals
+
+- Reuse scripts and shared functions across projects.
+- Execute one step at a time: provision, inspect, or delete a resource.
+- Separate desired parameters from the values actually used.
+- Pass resource names, endpoints, and identifiers between steps.
+- Support safe reruns by checking the resource in the real cloud environment.
+- Keep provider code separate without making services behave the same.
+- Stay lightweight, portable, and easy to debug.
+
+## Non-goals
+
+CloudBP is **not** a replacement for Terraform, OpenTofu, or Pulumi.
+It does not guarantee the same behavior across clouds.
+It does not keep a full state file or do automatic rollback.
+
+The resource registry does **not** replace a query to the cloud provider.
+A recorded entry does not prove that a resource still exists.
 
 ## Structure
 
@@ -36,6 +59,13 @@ Each application project has its own YAML files, in the folder where you run the
 ├── CloudBP-Vault.yaml       vault values, by stage (read only)
 └── CloudBP-config.yaml      app config and feature flags, by stage (read only)
 ```
+
+| File | Purpose |
+|---|---|
+| `CloudBP.yaml` | Manual parameters and stage values. The scripts only read it. |
+| `CloudBP-Resources.yaml` | Resource names, identifiers, and the values used during provisioning. The scripts read and write it. |
+| `CloudBP-Vault.yaml` | Vault values, by stage. The scripts only read it. |
+| `CloudBP-config.yaml` | App config and feature flags, by stage. The scripts only read it. |
 
 The tool reads these files from the current folder, not from the tool folder.
 Always run the command from the project folder that has the YAML files.
@@ -76,6 +106,15 @@ servicebus storage-account vnet`.
 Each action file is small. It sources its commons file and runs the action,
 so no action lives in the dispatcher.
 
+### Step workflow
+
+1. Resolve the project, provider, and stage (`dev`, `hml`, or `prd`).
+2. Read global defaults and stage values from the YAML files.
+3. Check the real resource in the cloud provider.
+4. Create or reuse the resource.
+5. Verify the result and write the values to `CloudBP-Resources.yaml`.
+6. Later steps and the application templates read those values.
+
 ## Add a new action
 
 1. Create the file `azr/<action>-<resource>.sh` in the `azr` folder.
@@ -100,6 +139,14 @@ so no action lives in the dispatcher.
 3. Create one action file per resource: `aws/create-<resource>.sh`, `aws/delete-<resource>.sh`.
 4. Add the vendor name to `gCLOUDBP_VENDORS` in `cloudbp.sh`.
 5. Keep the provider code inside its folder. Put provider-neutral code in `lib/`.
+
+## Future ideas (not built yet)
+
+- Blueprints: reusable, prefilled starting points for a provider and a workload.
+  A project copies a blueprint, changes the settings, and runs the steps.
+- A `cloudbp init` command to start a project from a blueprint.
+- `status`, `validate`, and `dry-run` commands.
+- A second provider, such as AWS or GCP.
 
 ## Online ways to check the scripts
 

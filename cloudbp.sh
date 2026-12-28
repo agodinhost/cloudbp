@@ -19,8 +19,14 @@
 # Prerequisites: the provider CLI and an authenticated session.
 # For azr: Azure CLI (https://aka.ms/azure-cli) and `az login`.
 # ---------------------------------------------------------------------------
-
-gCLOUDBP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+set -euo pipefail
+gCLOUDBP_HOME="${CLOUDBP_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
+gPROJECT_HOME="${PROJECT_HOME:-$PWD}"
+# Convert Git Bash paths to Windows paths when necessary.
+if command -v cygpath >/dev/null 2>&1; then
+    gCLOUDBP_HOME="$(cygpath -w "${gCLOUDBP_HOME}")"
+    gPROJECT_HOME="$(cygpath -w "${gPROJECT_HOME}")"
+fi
 gCLOUDBP_VENDORS="azr"
 
 usage() {
@@ -30,13 +36,13 @@ usage() {
     printf 'Vendors: %s\n' "${gCLOUDBP_VENDORS}" >&2
     for vendor in ${gCLOUDBP_VENDORS}; do
         resources=""
-        for file in "${gCLOUDBP_DIR}/${vendor}"/create-*.sh; do
+        for file in "${gCLOUDBP_HOME}/${vendor}"/create-*.sh; do
             [[ -f "${file}" ]] || continue
             name="$(basename "${file}" .sh)"
             resources+="${name#create-} "
         done
         resources="${resources% }"
-        printf '  %s resources: %s\n' "${vendor}" "${resources}" >&2
+        printf '%s resources: %s\n' "${vendor}" "${resources}" >&2
     done
 }
 
@@ -46,6 +52,25 @@ gCLOUDBP_RESOURCE="${3:-}"
 gCLOUDBP_VENDOR="${gCLOUDBP_VENDOR,,}"
 gCLOUDBP_ACTION="${gCLOUDBP_ACTION,,}"
 gCLOUDBP_RESOURCE="${gCLOUDBP_RESOURCE,,}"
+
+case "${gCLOUDBP_VENDOR}" in
+    --version)
+        echo "CloudBP 0.1.0"
+        exit 0
+        ;;
+    doctor)
+        echo "Project: ${gPROJECT_HOME}"
+        echo "CloudBP: ${gCLOUDBP_HOME}"
+        echo "Bash: ${BASH_VERSION}"
+
+        if [[ -f "${gPROJECT_HOME}/cloudbp/blueprint.yaml" ]]; then
+            echo "Parameters: FOUND"
+        else
+            echo "Parameters: NOT FOUND"
+        fi
+        exit 0
+        ;;
+esac
 
 if [[ -z "${gCLOUDBP_VENDOR}" || -z "${gCLOUDBP_ACTION}" || -z "${gCLOUDBP_RESOURCE}" ]]; then
     usage
@@ -72,7 +97,7 @@ case "${gCLOUDBP_ACTION}" in
         ;;
 esac
 
-gCLOUDBP_FILE="${gCLOUDBP_DIR}/${gCLOUDBP_VENDOR}/${gCLOUDBP_ACTION}-${gCLOUDBP_RESOURCE}.sh"
+gCLOUDBP_FILE="${gCLOUDBP_HOME}/${gCLOUDBP_VENDOR}/${gCLOUDBP_ACTION}-${gCLOUDBP_RESOURCE}.sh"
 
 if [[ ! -f "${gCLOUDBP_FILE}" ]]; then
     printf "ERROR: vendor '%s' has no '%s' action for resource '%s'.\n" \

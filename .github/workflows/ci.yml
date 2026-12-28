@@ -5,18 +5,6 @@ on:
   pull_request:
 
 jobs:
-  check:
-    runs-on: ubuntu-latest
-    env:
-      TZ: America/Sao_Paulo
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-#      - name: Publish version catalog
-#        run: bash ./gradlew -p xBOM-Java21 publishToMavenLocal
-
   shell-scripts:
     runs-on: ubuntu-latest
 
@@ -28,10 +16,14 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y shellcheck
 
       - name: Lint shell scripts
-        run: cd scripts && shellcheck cloudbp.sh lib/*.sh azr/*.sh azr/commons/*.sh azr/xx/*.sh tests/*.sh
+        run: shellcheck cloudbp.sh lib/*.sh azr/*.sh azr/commons/*.sh azr/xx/*.sh tests/*.sh
 
       - name: Check shell script syntax
-        run: for f in scripts/cloudbp.sh scripts/lib/*.sh scripts/azr/*.sh scripts/azr/commons/*.sh scripts/azr/xx/*.sh; do bash -n "$f"; done
+        run: |
+          set -euo pipefail
+          for f in cloudbp.sh lib/*.sh azr/*.sh azr/commons/*.sh azr/xx/*.sh tests/*.sh; do
+            bash -n "$f"
+          done
 
       - name: Run shell script tests
-        run: bash scripts/tests/shellcheck.test.sh
+        run: bash tests/shellcheck.test.sh

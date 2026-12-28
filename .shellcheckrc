@@ -1,5 +1,6 @@
-# ShellCheck configuration for the scripts folder.
-# Run ShellCheck from this folder:  shellcheck CloudBP.sh lib/*.sh azr/*.sh
+# ShellCheck configuration for this folder.
+# Run ShellCheck from this folder (the repo root):
+#   shellcheck cloudbp.sh lib/*.sh azr/*.sh azr/commons/*.sh azr/xx/*.sh tests/*.sh
 # Online check: https://www.shellcheck.net
 
 # Every script in this folder is Bash.
@@ -8,3 +9,4 @@ shell=bash
 # Follow 'source' calls, such as lib/commons.sh and azr/commons/commons-az.sh.
 external-sources=true
 source-path=SCRIPTDIR
+source-path=.

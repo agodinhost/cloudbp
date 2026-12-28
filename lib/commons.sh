@@ -5,14 +5,19 @@ set -euo pipefail
 # resource IDs such as /subscriptions/<id>/resourceGroups/<rg>/... Pass them through verbatim.
 export MSYS_NO_PATHCONV=1
 
-# Resolve paths relative to this script. The YAML files are in the parent folder.
-gCOMMONS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-gPARAMETERS_FILE="${gCOMMONS_DIR}/CloudBP.yaml"
-gRESOURCES_FILE="${gCOMMONS_DIR}/CloudBP-Resources.yaml"
+# The project YAML files are in the folder where the command runs,
+# not in the tool folder.
+gPROJECT_DIR="$(pwd)"
+gPARAMETERS_FILE="${gPROJECT_DIR}/CloudBP.yaml"
+gRESOURCES_FILE="${gPROJECT_DIR}/CloudBP-Resources.yaml"
+gVAULT_FILE="${gPROJECT_DIR}/CloudBP-Vault.yaml"
+gCONFIG_FILE="${gPROJECT_DIR}/CloudBP-config.yaml"
 # Convert Git Bash paths to Windows paths when necessary.
 if command -v cygpath >/dev/null 2>&1; then
     gPARAMETERS_FILE="$(cygpath -w "${gPARAMETERS_FILE}")"
     gRESOURCES_FILE="$(cygpath -w "${gRESOURCES_FILE}")"
+    gVAULT_FILE="$(cygpath -w "${gVAULT_FILE}")"
+    gCONFIG_FILE="$(cygpath -w "${gCONFIG_FILE}")"
 fi
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -22,6 +27,15 @@ error() { printf '\n### ERROR - %s!' "${*}" >&2; exit 1; }
 warn() { printf '\n==> WARNING - %s' "${*}" >&2; }
 
 log() { printf '\n--> %s' "${*}"; }
+
+# Stops when a project YAML file is missing from the current folder.
+require_project_file() {
+    local file="${1:?File path is required}"
+
+    if [[ ! -f "${file}" ]]; then
+        error "File not found: '${file}'. Run the command from the project folder that has the CloudBP YAML files."
+    fi
+}
 
 # Stops when the stage is not one of the supported values.
 validate_stage() {
@@ -49,6 +63,7 @@ validate_stage() {
 # Reads a YAML property.
 get_resource() {
     local path="${1:?Property path is required}"
+    require_project_file "${gRESOURCES_FILE}"
     yq -r "${path} // \"\"" "${gRESOURCES_FILE}"
 }
 
@@ -69,6 +84,7 @@ set_resource() {
     local path="${1:?Property path is required}"
     local value="${2:?Property value is required}"
 
+    require_project_file "${gRESOURCES_FILE}"
     VALUE="${value}" yq -i \
         "${path} = strenv(VALUE)" \
         "${gRESOURCES_FILE}"
@@ -91,6 +107,7 @@ set_resource_once() {
 # root path, does not uses the stage context.
 del_resource() {
     local path="${1:?Property path is required}"
+    require_project_file "${gRESOURCES_FILE}"
     yq -i "del(${path})" "${gRESOURCES_FILE}"
 }
 
@@ -99,6 +116,7 @@ del_resource() {
 # Reads a YAML property.
 get_parameter() {
     local path="${1}"
+    require_project_file "${gPARAMETERS_FILE}"
     yq -r "${path} // \"\"" "${gPARAMETERS_FILE}"
 }
 
@@ -152,6 +170,8 @@ foreach_parameter() {
     if ! declare -F "${callback}" >/dev/null; then
         error "Callback function not found: ${callback}"
     fi
+
+    require_project_file "${gPARAMETERS_FILE}"
 
     # Read entries preserving YAML declaration order.
     local entries key item

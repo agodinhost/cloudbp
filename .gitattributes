@@ -1,0 +1,5 @@
+# Shell scripts must use LF line endings. CRLF breaks Bash and GitHub Actions.
+*.sh text eol=lf
+
+# Windows command files need CRLF.
+*.cmd text eol=crlf

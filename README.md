@@ -7,18 +7,19 @@ The tool is CloudBP. It can get more providers later, for example AWS and GCP.
 
 ## Structure
 
+This folder is the CloudBP tool. It is independent of the application projects.
+
 ```text
-scripts/
-├── CloudBP.sh               dispatcher: runs one action
+cloudbp/                     the tool folder (can be on the OS PATH)
+├── cloudbp.sh               dispatcher: runs one action
+├── cloudbp.cmd              Windows wrapper for cloudbp.sh
 ├── lib/commons.sh           shared functions, no provider CLI calls
 ├── azr/                     provider folder for Azure
 │   ├── create-<resource>.sh one action file per resource
 │   ├── delete-<resource>.sh one action file per resource
 │   ├── commons/             Azure shared functions
 │   └── xx/                  preparation helpers
-├── CloudBP.yaml             manual parameters (read only)
-├── CloudBP-Resources.yaml   resource registry (read and written)
-├── CloudBP-Vault.yaml       vault names (read only)
+├── CloudBP-PREFIXES.yaml    resource type prefixes
 ├── tests/                   checks that do not need a cloud account
 └── scraps/                  old files that no script uses
 ```
@@ -26,14 +27,44 @@ scripts/
 Every provider has the same shape: `<vendor>/<action>-<resource>.sh` and `<vendor>/commons/`.
 Only `cloudbp.sh` is in the root.
 
+Each application project has its own YAML files, in the folder where you run the command:
+
+```text
+<project>/
+├── CloudBP.yaml             manual parameters (read only)
+├── CloudBP-Resources.yaml   resource registry (read and written)
+├── CloudBP-Vault.yaml       vault values, by stage (read only)
+└── CloudBP-config.yaml      app config and feature flags, by stage (read only)
+```
+
+The tool reads these files from the current folder, not from the tool folder.
+Always run the command from the project folder that has the YAML files.
+
+## Install the tool on the OS PATH
+
+Add the tool folder to `PATH`. On Windows, add the folder that has `cloudbp.cmd`.
+After that you can run `cloudbp` from any project folder.
+
+```cmd
+cloudbp azr create otel
+```
+
+On Linux or macOS, add the folder to `PATH` and call `cloudbp.sh`.
+
+```bash
+cloudbp.sh azr create otel
+```
+
 ## How to run an action
 
 `cloudbp.sh` takes the vendor, the action and the resource.
+Run it from the project folder that has the YAML files.
 
 ```bash
-bash cloudbp.sh azr create otel
-bash cloudbp.sh azr create aca
-bash cloudbp.sh azr delete otel
+cd ../poc-carrefour/scripts
+bash ../../cloudbp/cloudbp.sh azr create otel
+bash ../../cloudbp/cloudbp.sh azr create aca
+bash ../../cloudbp/cloudbp.sh azr delete otel
 ```
 
 Vendors: `azr`.
@@ -50,7 +81,7 @@ so no action lives in the dispatcher.
 1. Create the file `azr/<action>-<resource>.sh` in the `azr` folder.
    The action is `create` or `delete`.
    Start the file with a short `#` comment and the line
-   `# Usage: bash CloudBP.sh azr <action> <resource>`.
+   `# Usage: bash cloudbp.sh azr <action> <resource>`.
 2. Source `commons/commons-az-<resource>.sh` when it exists. Else source `commons/commons-az.sh`.
    Use `source "$(dirname "${BASH_SOURCE[0]}")/commons/commons-az.sh"`.
    These files already source `../../lib/commons.sh`.
@@ -80,7 +111,7 @@ It does three checks:
 
 1. **Lint:** runs ShellCheck on every script.
 2. **Syntax:** runs `bash -n` on every script.
-3. **Tests:** runs `scripts/tests/shellcheck.test.sh`.
+3. **Tests:** runs `tests/shellcheck.test.sh`.
 
 You do not install anything on your machine. GitHub runs the checks.
 
@@ -95,21 +126,21 @@ The site shows common errors, best practices and suggestions for each line.
 This is the same tool that the CI job uses.
 The CI job uses the command line version, so it checks all files together.
 
-ShellCheck reads the file `scripts/.shellcheckrc`.
+ShellCheck reads the file `.shellcheckrc` in the repository root.
 That file tells ShellCheck that these scripts are Bash and how to follow
 `source` calls such as `lib/commons.sh` and `azr/commons/commons-az.sh`.
 
 ## Run the checks on your machine (optional)
 
 You only need Bash and, for lint, ShellCheck.
+Run the commands from the repository root.
 
 ```bash
 # Lint (needs the shellcheck command)
-cd scripts
 shellcheck cloudbp.sh lib/*.sh azr/*.sh azr/commons/*.sh azr/xx/*.sh tests/*.sh
 
 # Syntax check (only Bash)
-for f in cloudbp.sh lib/*.sh azr/*.sh azr/commons/*.sh azr/xx/*.sh; do bash -n "$f"; done
+for f in cloudbp.sh lib/*.sh azr/*.sh azr/commons/*.sh azr/xx/*.sh tests/*.sh; do bash -n "$f"; done
 
 # Tests (only Bash, no Azure account needed)
 bash tests/shellcheck.test.sh
@@ -150,9 +181,10 @@ The test needs ShellCheck and does not touch Azure.
   It sources `lib/commons.sh`.
 - `azr/commons/commons-az-<resource>.sh`: Azure functions for one resource.
   Each one sources `commons-az.sh` and is sourced by its action script.
-- `CloudBP.yaml`: manual parameters. The scripts only read it.
-- `CloudBP-Resources.yaml`: resource registry. The scripts read and write it.
-- `CloudBP-Vault.yaml`: vault names. The scripts only read it.
+- `CloudBP.yaml`: manual parameters, in the project folder. The scripts only read it.
+- `CloudBP-Resources.yaml`: resource registry, in the project folder. The scripts read and write it.
+- `CloudBP-Vault.yaml`: vault values, by stage, in the project folder. The scripts only read it.
+- `CloudBP-config.yaml`: app config and feature flags, by stage, in the project folder. The scripts only read it.
 - `.shellcheckrc`: ShellCheck configuration for this folder.
 - `tests/shellcheck.test.sh`: ShellCheck test for the dispatcher and every script.
 - `scraps/`: old files that no script uses. Do not add new files here.

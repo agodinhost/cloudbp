@@ -6,6 +6,10 @@
 # > cloudbp.sh azr create aca
 # > cloudbp.sh azr delete otel
 #
+# Run it from the project folder. The YAML files (CloudBP.yaml,
+# CloudBP-Resources.yaml, CloudBP-Vault.yaml, CloudBP-config.yaml)
+# are read from the current folder, not from this tool folder.
+#
 # A vendor is a folder with this shape:
 #   <vendor>/<action>-<resource>.sh   one action file per resource
 #   <vendor>/commons/                 shared provider functions
@@ -76,6 +80,16 @@ if [[ ! -f "${gCLOUDBP_FILE}" ]]; then
     usage
     exit 1
 fi
+
+# The YAML files are in the folder where the command runs.
+for gCLOUDBP_YAML in CloudBP.yaml CloudBP-Resources.yaml; do
+    if [[ ! -f "${PWD}/${gCLOUDBP_YAML}" ]]; then
+        printf "ERROR: '%s' not found in the current folder: %s\n" \
+            "${gCLOUDBP_YAML}" "${PWD}" >&2
+        printf 'Run this command from the project folder that has the CloudBP YAML files.\n' >&2
+        exit 1
+    fi
+done
 
 # The action file sources its own commons file and runs the action.
 # shellcheck disable=SC1090

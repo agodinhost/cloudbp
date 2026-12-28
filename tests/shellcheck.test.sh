@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
 # Runs ShellCheck on the dispatcher, the shared lib, and every vendor file.
-# Run from any folder: bash scripts/tests/shellcheck.test.sh
+# Run from any folder: bash tests/shellcheck.test.sh
 # Needs the shellcheck command in PATH.
 # ---------------------------------------------------------------------------
 set -uo pipefail
@@ -18,7 +18,7 @@ cd "${gSCRIPTS_DIR}" || exit 1
 
 # ShellCheck reads .shellcheckrc in the current folder.
 gFILES=(
-    CloudBP.sh
+    cloudbp.sh
 )
 
 shopt -s nullglob

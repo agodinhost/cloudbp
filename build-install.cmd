@@ -1,0 +1,1 @@
+stew install https://github.com/agodinhost/cloudbp/releases/download/v0.1.0/cloudbp-0.1.0.zip

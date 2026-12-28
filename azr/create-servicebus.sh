@@ -1,5 +1,5 @@
-# Creates servicebus. Called by ../CloudBP.sh.
-# Usage: bash CloudBP.sh azr create servicebus
+# Creates servicebus. Called by ../cloudbp.sh.
+# Usage: bash cloudbp.sh azr create servicebus
 source "$(dirname "${BASH_SOURCE[0]}")/commons/commons-az-servicebus.sh"
 
 az_preconditions

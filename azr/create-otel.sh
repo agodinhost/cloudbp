@@ -1,5 +1,5 @@
-# Creates otel. Called by ../CloudBP.sh.
-# Usage: bash CloudBP.sh azr create otel
+# Creates otel. Called by ../cloudbp.sh.
+# Usage: bash cloudbp.sh azr create otel
 source "$(dirname "${BASH_SOURCE[0]}")/commons/commons-az-otel.sh"
 
 az_preconditions

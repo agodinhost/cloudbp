@@ -1,6 +1,6 @@
-# Creates aca. Called by ../CloudBP.sh.
-# Usage: bash CloudBP.sh azr create aca
-# Requires the Log Analytics workspace. Run `bash CloudBP.sh azr create otel` first.
+# Creates aca. Called by ../cloudbp.sh.
+# Usage: bash cloudbp.sh azr create aca
+# Requires the Log Analytics workspace. Run `bash cloudbp.sh azr create otel` first.
 source "$(dirname "${BASH_SOURCE[0]}")/commons/commons-az-aca.sh"
 
 az_preconditions

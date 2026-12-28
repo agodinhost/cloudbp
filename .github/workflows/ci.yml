@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      TZ: America/Sao_Paulo
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Publish version catalog
+        run: bash ./gradlew -p xBOM-Java21 publishToMavenLocal
+
+      - name: Run checks
+        run: bash ./gradlew check
+
+      # reports and test results.
+      - name: Upload Gradle Test Reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gradle-test-reports
+          path: |
+            **/build/reports/checkstyle/**
+            **/build/reports/jacoco/**
+            **/build/reports/pmd/**
+            **/build/reports/spotbugs/**
+            **/build/reports/tests/**
+          retention-days: 7
+          if-no-files-found: warn
+
+  shell-scripts:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install ShellCheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+
+      - name: Lint shell scripts
+        run: cd scripts && shellcheck cloudbp.sh lib/*.sh azr/*.sh azr/commons/*.sh azr/xx/*.sh tests/*.sh
+
+      - name: Check shell script syntax
+        run: for f in scripts/cloudbp.sh scripts/lib/*.sh scripts/azr/*.sh scripts/azr/commons/*.sh scripts/azr/xx/*.sh; do bash -n "$f"; done
+
+      - name: Run shell script tests
+        run: bash scripts/tests/shellcheck.test.sh

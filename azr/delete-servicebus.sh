@@ -1,5 +1,5 @@
-# Deletes servicebus. Called by ../CloudBP.sh.
-# Usage: bash CloudBP.sh azr delete servicebus
+# Deletes servicebus. Called by ../cloudbp.sh.
+# Usage: bash cloudbp.sh azr delete servicebus
 source "$(dirname "${BASH_SOURCE[0]}")/commons/commons-az-servicebus.sh"
 
 az_preconditions

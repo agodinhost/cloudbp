@@ -1,5 +1,5 @@
-# Deletes aca. Called by ../CloudBP.sh.
-# Usage: bash CloudBP.sh azr delete aca
+# Deletes aca. Called by ../cloudbp.sh.
+# Usage: bash cloudbp.sh azr delete aca
 source "$(dirname "${BASH_SOURCE[0]}")/commons/commons-az-aca.sh"
 
 az_preconditions

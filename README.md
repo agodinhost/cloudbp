@@ -24,16 +24,16 @@ scripts/
 ```
 
 Every provider has the same shape: `<vendor>/<action>-<resource>.sh` and `<vendor>/commons/`.
-Only `CloudBP.sh` is in the root.
+Only `cloudbp.sh` is in the root.
 
 ## How to run an action
 
-`CloudBP.sh` takes the vendor, the action and the resource.
+`cloudbp.sh` takes the vendor, the action and the resource.
 
 ```bash
-bash CloudBP.sh azr create otel
-bash CloudBP.sh azr create aca
-bash CloudBP.sh azr delete otel
+bash cloudbp.sh azr create otel
+bash cloudbp.sh azr create aca
+bash cloudbp.sh azr delete otel
 ```
 
 Vendors: `azr`.
@@ -41,7 +41,7 @@ Vendors: `azr`.
 Azure resources: `aca appconfig cosmosdb function keyvault otel resource-group
 servicebus storage-account vnet`.
 
-`CloudBP.sh` reads `azr/<action>-<resource>.sh`.
+`cloudbp.sh` reads `azr/<action>-<resource>.sh`.
 Each action file is small. It sources its commons file and runs the action,
 so no action lives in the dispatcher.
 
@@ -67,7 +67,7 @@ so no action lives in the dispatcher.
 1. Create the folder for the vendor. Example: `aws/`.
 2. Add `aws/commons/` for the shared functions of that vendor.
 3. Create one action file per resource: `aws/create-<resource>.sh`, `aws/delete-<resource>.sh`.
-4. Add the vendor name to `gCLOUDBP_VENDORS` in `CloudBP.sh`.
+4. Add the vendor name to `gCLOUDBP_VENDORS` in `cloudbp.sh`.
 5. Keep the provider code inside its folder. Put provider-neutral code in `lib/`.
 
 ## Online ways to check the scripts
@@ -106,10 +106,10 @@ You only need Bash and, for lint, ShellCheck.
 ```bash
 # Lint (needs the shellcheck command)
 cd scripts
-shellcheck CloudBP.sh lib/*.sh azr/*.sh azr/commons/*.sh azr/xx/*.sh tests/*.sh
+shellcheck cloudbp.sh lib/*.sh azr/*.sh azr/commons/*.sh azr/xx/*.sh tests/*.sh
 
 # Syntax check (only Bash)
-for f in CloudBP.sh lib/*.sh azr/*.sh azr/commons/*.sh azr/xx/*.sh; do bash -n "$f"; done
+for f in cloudbp.sh lib/*.sh azr/*.sh azr/commons/*.sh azr/xx/*.sh; do bash -n "$f"; done
 
 # Tests (only Bash, no Azure account needed)
 bash tests/shellcheck.test.sh
@@ -119,7 +119,7 @@ The test needs ShellCheck and does not touch Azure.
 
 ## Script names
 
-- `CloudBP.sh`: the dispatcher. It checks the arguments and runs one action file.
+- `cloudbp.sh`: the dispatcher. It checks the arguments and runs one action file.
 - `lib/commons.sh`: shared functions without provider CLI calls.
 - `azr/create-<resource>.sh`: create one resource group or one resource.
 - `azr/delete-<resource>.sh`: delete one resource group or one resource.
@@ -141,7 +141,7 @@ The test needs ShellCheck and does not touch Azure.
 
 ## Files
 
-- `CloudBP.sh`: the dispatcher.
+- `cloudbp.sh`: the dispatcher.
 - `lib/commons.sh`: shared functions without provider CLI calls (`error`, `log`, `validate_stage`,
   `get_resource`, `set_resource`, `get_parameter_opt`, `foreach_parameter`, ...).
   It also holds the paths of the YAML files.

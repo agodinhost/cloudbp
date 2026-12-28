@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
-# CloudBP: runs one create or delete action for one cloud provider.
+# cloudbp: runs one create or delete action for one cloud provider.
 #
-# > CloudBP.sh <vendor> <create|delete> <resource>
-# > CloudBP.sh azr create aca
-# > CloudBP.sh azr delete otel
+# > cloudbp.sh <vendor> <create|delete> <resource>
+# > cloudbp.sh azr create aca
+# > cloudbp.sh azr delete otel
 #
 # A vendor is a folder with this shape:
 #   <vendor>/<action>-<resource>.sh   one action file per resource

@@ -1,5 +1,5 @@
-# Deletes cosmosdb. Called by ../CloudBP.sh.
-# Usage: bash CloudBP.sh azr delete cosmosdb
+# Deletes cosmosdb. Called by ../cloudbp.sh.
+# Usage: bash cloudbp.sh azr delete cosmosdb
 source "$(dirname "${BASH_SOURCE[0]}")/commons/commons-az-cosmosdb.sh"
 
 az_preconditions

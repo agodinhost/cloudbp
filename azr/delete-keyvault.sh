@@ -1,5 +1,5 @@
-# Deletes keyvault. Called by ../CloudBP.sh.
-# Usage: bash CloudBP.sh azr delete keyvault
+# Deletes keyvault. Called by ../cloudbp.sh.
+# Usage: bash cloudbp.sh azr delete keyvault
 source "$(dirname "${BASH_SOURCE[0]}")/commons/commons-az-keyvault.sh"
 
 az_preconditions

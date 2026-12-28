@@ -1,5 +1,5 @@
-# Deletes resource-group. Called by ../CloudBP.sh.
-# Usage: bash CloudBP.sh azr delete resource-group
+# Deletes resource-group. Called by ../cloudbp.sh.
+# Usage: bash cloudbp.sh azr delete resource-group
 source "$(dirname "${BASH_SOURCE[0]}")/commons/commons-az-resource-group.sh"
 
 az_preconditions

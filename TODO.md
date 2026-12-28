@@ -34,3 +34,13 @@ TODO: set app config
 TODO: set key vault
   apenas prod?
 
+---
+## VER
+
+- [benjuh/stew](https://github.com/benjuh/stew)  
+  A CLI for creating, storing, and using templates to reduce boilerplate.
+
+- [stew](https://stew.sh/)  
+  An independent package manager for compiled binaries
+
+- li

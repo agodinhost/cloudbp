@@ -15,6 +15,7 @@
 | .json | jq |
 
 - [ ] seleção via prompt, ver interface do stew.
+  - ver selector options abaixo
 
 - [ ] o arquvo blueprint.yaml DEVE definir apenas o que foi provisionado, e a ordem desse provisionamento DEVE ser respeitada.
   - [ ] todos resources devem ter defaults (cheapest as possible).
@@ -54,6 +55,41 @@
 
 - [ ] minha melhor opção, até esse momento, seria fazer um fork da stew e incluir o que preciso.
 - [ ] [Stew, Eget and Install](obsidian://open?vault=OBSIDIAN&file=1-PERSONAL%2FNotes%2Fscaffold%2FStew%2C%20Eget%20and%20Install.md)
+
+- posso, ainda, criar um shell dispatcher padrão na pasta do stew - esse dispatcher apontaria para a pasta home com todos os arquivos do pacote. poderia, inclusive, fazer uma opção "use" para selecionr uma entre várias versões instaladas.
+
+## 2. Selector Options
+
+- gum
+> winget install charmbracelet.gum
+
+```bash
+#!/usr/bin/env bash
+
+RESOURCE="$(gum choose \
+    "CosmosDB" \
+    "Storage" \
+    "ServiceBus" \
+    "ContainerApps")"
+
+echo "Selected resource: ${RESOURCE}"
+
+# confirm
+if gum confirm "Create Azure CosmosDB?"; then
+    echo "Creating..."
+fi
+
+# text input
+APP_NAME="$(gum input --placeholder "Application name")"
+
+# interactive filter
+RESOURCE="$(printf '%s\n' \
+    CosmosDB Storage ServiceBus ContainerApps |
+    gum filter)"
+    
+    
+```
+
 
 ## VER
 

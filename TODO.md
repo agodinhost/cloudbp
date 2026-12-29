@@ -1,24 +1,41 @@
 
-Arquivo	            Estratégia
-.env	              Atualização por chave
-local.settings.json	Atualização com jq
-host.json	          Preferencialmente estático
-provision-XXX.env   Configuração central dos scripts, por stage (dev, hml e prod)
-common.sh	          Funções reutilizáveis
+# TODO
 
-.env	              Bash
-.json	              jq
-.yaml / .yml	      yq
-application.yaml
-do Spring Boot	    Preferencialmente estático
+| Arquivo | Estratégia |
+| --------- | ---- |
+| blueprint.yaml   | Provisionamento dos recursos |
+| templates\*                | Templates preenchidos após 1 |
+| .env                | estático, preenchido com templates |
+| application.yaml | estático, preenchido com templates |
+| host.json          | estático, preenchido com templates |
+| local.settings.json | estático, preenchido com templates |
+| &nbsp;| |
+| .env | Bash |
+| .yaml / .yml | yq |
+| .json | jq |
 
-Também colocaria os arquivos gerados com credenciais no .gitignore, mantendo no Git apenas templates sem segredos.
+- [ ] seleção via prompt, ver interface do stew.
 
-Uma melhoria que considero especialmente importante: não usar os arquivos locais como fonte definitiva do estado dos recursos Azure. Os scripts devem consultar os recursos existentes pelo Azure CLI e atualizar os arquivos com os valores reais.
+- [ ] o arquvo blueprint.yaml DEVE definir apenas o que foi provisionado, e a ordem desse provisionamento DEVE ser respeitada.
+  - [ ] todos resources devem ter defaults (cheapest as possible).
+  - [ ] ver alguma forma de minimamente identificar quem foi provisionado.
 
-Assim, se você executar novamente o provisionamento, os arquivos locais serão sincronizados com a infraestrutura existente.
+- [ ] apresentar recursos provisionados com alguma indicação visual.
 
-renomear hml para qa
+- [ ] incluir o cloud provider na estrutura do blueprint.yaml, use no lugar de app.
+
+- [ ] opção para seleção de templates, incluir no blueprint atual.
+
+- [ ] instalador, deve baixar a última versão do artifactory.
+  - [ ] vejo isso como um projeto a parte, ver 1 abaixo.
+
+- [ ] Também colocaria os arquivos gerados com credenciais no .gitignore, mantendo no Git apenas templates sem segredos.
+
+- [ ] Não usar os arquivos locais como fonte definitiva do estado dos recursos Azure. Os scripts devem consultar os recursos existentes pelo Azure CLI e atualizar os arquivos com os valores reais.
+
+- [ ] Assim, se você executar novamente o provisionamento, os arquivos locais serão sincronizados com a infraestrutura existente.
+
+- [ ] renomear hml para qa
 
 # para ler/gravar arquivos json
 > winget install --id jqlang.jq --exact
@@ -26,21 +43,26 @@ renomear hml para qa
 # para ler/gravar arquivos yaml
 > winget install --id MikeFarah.yq --exact
 
----
-TODO: set app config
-  OU
-  env (quando for local)
+## 1. Instalação
 
-TODO: set key vault
-  apenas prod?
+1. pesquisei com stew e eget, ambos foram escritos para instalar 1 executável em uma pasta já disponibilida no PATH (eles não alteram o PATH). o stew busca um executável REAL no zip e sou forçado a escolher UM dos meus scripts (o stew copia apenas ESSE script selecionado, ignorando TODOS os outros arquivos no zip).
+2. outras opções:
+   1. mise
+   2. stew, eget, inst.
+   3. homebrew (mac), SDKMAN (linux), jEnv, jabba.
+   4. verdaccio para testes local. (ele suporta apenas pacotes npm)
 
----
+- [ ] minha melhor opção, até esse momento, seria fazer um fork da stew e incluir o que preciso.
+- [ ] [Stew, Eget and Install](obsidian://open?vault=OBSIDIAN&file=1-PERSONAL%2FNotes%2Fscaffold%2FStew%2C%20Eget%20and%20Install.md)
+
 ## VER
 
 - [benjuh/stew](https://github.com/benjuh/stew)  
   A CLI for creating, storing, and using templates to reduce boilerplate.
 
 - [stew](https://stew.sh/)  
-  An independent package manager for compiled binaries
+  An independent package manager for compiled binaries.  
+  não atende, é limitado ao github é espera executáveis simples.
 
-- li
+- stewBinPath = C:\Users\agodi\AppData\Local\stew\bin
+- stewPath = C:\Users\agodi\AppData\Local\stew

@@ -14,8 +14,7 @@
 | .yaml / .yml | yq |
 | .json | jq |
 
-- [ ] seleção via prompt, ver interface do stew.
-  - ver selector options abaixo
+- [ ] incluir os arquivos gerados com credenciais no .gitignore, mantendo no Git apenas templates sem segredos.
 
 - [ ] o arquvo blueprint.yaml DEVE definir apenas o que foi provisionado, e a ordem desse provisionamento DEVE ser respeitada.
   - [ ] todos resources devem ter defaults (cheapest as possible).
@@ -25,12 +24,13 @@
 
 - [ ] incluir o cloud provider na estrutura do blueprint.yaml, use no lugar de app.
 
+- [ ] seleção via prompt, ver interface do stew.
+  - ver selector options abaixo
+
 - [ ] opção para seleção de templates, incluir no blueprint atual.
 
 - [ ] instalador, deve baixar a última versão do artifactory.
   - [ ] vejo isso como um projeto a parte, ver 1 abaixo.
-
-- [ ] Também colocaria os arquivos gerados com credenciais no .gitignore, mantendo no Git apenas templates sem segredos.
 
 - [ ] Não usar os arquivos locais como fonte definitiva do estado dos recursos Azure. Os scripts devem consultar os recursos existentes pelo Azure CLI e atualizar os arquivos com os valores reais.
 

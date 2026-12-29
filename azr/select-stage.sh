@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
-# Changes the current stage of the current vendor/provider in registry.yaml.
-# Usage: <stage:dev|hml|prd>
+# Selects the current stage of the current vendor/provider in registry.yaml.
+# Usage: cloudbp.sh select stage <dev|hml|prd>
 # ---------------------------------------------------------------------------
-source "$(dirname "${BASH_SOURCE[0]}")/../../lib/commons.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/commons.sh"
 
-AZR_STAGE="${1:?Usage: <stage:dev|hml|prd>}"
+AZR_STAGE="${1:?Usage: cloudbp.sh select stage <dev|hml|prd>}"
+AZR_STAGE="${AZR_STAGE,,}"
 
-[[ -z "${AZR_STAGE}" ]] && AZR_STAGE=dev
 validate_stage "${AZR_STAGE}"
 
 AZR_VENDOR="$(get_vendor)"

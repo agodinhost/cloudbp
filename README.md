@@ -41,6 +41,7 @@ cloudbp/                     the tool folder (can be on the OS PATH)
 │   ├── create-<resource>.sh one action file per resource
 │   ├── delete-<resource>.sh one action file per resource
 │   ├── setup-<resource>.sh  sets config, features or vault values
+│   ├── select-<target>.sh   selects the stage or the vendor
 │   ├── list-<target>.sh     lists one YAML file
 │   ├── commons/             Azure shared functions
 │   └── xx/                  preparation helpers
@@ -111,6 +112,8 @@ bash ../../cloudbp/cloudbp.sh list vault
 bash ../../cloudbp/cloudbp.sh setup config
 bash ../../cloudbp/cloudbp.sh setup features
 bash ../../cloudbp/cloudbp.sh setup vault
+bash ../../cloudbp/cloudbp.sh select stage dev
+bash ../../cloudbp/cloudbp.sh select vendor azr
 ```
 
 Vendors: `azr`.
@@ -142,6 +145,13 @@ and `create keyvault` first. `setup` uses the current stage as the App Configura
 An empty value for the stage is skipped with a warning. Rerun `setup` after you fill it.
 Values are not printed.
 
+### Select the stage and the vendor
+
+`select` changes the current value in `registry.yaml`. It uses no cloud account.
+
+- `select stage <dev|hml|prd>`: sets `.<vendor>.stage` for the current vendor.
+- `select vendor <vendor>`: sets `app.vendor`. The vendor must exist in `blueprint.yaml`.
+
 ### Step workflow
 
 1. Resolve the project, provider, and stage (`dev`, `hml`, or `prd`).
@@ -154,7 +164,7 @@ Values are not printed.
 ## Add a new action
 
 1. Create the file `azr/<action>-<resource>.sh` in the `azr` folder.
-   The action is `create`, `delete` or `setup`.
+   The action is `create`, `delete`, `setup` or `select`.
    Start the file with a short `#` comment and the line
    `# Usage: bash cloudbp.sh <action> <resource>`.
 2. Source `commons/commons-az-<resource>.sh` when it exists. Else source `commons/commons-az.sh`.
@@ -268,6 +278,8 @@ The test needs ShellCheck and does not touch Azure.
 - `registry.yaml`: resource registry, in the project folder. The scripts read and write it.
 - `vault.yaml`: vault values, by stage, in the project folder. The scripts only read it.
 - `config.yaml`: app config and feature flags, by stage, in the project folder. The scripts only read it.
+- `azr/select-stage.sh`: select the current stage of the current vendor in `registry.yaml`.
+- `azr/select-vendor.sh`: select the current provider in `registry.yaml`.
 - `azr/xx/xx-app-vendor.sh`: change the current provider in `registry.yaml`.
 - `azr/list-registry.sh`: list the provisioned resources for the current vendor and stage
   from `registry.yaml`.

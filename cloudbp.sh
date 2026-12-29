@@ -5,10 +5,12 @@
 # > cloudbp.sh <create|delete> <resource>
 # > cloudbp.sh list <registry|blueprint|config|vault>
 # > cloudbp.sh setup <config|features|vault>
+# > cloudbp.sh select <stage|vendor> <value>
 # > cloudbp.sh create aca
 # > cloudbp.sh delete otel
 # > cloudbp.sh list registry
 # > cloudbp.sh setup config
+# > cloudbp.sh select stage dev
 #
 # The current provider comes from app.vendor in registry.yaml.
 # Run it from the project folder. The YAML files (blueprint.yaml,
@@ -40,6 +42,7 @@ usage() {
     printf 'Usage: %s <create|delete> <resource>\n' "$(basename "${0}")" >&2
     printf '       %s list <target>\n' "$(basename "${0}")" >&2
     printf '       %s setup <resource>\n' "$(basename "${0}")" >&2
+    printf '       %s select <stage|vendor> <value>\n' "$(basename "${0}")" >&2
     printf 'Vendors: %s\n' "${gCLOUDBP_VENDORS}" >&2
     for vendor in ${gCLOUDBP_VENDORS}; do
         resources=""
@@ -66,6 +69,14 @@ usage() {
         done
         lists="${lists% }"
         printf '%s setup resources: %s\n' "${vendor}" "${lists}" >&2
+        lists=""
+        for file in "${gCLOUDBP_HOME}/${vendor}"/select-*.sh; do
+            [[ -f "${file}" ]] || continue
+            name="$(basename "${file}" .sh)"
+            lists+="${name#select-} "
+        done
+        lists="${lists% }"
+        printf '%s select targets: %s\n' "${vendor}" "${lists}" >&2
     done
 }
 
@@ -99,10 +110,10 @@ if [[ -z "${gCLOUDBP_ACTION}" ]]; then
 fi
 
 case "${gCLOUDBP_ACTION}" in
-    create|delete|list|setup)
+    create|delete|list|setup|select)
         ;;
     *)
-        printf "ERROR: unknown action '%s'. Use 'create', 'delete', 'list' or 'setup'.\n" "${gCLOUDBP_ACTION}" >&2
+        printf "ERROR: unknown action '%s'. Use 'create', 'delete', 'list', 'setup' or 'select'.\n" "${gCLOUDBP_ACTION}" >&2
         usage
         exit 1
         ;;
@@ -151,6 +162,17 @@ if [[ ! -f "${gCLOUDBP_FILE}" ]]; then
         "${gCLOUDBP_VENDOR}" "${gCLOUDBP_ACTION}" "${gCLOUDBP_RESOURCE}" >&2
     usage
     exit 1
+fi
+
+# The select action takes the new value as the third argument:
+# cloudbp.sh select stage dev. The action file reads it as $1.
+if [[ "${gCLOUDBP_ACTION}" == "select" ]]; then
+    gCLOUDBP_VALUE="${3:-}"
+    if [[ -z "${gCLOUDBP_VALUE}" ]]; then
+        usage
+        exit 1
+    fi
+    set -- "${gCLOUDBP_VALUE}"
 fi
 
 # The action file sources its own commons file and runs the action.

@@ -22,7 +22,7 @@
 
 - [ ] apresentar recursos provisionados com alguma indicação visual.
 
-- [ ] incluir o cloud provider na estrutura do blueprint.yaml, use no lugar de app.
+- [x] incluir o cloud provider na estrutura do blueprint.yaml, use no lugar de app.
 
 - [ ] seleção via prompt, ver interface do stew.
   - ver selector options abaixo

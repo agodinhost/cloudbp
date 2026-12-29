@@ -154,8 +154,9 @@ resolve_value_ref() {
     get_registry ".${vendor}.${stage}.${path}"
 }
 
-# Prints the leaf entries of a YAML stage block, one "key<TAB>value" per line.
+# Prints the leaf entries of a YAML stage block, one "key<TAB>value<TAB>description" per line.
 # A stage key overrides the value key. An entry without a value prints an empty value.
+# A leaf without a description inherits the description of the nearest parent block.
 # Parameters: YAML file, JSON path array (example: '["azr","config"]'), stage.
 yaml_stage_entries() {
     local file="${1:?File path is required}"
@@ -173,33 +174,28 @@ yaml_stage_entries() {
                 false
             end;
 
-        def resolve($stage):
-            if type != "object" then .
-            elif isleaf then
-                if has($stage) and .[$stage] != null then .[$stage]
-                elif has("value") then .value
-                else null
-                end
-            else
-                with_entries(
-                    select(.key as $k | ["description", "dev", "hml", "prd"] | index($k) | not)
-                    | .value |= resolve($stage)
-                )
-            end;
-
-        def flat($p):
-            if type == "object" then
-                to_entries[]
+        def flat($p; $stage; $d):
+            if type == "object" and (isleaf | not) then
+                (if has("description") then .description else $d end) as $nd
+                | to_entries[]
+                | select(.key as $k | ["description", "dev", "hml", "prd"] | index($k) | not)
                 | .key as $k
                 | .value
-                | flat(if $p == "" then $k else "\($p).\($k)" end)
+                | flat(if $p == "" then $k else "\($p).\($k)" end; $stage; $nd)
             else
-                "\($p)\t\(if . == null then "" else . end)"
+                (if type == "object" and has("description") then .description else $d end) as $dd
+                | (if type == "object" then
+                      (if has($stage) and .[$stage] != null then .[$stage]
+                       elif has("value") then .value
+                       else null
+                       end)
+                   else .
+                   end) as $v
+                | "\($p)\t\(if $v == null then "" else $v end)\t\(if $dd == null then "" else $dd end)"
             end;
 
         (getpath($p) // {})
-        | resolve($s)
-        | flat("")
+        | flat(""; $s; null)
     ' | tr -d '\r'
 }
 

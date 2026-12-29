@@ -23,7 +23,7 @@ ENTRIES="$(yaml_stage_entries "${gCONFIG_FILE}" "[\"${AZR_VENDOR}\",\"features\"
 SET_COUNT=0
 SKIP_COUNT=0
 
-while IFS=$'\t' read -r KEY VALUE; do
+while IFS=$'\t' read -r KEY VALUE DESCRIPTION; do
     [[ -z "${KEY}" ]] && continue
     case "${VALUE,,}" in
         true|false)
@@ -40,7 +40,7 @@ while IFS=$'\t' read -r KEY VALUE; do
             ;;
     esac
     log "Setting feature '${KEY}' = ${VALUE} (label '${gAZ_STAGE}') ..."
-    az_appconfig_set_feature "${AZR_APPCONFIG}" "${KEY}" "${VALUE}" "${gAZ_STAGE}"
+    az_appconfig_set_feature "${AZR_APPCONFIG}" "${KEY}" "${VALUE}" "${gAZ_STAGE}" "${DESCRIPTION}"
     SET_COUNT=$((SET_COUNT + 1))
 done <<< "${ENTRIES}"
 

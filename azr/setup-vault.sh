@@ -22,7 +22,7 @@ ENTRIES="$(yaml_stage_entries "${gVAULT_FILE}" "[\"${AZR_VENDOR}\",\"vault\"]" "
 SET_COUNT=0
 SKIP_COUNT=0
 
-while IFS=$'\t' read -r KEY VALUE; do
+while IFS=$'\t' read -r KEY VALUE _; do
     [[ -z "${KEY}" ]] && continue
     VALUE="$(resolve_value_ref "${VALUE}")"
     if [[ -z "${VALUE}" ]]; then

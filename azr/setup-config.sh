@@ -23,7 +23,7 @@ ENTRIES="$(yaml_stage_entries "${gCONFIG_FILE}" "[\"${AZR_VENDOR}\",\"config\"]"
 SET_COUNT=0
 SKIP_COUNT=0
 
-while IFS=$'\t' read -r KEY VALUE; do
+while IFS=$'\t' read -r KEY VALUE DESCRIPTION; do
     [[ -z "${KEY}" ]] && continue
     VALUE="$(resolve_value_ref "${VALUE}")"
     if [[ -z "${VALUE}" ]]; then
@@ -32,7 +32,7 @@ while IFS=$'\t' read -r KEY VALUE; do
         continue
     fi
     log "Setting config '${KEY}' (label '${gAZ_STAGE}') ..."
-    az_appconfig_set_kv "${AZR_APPCONFIG}" "${KEY}" "${VALUE}" "${gAZ_STAGE}"
+    az_appconfig_set_kv "${AZR_APPCONFIG}" "${KEY}" "${VALUE}" "${gAZ_STAGE}" "${DESCRIPTION}"
     SET_COUNT=$((SET_COUNT + 1))
 done <<< "${ENTRIES}"
 

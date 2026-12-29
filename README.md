@@ -131,8 +131,10 @@ and `create keyvault` first. `setup` uses the current stage as the App Configura
   The key is the item path, for example `cosmosdb.connection`.
   A stage value overrides the `value` key. A value like `@resources:cosmosdb.endpoint`
   is read from `registry.yaml` for the current vendor and stage.
+  The `description` key sets the key description. A nested item without a description
+  uses the description of the nearest parent block.
 - `setup features`: sets each item under `<vendor>.features` as a feature flag.
-  The value is `true` or `false`.
+  The value is `true` or `false`. The `description` key sets the feature description.
 - `setup vault`: sets each item under `<vendor>.vault` as a Key Vault secret.
   A stage value overrides the `value` key. Underscores in key names become `-`,
   because Key Vault secret names allow only letters, digits and dashes.

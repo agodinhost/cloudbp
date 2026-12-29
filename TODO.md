@@ -36,7 +36,11 @@
 
 - [ ] Assim, se você executar novamente o provisionamento, os arquivos locais serão sincronizados com a infraestrutura existente.
 
-- [ ] renomear hml para qa
+- [ ] renomear hml para qa.
+
+- [ ] incluir uma opção para exibir TODOS comandos executados.
+
+- [ ] esses scripts são prova de conceito. A versão final DEVE ser em golang, em um único executável - para não depender do bash e facilitar a distribuição.
 
 # para ler/gravar arquivos json
 > winget install --id jqlang.jq --exact

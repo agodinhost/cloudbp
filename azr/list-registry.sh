@@ -1,20 +1,16 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
 # Lists the resources provisioned in registry.yaml.
-# Usage: list-resources.sh
+# Usage: cloudbp.sh list registry
 # Reads the current vendor and its current stage from registry.yaml.
 # ---------------------------------------------------------------------------
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/commons.sh"
 
 require_project_file "${gREGISTRY_FILE}"
 
-# Current vendor from registry.yaml.
 AZR_VENDOR="$(get_vendor)"
 AZR_VENDOR="${AZR_VENDOR,,}"
-
-# Current stage of the vendor from registry.yaml. Else 'dev'.
-AZR_STAGE="$(get_registry ".${AZR_VENDOR}.stage")"
-AZR_STAGE="${AZR_STAGE:-dev}"
+AZR_STAGE="$(get_stage)"
 validate_stage "${AZR_STAGE}"
 
 if ! yq -e ".[\"${AZR_VENDOR}\"][\"${AZR_STAGE}\"] | tag == \"!!map\"" \

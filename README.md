@@ -91,7 +91,8 @@ cloudbp.sh create otel
 ## How to run an action
 
 `cloudbp.sh` takes the action and the resource. The action is `create`,
-`delete` or `list`. `list` takes no other parameters.
+`delete` or `list`. For `list`, the resource is the target to list:
+`registry`, `blueprint`, `config` (config values and feature flags) or `vault` (vault key names).
 The current vendor comes from `app.vendor` in `registry.yaml`.
 Run it from the project folder that has the YAML files.
 
@@ -100,7 +101,10 @@ cd ../poc-carrefour/cloudbp
 bash ../../cloudbp/cloudbp.sh create otel
 bash ../../cloudbp/cloudbp.sh create aca
 bash ../../cloudbp/cloudbp.sh delete otel
-bash ../../cloudbp/cloudbp.sh list
+bash ../../cloudbp/cloudbp.sh list registry
+bash ../../cloudbp/cloudbp.sh list blueprint
+bash ../../cloudbp/cloudbp.sh list config
+bash ../../cloudbp/cloudbp.sh list vault
 ```
 
 Vendors: `azr`.
@@ -109,7 +113,7 @@ Azure resources: `aca appconfig cosmosdb function keyvault otel resource-group
 servicebus storage-account vnet`.
 
 `cloudbp.sh` reads `<vendor>/<action>-<resource>.sh`.
-For the `list` action, it runs `<vendor>/list-resources.sh`.
+For `list`, it reads `<vendor>/list-<target>.sh`.
 Each action file is small. It sources its commons file and runs the action,
 so no action lives in the dispatcher.
 
@@ -240,8 +244,13 @@ The test needs ShellCheck and does not touch Azure.
 - `vault.yaml`: vault values, by stage, in the project folder. The scripts only read it.
 - `config.yaml`: app config and feature flags, by stage, in the project folder. The scripts only read it.
 - `azr/xx/xx-app-vendor.sh`: change the current provider in `registry.yaml`.
-- `azr/list-resources.sh`: list the provisioned resources for the current vendor and stage
+- `azr/list-registry.sh`: list the provisioned resources for the current vendor and stage
   from `registry.yaml`.
+- `azr/list-blueprint.sh`: list the blueprint values for the current vendor and stage
+  from `blueprint.yaml`. A stage value overrides the vendor default.
+- `azr/list-config.sh`: list the config values and feature flags for the current vendor and stage
+  from `config.yaml`. A stage value overrides the `value` key.
+- `azr/list-vault.sh`: list the vault key names for the current vendor from `vault.yaml`.
 - `.shellcheckrc`: ShellCheck configuration for this folder.
 - `tests/shellcheck.test.sh`: ShellCheck test for the dispatcher and every script.
 - `scraps/`: old files that no script uses. Do not add new files here.

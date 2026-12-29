@@ -119,9 +119,21 @@ get_vendor() {
     local vendor="${gCLOUDBP_VENDOR:-}"
 
     if [[ -z "${vendor}" ]]; then
-        vendor="$(get_registry_required '.app.vendor')"
+        vendor="$(get_registry '.app.vendor')"
+        if [[ -z "${vendor}" ]]; then
+            error "REQUIRED REGISTRY property is missing: '.app.vendor'"
+        fi
     fi
     printf '%s\n' "${vendor}"
+}
+
+# Reads the current stage of the current vendor from the registry. Else 'dev'.
+get_stage() {
+    local vendor stage
+
+    vendor="$(get_vendor)"
+    stage="$(get_registry ".${vendor}.stage")"
+    printf '%s\n' "${stage:-dev}"
 }
 
 # Reads a YAML property.

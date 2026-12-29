@@ -16,7 +16,7 @@ az_cosmosdb_set_endpoint() {
         error "Could not read the Cosmos DB ENDPOINT of '${COSMOSDB_NAME}'."
     fi
     printf ' OK.'
-    az_set_resource "cosmosdb.endpoint" "${COSMOSDB_ENDPOINT}"
+    az_set_registry "cosmosdb.endpoint" "${COSMOSDB_ENDPOINT}"
 
     log "Reading the Cosmos DB KEY of '${COSMOSDB_NAME}' ..."
     COSMOSDB_KEY="$(az cosmosdb keys list \
@@ -28,19 +28,19 @@ az_cosmosdb_set_endpoint() {
         error "Could not read the Cosmos DB KEY of '${COSMOSDB_NAME}'."
     fi
     printf ' OK.'
-    az_set_resource "cosmosdb.key" "${COSMOSDB_KEY}"
+    az_set_registry "cosmosdb.key" "${COSMOSDB_KEY}"
 }
 
 az_cosmosdb_account_create() {
     local COSMOSDB_NAME="${1}"
 
     local CAPACITY_MODE CONSISTENCY_LEVEL
-    CAPACITY_MODE="$(get_parameter_opt "cosmosdb.capacityMode" "Provisioned")"
-    CONSISTENCY_LEVEL="$(get_parameter_opt "cosmosdb.consistencyLevel" "Session")"
+    CAPACITY_MODE="$(get_blueprint_opt "cosmosdb.capacityMode" "Provisioned")"
+    CONSISTENCY_LEVEL="$(get_blueprint_opt "cosmosdb.consistencyLevel" "Session")"
 
     local ACCOUNT_PATH ACCOUNT_JSON
     ACCOUNT_PATH="$(az_parameter_path "cosmosdb.account")"
-    ACCOUNT_JSON="$(yq -o=json -I=0 "${ACCOUNT_PATH} // {}" "${gPARAMETERS_FILE}")"
+    ACCOUNT_JSON="$(yq -o=json -I=0 "${ACCOUNT_PATH} // {}" "${gBLUEPRINT_FILE}")"
 
     local args=()
     local arg
@@ -68,7 +68,7 @@ az_cosmosdb_account_create() {
         "${args[@]}" \
         --output none
     printf ' CREATED.'
-    az_set_resource "cosmosdb.name" "${COSMOSDB_NAME}"
+    az_set_registry "cosmosdb.name" "${COSMOSDB_NAME}"
     az_cosmosdb_set_endpoint "${COSMOSDB_NAME}"
 }
 
@@ -76,8 +76,8 @@ az_cosmosdb_database_ensure() {
     local COSMOSDB_NAME="${1}"
 
     local CAPACITY_MODE COSMOSDB_DATABASE
-    CAPACITY_MODE="$(get_parameter_opt "cosmosdb.capacityMode" "Provisioned")"
-    COSMOSDB_DATABASE="$(get_parameter_opt "cosmosdb.database.name")"
+    CAPACITY_MODE="$(get_blueprint_opt "cosmosdb.capacityMode" "Provisioned")"
+    COSMOSDB_DATABASE="$(get_blueprint_opt "cosmosdb.database.name")"
 
     log "Checking the Cosmos DB Database '${COSMOSDB_DATABASE}' ..."
     if az_resource_exists az cosmosdb sql database show \
@@ -89,7 +89,7 @@ az_cosmosdb_database_ensure() {
 
     local DB_PATH DB_JSON
     DB_PATH="$(az_parameter_path "cosmosdb.database")"
-    DB_JSON="$(yq -o=json -I=0 "${DB_PATH} // {}" "${gPARAMETERS_FILE}")"
+    DB_JSON="$(yq -o=json -I=0 "${DB_PATH} // {}" "${gBLUEPRINT_FILE}")"
 
     local SKIP_KEYS="name,containers"
     if [[ "${CAPACITY_MODE,,}" == "serverless" ]]; then
@@ -111,7 +111,7 @@ az_cosmosdb_database_ensure() {
         "${args[@]}" \
         --output none
     printf ' CREATED.'
-    az_set_resource "cosmosdb.database.name" "${COSMOSDB_DATABASE}"
+    az_set_registry "cosmosdb.database.name" "${COSMOSDB_DATABASE}"
 }
 
 # Creates one container when it does not exist.
@@ -134,7 +134,7 @@ az_cosmosdb_container_ensure() {
     fi
 
     local CAPACITY_MODE
-    CAPACITY_MODE="$(get_parameter_opt "cosmosdb.capacityMode" "Provisioned")"
+    CAPACITY_MODE="$(get_blueprint_opt "cosmosdb.capacityMode" "Provisioned")"
 
     local SKIP_KEYS="name,lease,indexingMode,indexingPolicy"
     if [[ "${CAPACITY_MODE,,}" == "serverless" ]]; then
@@ -176,7 +176,7 @@ az_cosmosdb_container_ensure() {
         "${args[@]}" \
         --output none
     printf ' CREATED.'
-    az_set_resource "${STATE_PATH}" "${COSMOSDB_CONTAINER}"
+    az_set_registry "${STATE_PATH}" "${COSMOSDB_CONTAINER}"
 }
 
 az_cosmosdb_container_create() {
@@ -229,10 +229,10 @@ az_cosmosdb_containers_ensure() {
     local COSMOSDB_NAME="${1}"
 
     local COSMOSDB_DATABASE CONTAINERS_PATH
-    COSMOSDB_DATABASE="$(get_parameter_opt "cosmosdb.database.name")"
+    COSMOSDB_DATABASE="$(get_blueprint_opt "cosmosdb.database.name")"
     CONTAINERS_PATH="$(az_parameter_path "cosmosdb.database.containers")"
 
-    foreach_parameter \
+    foreach_blueprint \
         "${CONTAINERS_PATH}" \
         az_cosmosdb_container_create \
         "${COSMOSDB_NAME}" \
@@ -253,8 +253,8 @@ az_cosmosdb_create() {
 
     # Record the ENDPOINT and the KEY when they are missing, for example when the
     # account was created outside these scripts.
-    if [[ -z "$(az_get_resource "cosmosdb.endpoint")" ]] ||
-        [[ -z "$(az_get_resource "cosmosdb.key")" ]]; then
+    if [[ -z "$(az_get_registry "cosmosdb.endpoint")" ]] ||
+        [[ -z "$(az_get_registry "cosmosdb.key")" ]]; then
         az_cosmosdb_set_endpoint "${COSMOSDB_NAME}"
     fi
 
@@ -276,7 +276,7 @@ az_cosmosdb_delete() {
             --output none
         printf " DELETED."
     fi
-    az_del_resource "cosmosdb"
+    az_del_registry "cosmosdb"
 }
 
 # EOF

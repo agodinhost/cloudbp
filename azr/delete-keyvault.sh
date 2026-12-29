@@ -1,13 +1,13 @@
 # Deletes keyvault. Called by ../cloudbp.sh.
-# Usage: bash cloudbp.sh azr delete keyvault
+# Usage: bash cloudbp.sh delete keyvault
 source "$(dirname "${BASH_SOURCE[0]}")/commons/commons-az-keyvault.sh"
 
 az_preconditions
-resources_load_rg
+az_registry_load_rg
 
-AZR_KEYVAULT="$(az_get_resource "keyvault.name")"
+AZR_KEYVAULT="$(az_get_registry "keyvault.name")"
 if [[ -z "${AZR_KEYVAULT}" ]]; then
-    log "Key Vault NOT FOUND in CloudBP-Resources.yaml - NOTHING TO DELETE"
+    log "Key Vault NOT FOUND in registry.yaml - NOTHING TO DELETE"
 else
     az_keyvault_delete "${AZR_KEYVAULT}"
 fi

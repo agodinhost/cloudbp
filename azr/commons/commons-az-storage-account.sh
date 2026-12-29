@@ -17,7 +17,7 @@ az_storageaccount_set_endpoint() {
         error "Could not read the Storage Account CONNECTION string of '${SA_NAME}'."
     fi
     printf ' OK.'
-    az_set_resource "sa.connection" "${SA_CONNECTION}"
+    az_set_registry "sa.connection" "${SA_CONNECTION}"
 }
 
 # Validates the Azure Storage Account naming rules.
@@ -87,10 +87,10 @@ az_storageaccount_create() {
     fi
 
     # Record the name and the connection string also when the account already exists.
-    if [[ -z "$(az_get_resource "sa.name")" ]]; then
-        az_set_resource "sa.name" "${SA_NAME}"
+    if [[ -z "$(az_get_registry "sa.name")" ]]; then
+        az_set_registry "sa.name" "${SA_NAME}"
     fi
-    if [[ -z "$(az_get_resource "sa.connection")" ]]; then
+    if [[ -z "$(az_get_registry "sa.connection")" ]]; then
         az_storageaccount_set_endpoint "${SA_NAME}"
     fi
 }
@@ -110,7 +110,7 @@ az_storageaccount_delete() {
             --yes
         printf " DELETED."
     fi
-    az_del_resource "sa"
+    az_del_registry "sa"
 }
 
 # EOF

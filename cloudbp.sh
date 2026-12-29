@@ -1,17 +1,21 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
-# cloudbp: runs one create or delete action for one cloud provider.
+# cloudbp: runs one action for the current cloud provider.
 #
-# > cloudbp.sh <vendor> <create|delete> <resource>
-# > cloudbp.sh azr create aca
-# > cloudbp.sh azr delete otel
+# > cloudbp.sh <create|delete> <resource>
+# > cloudbp.sh list
+# > cloudbp.sh create aca
+# > cloudbp.sh delete otel
+# > cloudbp.sh list
 #
-# Run it from the project folder. The YAML files (CloudBP.yaml,
-# CloudBP-Resources.yaml, CloudBP-Vault.yaml, CloudBP-config.yaml)
+# The current provider comes from app.vendor in registry.yaml.
+# Run it from the project folder. The YAML files (blueprint.yaml,
+# registry.yaml, vault.yaml, config.yaml)
 # are read from the current folder, not from this tool folder.
 #
-# A vendor is a folder with this shape:
+# The action file lives in the provider folder:
 #   <vendor>/<action>-<resource>.sh   one action file per resource
+#   <vendor>/list-resources.sh        the list action
 #   <vendor>/commons/                 shared provider functions
 #
 # To add a vendor: create the folder, then add its name to gCLOUDBP_VENDORS.
@@ -32,7 +36,8 @@ gCLOUDBP_VENDORS="azr"
 usage() {
     local vendor resources file name
 
-    printf 'Usage: %s <vendor> <create|delete> <resource>\n' "$(basename "${0}")" >&2
+    printf 'Usage: %s <create|delete> <resource>\n' "$(basename "${0}")" >&2
+    printf '       %s list\n' "$(basename "${0}")" >&2
     printf 'Vendors: %s\n' "${gCLOUDBP_VENDORS}" >&2
     for vendor in ${gCLOUDBP_VENDORS}; do
         resources=""
@@ -46,14 +51,12 @@ usage() {
     done
 }
 
-gCLOUDBP_VENDOR="${1:-}"
-gCLOUDBP_ACTION="${2:-}"
-gCLOUDBP_RESOURCE="${3:-}"
-gCLOUDBP_VENDOR="${gCLOUDBP_VENDOR,,}"
+gCLOUDBP_ACTION="${1:-}"
+gCLOUDBP_RESOURCE="${2:-}"
 gCLOUDBP_ACTION="${gCLOUDBP_ACTION,,}"
 gCLOUDBP_RESOURCE="${gCLOUDBP_RESOURCE,,}"
 
-case "${gCLOUDBP_VENDOR}" in
+case "${gCLOUDBP_ACTION}" in
     --version)
         echo "CloudBP 0.1.0"
         exit 0
@@ -63,7 +66,7 @@ case "${gCLOUDBP_VENDOR}" in
         echo "CloudBP: ${gCLOUDBP_HOME}"
         echo "Bash: ${BASH_VERSION}"
 
-        if [[ -f "${gPROJECT_HOME}/cloudbp/blueprint.yaml" ]]; then
+        if [[ -f "${gPROJECT_HOME}/blueprint.yaml" ]]; then
             echo "Parameters: FOUND"
         else
             echo "Parameters: NOT FOUND"
@@ -72,42 +75,34 @@ case "${gCLOUDBP_VENDOR}" in
         ;;
 esac
 
-if [[ -z "${gCLOUDBP_VENDOR}" || -z "${gCLOUDBP_ACTION}" || -z "${gCLOUDBP_RESOURCE}" ]]; then
+if [[ -z "${gCLOUDBP_ACTION}" ]]; then
     usage
     exit 1
 fi
-
-case " ${gCLOUDBP_VENDORS} " in
-    *" ${gCLOUDBP_VENDOR} "*)
-        ;;
-    *)
-        printf "ERROR: unknown vendor '%s'.\n" "${gCLOUDBP_VENDOR}" >&2
-        usage
-        exit 1
-        ;;
-esac
 
 case "${gCLOUDBP_ACTION}" in
     create|delete)
+        if [[ -z "${gCLOUDBP_RESOURCE}" ]]; then
+            usage
+            exit 1
+        fi
+        ;;
+    list)
+        if [[ -n "${gCLOUDBP_RESOURCE}" ]]; then
+            printf "ERROR: the 'list' action takes no other parameters.\n" >&2
+            usage
+            exit 1
+        fi
         ;;
     *)
-        printf "ERROR: unknown action '%s'. Use 'create' or 'delete'.\n" "${gCLOUDBP_ACTION}" >&2
+        printf "ERROR: unknown action '%s'. Use 'create', 'delete' or 'list'.\n" "${gCLOUDBP_ACTION}" >&2
         usage
         exit 1
         ;;
 esac
 
-gCLOUDBP_FILE="${gCLOUDBP_HOME}/${gCLOUDBP_VENDOR}/${gCLOUDBP_ACTION}-${gCLOUDBP_RESOURCE}.sh"
-
-if [[ ! -f "${gCLOUDBP_FILE}" ]]; then
-    printf "ERROR: vendor '%s' has no '%s' action for resource '%s'.\n" \
-        "${gCLOUDBP_VENDOR}" "${gCLOUDBP_ACTION}" "${gCLOUDBP_RESOURCE}" >&2
-    usage
-    exit 1
-fi
-
 # The YAML files are in the folder where the command runs.
-for gCLOUDBP_YAML in CloudBP.yaml CloudBP-Resources.yaml; do
+for gCLOUDBP_YAML in blueprint.yaml registry.yaml; do
     if [[ ! -f "${PWD}/${gCLOUDBP_YAML}" ]]; then
         printf "ERROR: '%s' not found in the current folder: %s\n" \
             "${gCLOUDBP_YAML}" "${PWD}" >&2
@@ -115,6 +110,44 @@ for gCLOUDBP_YAML in CloudBP.yaml CloudBP-Resources.yaml; do
         exit 1
     fi
 done
+
+# The current vendor/provider comes from the registry.
+# shellcheck source=lib/commons.sh
+source "${gCLOUDBP_HOME}/lib/commons.sh"
+gCLOUDBP_VENDOR="$(get_registry '.app.vendor')"
+gCLOUDBP_VENDOR="${gCLOUDBP_VENDOR,,}"
+if [[ -z "${gCLOUDBP_VENDOR}" ]]; then
+    printf "ERROR: registry.yaml has no app.vendor (current vendor).\n" >&2
+    exit 1
+fi
+export gCLOUDBP_VENDOR
+
+case " ${gCLOUDBP_VENDORS} " in
+    *" ${gCLOUDBP_VENDOR} "*)
+        ;;
+    *)
+        printf "ERROR: unknown vendor '%s' in registry.yaml (app.vendor).\n" "${gCLOUDBP_VENDOR}" >&2
+        usage
+        exit 1
+        ;;
+esac
+
+if [[ "${gCLOUDBP_ACTION}" == 'list' ]]; then
+    gCLOUDBP_FILE="${gCLOUDBP_HOME}/${gCLOUDBP_VENDOR}/list-resources.sh"
+else
+    gCLOUDBP_FILE="${gCLOUDBP_HOME}/${gCLOUDBP_VENDOR}/${gCLOUDBP_ACTION}-${gCLOUDBP_RESOURCE}.sh"
+fi
+
+if [[ ! -f "${gCLOUDBP_FILE}" ]]; then
+    if [[ "${gCLOUDBP_ACTION}" == 'list' ]]; then
+        printf "ERROR: vendor '%s' has no 'list' action.\n" "${gCLOUDBP_VENDOR}" >&2
+    else
+        printf "ERROR: vendor '%s' has no '%s' action for resource '%s'.\n" \
+            "${gCLOUDBP_VENDOR}" "${gCLOUDBP_ACTION}" "${gCLOUDBP_RESOURCE}" >&2
+    fi
+    usage
+    exit 1
+fi
 
 # The action file sources its own commons file and runs the action.
 # shellcheck disable=SC1090

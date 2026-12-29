@@ -1,12 +1,12 @@
 # Creates aca. Called by ../cloudbp.sh.
-# Usage: bash cloudbp.sh azr create aca
-# Requires the Log Analytics workspace. Run `bash cloudbp.sh azr create otel` first.
+# Usage: bash cloudbp.sh create aca
+# Requires the Log Analytics workspace. Run `bash cloudbp.sh create otel` first.
 source "$(dirname "${BASH_SOURCE[0]}")/commons/commons-az-aca.sh"
 
 az_preconditions
-resources_load_rg
+az_registry_load_rg
 
-az_resource_not_created "aca.environment.name" "Container Apps Environment"
+az_registry_not_created "aca.environment.name" "Container Apps Environment"
 
 # resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE
 AZR_ACA="${gAZ_APP_NAME}-aca-${gAZ_STAGE}"

@@ -1,11 +1,11 @@
 # Creates otel. Called by ../cloudbp.sh.
-# Usage: bash cloudbp.sh azr create otel
+# Usage: bash cloudbp.sh create otel
 source "$(dirname "${BASH_SOURCE[0]}")/commons/commons-az-otel.sh"
 
 az_preconditions
-resources_load_rg
+az_registry_load_rg
 
-az_resource_not_created "otel.workspace.name" "Log Analytics workspace"
+az_registry_not_created "otel.workspace.name" "Log Analytics workspace"
 
 # resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE
 AZR_WORKSPACE="${gAZ_APP_NAME}-log-${gAZ_STAGE}"

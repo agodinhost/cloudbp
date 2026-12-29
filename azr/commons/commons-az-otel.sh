@@ -43,8 +43,8 @@ az_otel_create() {
     esac
 
     local WORKSPACE_RETENTION TABLE_RETENTION
-    WORKSPACE_RETENTION="$(get_parameter_opt "otel.workspaceRetention" "${WORKSPACE_RETENTION_DEF}")"
-    TABLE_RETENTION="$(get_parameter_opt "otel.tableRetention" "${TABLE_RETENTION_DEF}")"
+    WORKSPACE_RETENTION="$(get_blueprint_opt "otel.workspaceRetention" "${WORKSPACE_RETENTION_DEF}")"
+    TABLE_RETENTION="$(get_blueprint_opt "otel.tableRetention" "${TABLE_RETENTION_DEF}")"
 
     # -----------------------------------------------------------------------
     # Log Analytics workspace.
@@ -76,7 +76,7 @@ az_otel_create() {
         fi
         printf ' UPDATED.'
 
-        az_set_resource "otel.workspace.name" "${WORKSPACE_NAME}"
+        az_set_registry "otel.workspace.name" "${WORKSPACE_NAME}"
     fi
 
     local WORKSPACE_ID
@@ -110,7 +110,7 @@ az_otel_create() {
         fi
         printf ' CREATED.'
 
-        az_set_resource "otel.appInsights.name" "${APP_INSIGHTS_NAME}"
+        az_set_registry "otel.appInsights.name" "${APP_INSIGHTS_NAME}"
 
         # The App* tables created by Application Insights keep data for 90 days by default and do NOT
         # follow the workspace default, so lower them explicitly. The tables only exist after the first
@@ -180,7 +180,7 @@ az_otel_delete() {
             --output none
         printf " DELETED."
     fi
-    az_del_resource "otel"
+    az_del_registry "otel"
 }
 
 # EOF

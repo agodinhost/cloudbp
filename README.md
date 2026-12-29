@@ -53,19 +53,22 @@ Only `cloudbp.sh` is in the root.
 Each application project has its own YAML files, in the folder where you run the command:
 
 ```text
-<project>/
-├── CloudBP.yaml             manual parameters (read only)
-├── CloudBP-Resources.yaml   resource registry (read and written)
-├── CloudBP-Vault.yaml       vault values, by stage (read only)
-└── CloudBP-config.yaml      app config and feature flags, by stage (read only)
+<project>/cloudbp/
+├── blueprint.yaml           manual parameters (read only)
+├── registry.yaml            resource registry (read and written)
+├── vault.yaml               vault values, by stage (read only)
+└── config.yaml              app config and feature flags, by stage (read only)
 ```
 
 | File | Purpose |
 |---|---|
-| `CloudBP.yaml` | Manual parameters and stage values. The scripts only read it. |
-| `CloudBP-Resources.yaml` | Resource names, identifiers, and the values used during provisioning. The scripts read and write it. |
-| `CloudBP-Vault.yaml` | Vault values, by stage. The scripts only read it. |
-| `CloudBP-config.yaml` | App config and feature flags, by stage. The scripts only read it. |
+| `blueprint.yaml` | Manual parameters and stage values. The scripts only read it. |
+| `registry.yaml` | Resource names, identifiers, and the values used during provisioning. The scripts read and write it. |
+| `vault.yaml` | Vault values, by stage. The scripts only read it. |
+| `config.yaml` | App config and feature flags, by stage. The scripts only read it. |
+
+Below `app` only `app.name` and the stage list stay. All provider values live below the
+provider key, for example `azr`. The current provider is stored in `app.vendor` in `registry.yaml`.
 
 The tool reads these files from the current folder, not from the tool folder.
 Always run the command from the project folder that has the YAML files.
@@ -76,25 +79,28 @@ Add the tool folder to `PATH`. On Windows, add the folder that has `cloudbp.cmd`
 After that you can run `cloudbp` from any project folder.
 
 ```cmd
-cloudbp azr create otel
+cloudbp create otel
 ```
 
 On Linux or macOS, add the folder to `PATH` and call `cloudbp.sh`.
 
 ```bash
-cloudbp.sh azr create otel
+cloudbp.sh create otel
 ```
 
 ## How to run an action
 
-`cloudbp.sh` takes the vendor, the action and the resource.
+`cloudbp.sh` takes the action and the resource. The action is `create`,
+`delete` or `list`. `list` takes no other parameters.
+The current vendor comes from `app.vendor` in `registry.yaml`.
 Run it from the project folder that has the YAML files.
 
 ```bash
-cd ../poc-carrefour/scripts
-bash ../../cloudbp/cloudbp.sh azr create otel
-bash ../../cloudbp/cloudbp.sh azr create aca
-bash ../../cloudbp/cloudbp.sh azr delete otel
+cd ../poc-carrefour/cloudbp
+bash ../../cloudbp/cloudbp.sh create otel
+bash ../../cloudbp/cloudbp.sh create aca
+bash ../../cloudbp/cloudbp.sh delete otel
+bash ../../cloudbp/cloudbp.sh list
 ```
 
 Vendors: `azr`.
@@ -102,7 +108,8 @@ Vendors: `azr`.
 Azure resources: `aca appconfig cosmosdb function keyvault otel resource-group
 servicebus storage-account vnet`.
 
-`cloudbp.sh` reads `azr/<action>-<resource>.sh`.
+`cloudbp.sh` reads `<vendor>/<action>-<resource>.sh`.
+For the `list` action, it runs `<vendor>/list-resources.sh`.
 Each action file is small. It sources its commons file and runs the action,
 so no action lives in the dispatcher.
 
@@ -112,7 +119,7 @@ so no action lives in the dispatcher.
 2. Read global defaults and stage values from the YAML files.
 3. Check the real resource in the cloud provider.
 4. Create or reuse the resource.
-5. Verify the result and write the values to `CloudBP-Resources.yaml`.
+5. Verify the result and write the values to `registry.yaml`.
 6. Later steps and the application templates read those values.
 
 ## Add a new action
@@ -120,15 +127,15 @@ so no action lives in the dispatcher.
 1. Create the file `azr/<action>-<resource>.sh` in the `azr` folder.
    The action is `create` or `delete`.
    Start the file with a short `#` comment and the line
-   `# Usage: bash cloudbp.sh azr <action> <resource>`.
+   `# Usage: bash cloudbp.sh <action> <resource>`.
 2. Source `commons/commons-az-<resource>.sh` when it exists. Else source `commons/commons-az.sh`.
    Use `source "$(dirname "${BASH_SOURCE[0]}")/commons/commons-az.sh"`.
    These files already source `../../lib/commons.sh`.
-3. Call `az_preconditions` and then `resources_load_rg` (or `resources_load_app`).
-4. Read and write the resource registry with the stage variants: `az_get_resource`,
-   `az_get_resource_required`, `az_set_resource`, `az_set_resource_once` and `az_del_resource`.
-   Write the short path only. Example: `az_get_resource "vnet.name"`.
-   The function adds the `.app.<stage>` part.
+3. Call `az_preconditions` and then `az_registry_load_rg` (or `az_registry_load_app`).
+4. Read and write the resource registry with the stage variants: `az_get_registry`,
+   `az_get_registry_required`, `az_set_registry`, `az_set_registry_once` and `az_del_registry`.
+   Write the short path only. Example: `az_get_registry "vnet.name"`.
+   The function adds the `.azr.<stage>` part.
 5. Quote every variable: write `"${VAR}"`, not `${VAR}`.
 6. Check the file in the CI job (or at <https://www.shellcheck.net>) before you open a pull request.
 
@@ -221,17 +228,20 @@ The test needs ShellCheck and does not touch Azure.
 
 - `cloudbp.sh`: the dispatcher.
 - `lib/commons.sh`: shared functions without provider CLI calls (`error`, `log`, `validate_stage`,
-  `get_resource`, `set_resource`, `get_parameter_opt`, `foreach_parameter`, ...).
+  `get_registry`, `set_registry`, `get_blueprint_opt`, `foreach_blueprint`, ...).
   It also holds the paths of the YAML files.
-- `azr/commons/commons-az.sh`: shared Azure functions (`az_preconditions`, `resources_load_rg`,
-  the `az_*_resource*` stage variants, `az_json_to_args`, `az_resource_provider_register`, ...).
+- `azr/commons/commons-az.sh`: shared Azure functions (`az_preconditions`, `az_registry_load_rg`,
+  the `az_*_registry*` stage variants, `az_json_to_args`, `az_resource_provider_register`, ...).
   It sources `lib/commons.sh`.
 - `azr/commons/commons-az-<resource>.sh`: Azure functions for one resource.
   Each one sources `commons-az.sh` and is sourced by its action script.
-- `CloudBP.yaml`: manual parameters, in the project folder. The scripts only read it.
-- `CloudBP-Resources.yaml`: resource registry, in the project folder. The scripts read and write it.
-- `CloudBP-Vault.yaml`: vault values, by stage, in the project folder. The scripts only read it.
-- `CloudBP-config.yaml`: app config and feature flags, by stage, in the project folder. The scripts only read it.
+- `blueprint.yaml`: manual parameters, in the project folder. The scripts only read it.
+- `registry.yaml`: resource registry, in the project folder. The scripts read and write it.
+- `vault.yaml`: vault values, by stage, in the project folder. The scripts only read it.
+- `config.yaml`: app config and feature flags, by stage, in the project folder. The scripts only read it.
+- `azr/xx/xx-app-vendor.sh`: change the current provider in `registry.yaml`.
+- `azr/list-resources.sh`: list the provisioned resources for the current vendor and stage
+  from `registry.yaml`.
 - `.shellcheckrc`: ShellCheck configuration for this folder.
 - `tests/shellcheck.test.sh`: ShellCheck test for the dispatcher and every script.
 - `scraps/`: old files that no script uses. Do not add new files here.

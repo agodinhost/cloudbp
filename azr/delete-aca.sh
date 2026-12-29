@@ -1,13 +1,13 @@
 # Deletes aca. Called by ../cloudbp.sh.
-# Usage: bash cloudbp.sh azr delete aca
+# Usage: bash cloudbp.sh delete aca
 source "$(dirname "${BASH_SOURCE[0]}")/commons/commons-az-aca.sh"
 
 az_preconditions
-resources_load_rg
+az_registry_load_rg
 
-AZR_ACA="$(az_get_resource "aca.environment.name")"
+AZR_ACA="$(az_get_registry "aca.environment.name")"
 if [[ -z "${AZR_ACA}" ]]; then
-    log "Container Apps Environment NOT FOUND in CloudBP-Resources.yaml - NOTHING TO DELETE"
+    log "Container Apps Environment NOT FOUND in registry.yaml - NOTHING TO DELETE"
 else
     az_aca_delete "${AZR_ACA}"
 fi

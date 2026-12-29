@@ -8,14 +8,14 @@ export MSYS_NO_PATHCONV=1
 # The project YAML files are in the folder where the command runs,
 # not in the tool folder.
 gPROJECT_DIR="$(pwd)"
-gPARAMETERS_FILE="${gPROJECT_DIR}/CloudBP.yaml"
-gRESOURCES_FILE="${gPROJECT_DIR}/CloudBP-Resources.yaml"
-gVAULT_FILE="${gPROJECT_DIR}/CloudBP-Vault.yaml"
-gCONFIG_FILE="${gPROJECT_DIR}/CloudBP-config.yaml"
+gBLUEPRINT_FILE="${gPROJECT_DIR}/blueprint.yaml"
+gREGISTRY_FILE="${gPROJECT_DIR}/registry.yaml"
+gVAULT_FILE="${gPROJECT_DIR}/vault.yaml"
+gCONFIG_FILE="${gPROJECT_DIR}/config.yaml"
 # Convert Git Bash paths to Windows paths when necessary.
 if command -v cygpath >/dev/null 2>&1; then
-    gPARAMETERS_FILE="$(cygpath -w "${gPARAMETERS_FILE}")"
-    gRESOURCES_FILE="$(cygpath -w "${gRESOURCES_FILE}")"
+    gBLUEPRINT_FILE="$(cygpath -w "${gBLUEPRINT_FILE}")"
+    gREGISTRY_FILE="$(cygpath -w "${gREGISTRY_FILE}")"
     gVAULT_FILE="$(cygpath -w "${gVAULT_FILE}")"
     gCONFIG_FILE="$(cygpath -w "${gCONFIG_FILE}")"
 fi
@@ -54,102 +54,116 @@ validate_stage() {
 
 ## Creates the resource file if it does not exist.
 #init_resources() {
-#    if [[ ! -f "${gRESOURCES_FILE}" ]]; then
-#        printf '{}\n' > "${gRESOURCES_FILE}"
+#    if [[ ! -f "${gREGISTRY_FILE}" ]]; then
+#        printf '{}\n' > "${gREGISTRY_FILE}"
 #    fi
 #}
 #init_resources
 
 # Reads a YAML property.
-get_resource() {
+get_registry() {
     local path="${1:?Property path is required}"
-    require_project_file "${gRESOURCES_FILE}"
-    yq -r "${path} // \"\"" "${gRESOURCES_FILE}"
+    require_project_file "${gREGISTRY_FILE}"
+    yq -r "${path} // \"\"" "${gREGISTRY_FILE}"
 }
 
 # Reads a required YAML property.
-get_resource_required() {
+get_registry_required() {
     local path="${1:?Property path is required}"
     local value
-    value="$(get_resource "${path}")"
+    value="$(get_registry "${path}")"
     if [[ -z "${value}" ]]; then
-        error "REQUIRED RESOURCE property is missing: '${path}'"
+        error "REQUIRED REGISTRY property is missing: '${path}'"
     fi
     printf '%s\n' "${value}"
 }
 
 # Creates or updates a YAML string property.
 # root path, does not uses the stage context.
-set_resource() {
+set_registry() {
     local path="${1:?Property path is required}"
     local value="${2:?Property value is required}"
 
-    require_project_file "${gRESOURCES_FILE}"
+    require_project_file "${gREGISTRY_FILE}"
     VALUE="${value}" yq -i \
         "${path} = strenv(VALUE)" \
-        "${gRESOURCES_FILE}"
+        "${gREGISTRY_FILE}"
 }
 
 # Sets a YAML property only when it has no existing value.
 # root path, does not uses the stage context.
-set_resource_once() {
+set_registry_once() {
     local path="${1:?Property path is required}"
     local value="${2:?Property value is required}"
     local current
-    current="$(get_resource "${path}")"
+    current="$(get_registry "${path}")"
     if [[ -n "${current}" ]]; then
-        error "RESOURCE property already set: '${path}=${current}'"
+        error "REGISTRY property already set: '${path}=${current}'"
     fi
-    set_resource "${path}" "${value}"
+    set_registry "${path}" "${value}"
 }
 
 # Deletes a YAML property.
 # root path, does not uses the stage context.
-del_resource() {
+del_registry() {
     local path="${1:?Property path is required}"
-    require_project_file "${gRESOURCES_FILE}"
-    yq -i "del(${path})" "${gRESOURCES_FILE}"
+    require_project_file "${gREGISTRY_FILE}"
+    yq -i "del(${path})" "${gREGISTRY_FILE}"
 }
 
 # ----------------------------------------------------------------------------------------------------------------------
 
-# Reads a YAML property.
-get_parameter() {
-    local path="${1}"
-    require_project_file "${gPARAMETERS_FILE}"
-    yq -r "${path} // \"\"" "${gPARAMETERS_FILE}"
+# Reads the current vendor/provider from the registry.
+# The vendor given to cloudbp.sh takes precedence over the registry value.
+get_vendor() {
+    local vendor="${gCLOUDBP_VENDOR:-}"
+
+    if [[ -z "${vendor}" ]]; then
+        vendor="$(get_registry_required '.app.vendor')"
+    fi
+    printf '%s\n' "${vendor}"
 }
 
-# .app.stage
-# .app
+# Reads a YAML property.
+get_blueprint() {
+    local path="${1}"
+    require_project_file "${gBLUEPRINT_FILE}"
+    yq -r "${path} // \"\"" "${gBLUEPRINT_FILE}"
+}
+
+# .<vendor>.<stage>
+# .<vendor>
 # def
 # if no input def then REQUIRED.
-get_parameter_opt() {
+get_blueprint_opt() {
     local shortPath="${1}"
     # optional
     local defValue="${2:-}"
 
+    local vendor
+    vendor="$(get_vendor)"
+
     # Use the loaded stage when it exists. Else read it from the registry.
     local CUR_STAGE="${gAZ_STAGE:-}"
     if [[ -z "${CUR_STAGE}" ]]; then
-        CUR_STAGE="$(get_resource_required '.app.stage')"
+        CUR_STAGE="$(get_registry_required ".${vendor}.stage")"
     fi
 
     local value path
-    path=".app.${CUR_STAGE}.${shortPath}"
-    value="$(get_parameter "${path}")"
+    path=".${vendor}.${CUR_STAGE}.${shortPath}"
+    value="$(get_blueprint "${path}")"
     if [[ -n "${value}" ]]; then
         printf '%s\n' "${value}"
     else
-        path=".app.${shortPath}"
-        value="$(get_parameter "${path}")"
+        path=".${vendor}.${shortPath}"
+        value="$(get_blueprint "${path}")"
         if [[ -n "${value}" ]]; then
             printf '%s\n' "${value}"
         else
             if [[ -n "${defValue}" ]]; then
                 printf '%s\n' "${defValue}"
             else
-                error "PARAMETER not found AND no DEFAULT value"
+                error "BLUEPRINT property not found AND no DEFAULT value"
             fi
         fi
     fi
@@ -162,7 +176,7 @@ get_parameter_opt() {
 #   ${2} - Callback function name.
 #
 # The callback receives the entry key and its YAML path.
-foreach_parameter() {
+foreach_blueprint() {
     local path="${1:?PARAMTER path is required!}"
     local callback="${2:?Callback function is required!}"
     shift 2
@@ -171,13 +185,13 @@ foreach_parameter() {
         error "Callback function not found: ${callback}"
     fi
 
-    require_project_file "${gPARAMETERS_FILE}"
+    require_project_file "${gBLUEPRINT_FILE}"
 
     # Read entries preserving YAML declaration order.
     local entries key item
     entries="$(yq -r \
         "${path} | to_entries | .[].key" \
-        "${gPARAMETERS_FILE}")" || return 1
+        "${gBLUEPRINT_FILE}")" || return 1
 
     while IFS= read -r key; do
         [[ -z "${key}" ]] && continue
@@ -185,7 +199,7 @@ foreach_parameter() {
         # Read the complete resource configuration.
         item="$(KEY="${key}" yq -o=json -I=0 \
             "${path}[strenv(KEY)]" \
-            "${gPARAMETERS_FILE}")" || return 1
+            "${gBLUEPRINT_FILE}")" || return 1
 
         # Invoke the callback once per resource.
         "${callback}" "${key}" "${item}" "${@}" || return 1

@@ -1,13 +1,13 @@
 # Deletes storage-account. Called by ../cloudbp.sh.
-# Usage: bash cloudbp.sh azr delete storage-account
+# Usage: bash cloudbp.sh delete storage-account
 source "$(dirname "${BASH_SOURCE[0]}")/commons/commons-az-storage-account.sh"
 
 az_preconditions
-resources_load_rg
+az_registry_load_rg
 
-AZR_SA="$(az_get_resource "sa.name")"
+AZR_SA="$(az_get_registry "sa.name")"
 if [[ -z "${AZR_SA}" ]]; then
-    log "Storage Account NOT FOUND in CloudBP-Resources.yaml - NOTHING TO DELETE"
+    log "Storage Account NOT FOUND in registry.yaml - NOTHING TO DELETE"
 else
     az_storageaccount_delete "${AZR_SA}"
 fi

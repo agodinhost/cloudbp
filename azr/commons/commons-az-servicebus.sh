@@ -18,7 +18,7 @@ az_servicebus_set_connection() {
         error "Could not read the Service Bus CONNECTION string of '${SBUS_NAME}'."
     fi
     printf ' OK.'
-    az_set_resource "servicebus.connection" "${SBUS_CONNECTION}"
+    az_set_registry "servicebus.connection" "${SBUS_CONNECTION}"
 }
 
 az_servicebus_create() {
@@ -38,12 +38,12 @@ az_servicebus_create() {
           --output none
         printf ' CREATED.'
     fi
-    az_set_resource "servicebus.name" "${SBUS_NAME}"
+    az_set_registry "servicebus.name" "${SBUS_NAME}"
     az_servicebus_set_connection "${SBUS_NAME}"
 
     local SBUS_TOPIC_DEF SBUS_TOPIC
     SBUS_TOPIC_DEF="${SBUS_NAME}-topic"
-    SBUS_TOPIC="$(get_parameter_opt "servicebus.topic" "${SBUS_TOPIC_DEF}")"
+    SBUS_TOPIC="$(get_blueprint_opt "servicebus.topic" "${SBUS_TOPIC_DEF}")"
 
     log "Checking the Azure Service Bus TOPIC '${SBUS_TOPIC}' ..."
     if ! az_resource_exists az servicebus topic show \
@@ -58,11 +58,11 @@ az_servicebus_create() {
           --output none
         printf ' CREATED.'
     fi
-    az_set_resource "servicebus.topic" "${SBUS_TOPIC}"
+    az_set_registry "servicebus.topic" "${SBUS_TOPIC}"
 
     local SBUS_SUBSCRIPTION_DEF SBUS_SUBSCRIPTION
     SBUS_SUBSCRIPTION_DEF="${SBUS_NAME}-subscription"
-    SBUS_SUBSCRIPTION="$(get_parameter_opt "servicebus.subscription" "${SBUS_SUBSCRIPTION_DEF}")"
+    SBUS_SUBSCRIPTION="$(get_blueprint_opt "servicebus.subscription" "${SBUS_SUBSCRIPTION_DEF}")"
 
     log "Checking the Azure Service Bus SUBSCRIPTION '${SBUS_SUBSCRIPTION}' ..."
     if ! az_resource_exists az servicebus topic subscription show \
@@ -80,7 +80,7 @@ az_servicebus_create() {
           --output none
         printf ' CREATED.'
     fi
-    az_set_resource "servicebus.subscription" "${SBUS_SUBSCRIPTION}"
+    az_set_registry "servicebus.subscription" "${SBUS_SUBSCRIPTION}"
 }
 
 az_servicebus_delete() {
@@ -97,7 +97,7 @@ az_servicebus_delete() {
             --output none
         printf " DELETED."
     fi
-    az_del_resource "servicebus"
+    az_del_registry "servicebus"
 }
 
 # EOF

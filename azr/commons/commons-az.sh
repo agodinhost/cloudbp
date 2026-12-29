@@ -6,17 +6,17 @@ source "$(dirname "${BASH_SOURCE[0]}")/../../lib/commons.sh"
 
 # ----------------------------------------------------------------------------------------------------------------------
 
-resources_load_app() {
-    gAZ_APP_NAME="$(get_resource_required '.app.name')"
-    gAZ_LOCATION="$(get_resource_required '.app.region')"
-    gAZ_STAGE="$(get_resource_required '.app.stage')"
-    gAZ_TIER="$(get_resource_required '.app.tier')"
+az_registry_load_app() {
+    gAZ_APP_NAME="$(get_registry_required '.app.name')"
+    gAZ_STAGE="$(get_registry_required '.azr.stage')"
+    gAZ_LOCATION="$(get_registry_required ".azr.${gAZ_STAGE}.region")"
+    gAZ_TIER="$(get_registry_required ".azr.${gAZ_STAGE}.tier")"
     log "Base Res. Name: '${gAZ_APP_NAME}' @ '${gAZ_LOCATION}' (${gAZ_STAGE}/${gAZ_TIER})."
 }
 
-resources_load_rg() {
-    resources_load_app
-    gAZ_RG="$(az_get_resource_required '.rg.name')"
+az_registry_load_rg() {
+    az_registry_load_app
+    gAZ_RG="$(az_get_registry_required '.rg.name')"
     log "Resource Group: '${gAZ_RG}'."
 }
 
@@ -50,38 +50,38 @@ az_preconditions() {
 # ----------------------------------------------------------------------------------------------------------------------
 
 # Reads a YAML property using the current stage context.
-az_get_resource() {
+az_get_registry() {
     local path="${1:?Property path is required}"
-    get_resource ".app.${gAZ_STAGE}.${path#.}"
+    get_registry ".azr.${gAZ_STAGE}.${path#.}"
 }
 
 # Reads a required YAML property using the current stage context.
-az_get_resource_required() {
+az_get_registry_required() {
     local path="${1:?Property path is required}"
-    get_resource_required ".app.${gAZ_STAGE}.${path#.}"
+    get_registry_required ".azr.${gAZ_STAGE}.${path#.}"
 }
 
 # Creates or updates a YAML string property.
 # Uses the current stage as path context.
-az_set_resource() {
+az_set_registry() {
     local path="${1:?Property path is required}"
     local value="${2?Property value is required}"
-    set_resource ".app.${gAZ_STAGE}.${path#.}" "${value}"
+    set_registry ".azr.${gAZ_STAGE}.${path#.}" "${value}"
 }
 
 # Sets a YAML property only when it has no existing value.
 # Uses the current stage as path context.
-az_set_resource_once() {
+az_set_registry_once() {
     local path="${1:?Property path is required}"
     local value="${2?Property value is required}"
-    set_resource_once ".app.${gAZ_STAGE}.${path#.}" "${value}"
+    set_registry_once ".azr.${gAZ_STAGE}.${path#.}" "${value}"
 }
 
 # Deletes a YAML property.
 # Uses the current stage as path context.
-az_del_resource() {
+az_del_registry() {
     local path="${1:?Property path is required}"
-    del_resource ".app.${gAZ_STAGE}.${path#.}"
+    del_registry ".azr.${gAZ_STAGE}.${path#.}"
 }
 
 # Checks whether an Azure CLI read command finds the resource.
@@ -97,12 +97,12 @@ az_resource_exists() {
 }
 
 # Stops when the resource is already recorded for the current stage.
-az_resource_not_created() {
+az_registry_not_created() {
     local path="${1:?Property path is required}"
     local label="${2:?Resource label is required}"
     local name
 
-    name="$(az_get_resource "${path}")"
+    name="$(az_get_registry "${path}")"
     if [[ -n "${name}" ]]; then
         error "${label} '${name}' ALREADY CREATED"
     fi
@@ -111,12 +111,12 @@ az_resource_not_created() {
 # Resolves a parameter path. A stage value overrides the app default.
 az_parameter_path() {
     local SHORT_PATH="${1}"
-    local STAGE_PATH=".app.${gAZ_STAGE}.${SHORT_PATH}"
-    if yq -e "${STAGE_PATH}" "${gPARAMETERS_FILE}" >/dev/null 2>&1; then
+    local STAGE_PATH=".azr.${gAZ_STAGE}.${SHORT_PATH}"
+    if yq -e "${STAGE_PATH}" "${gBLUEPRINT_FILE}" >/dev/null 2>&1; then
         printf '%s\n' "${STAGE_PATH}"
         return 0
     fi
-    printf '.app.%s\n' "${SHORT_PATH}"
+    printf '.azr.%s\n' "${SHORT_PATH}"
 }
 
 # ---------------------------------------------------------------------------

@@ -13,9 +13,9 @@ az_vnet_create() {
         az_resource_provider_register "Microsoft.Network"
 
         local VNET_PREFIX SNET_APP_NAME SNET_APP_PREFIX
-        VNET_PREFIX="$(get_parameter_opt "vnet.prefix")"
-        SNET_APP_NAME="$(get_parameter_opt "vnet.snetAppName")"
-        SNET_APP_PREFIX="$(get_parameter_opt "vnet.snetAppPrefix")"
+        VNET_PREFIX="$(get_blueprint_opt "vnet.prefix")"
+        SNET_APP_NAME="$(get_blueprint_opt "vnet.snetAppName")"
+        SNET_APP_PREFIX="$(get_blueprint_opt "vnet.snetAppPrefix")"
 
         log "Creating the Virtual Network (VNet) ..."
         printf "\n"
@@ -29,8 +29,8 @@ az_vnet_create() {
         printf ' CREATED.'
 
         local SNET_PE_NAME SNET_PE_PREFIX
-        SNET_PE_NAME="$(get_parameter_opt "vnet.snetPeName")"
-        SNET_PE_PREFIX="$(get_parameter_opt "vnet.snetPePrefix")"
+        SNET_PE_NAME="$(get_blueprint_opt "vnet.snetPeName")"
+        SNET_PE_PREFIX="$(get_blueprint_opt "vnet.snetPePrefix")"
 
         log "Creating the Private Endpoint Subnet ..."
         printf "\n"
@@ -42,7 +42,7 @@ az_vnet_create() {
             --output none
         printf ' CREATED.'
 
-        az_set_resource "vnet.name" "${VNET_NAME}"
+        az_set_registry "vnet.name" "${VNET_NAME}"
     fi
 }
 
@@ -60,7 +60,7 @@ az_vnet_delete() {
             --output none
         printf " DELETED."
     fi
-    az_del_resource "vnet"
+    az_del_registry "vnet"
 }
 
 # EOF

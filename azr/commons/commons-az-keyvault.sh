@@ -47,7 +47,7 @@ az_keyvault_delete() {
             --output none
         printf " PURGED."
     fi
-    az_del_resource "keyvault"
+    az_del_registry "keyvault"
 }
 
 # EOF

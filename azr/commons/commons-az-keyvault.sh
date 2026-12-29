@@ -24,6 +24,22 @@ az_keyvault_create() {
     fi
 }
 
+# Sets one secret in Key Vault. Creates it or updates its value.
+az_keyvault_secret_set() {
+    local KV_NAME="${1:?Key Vault name is required}"
+    local SECRET_NAME="${2:?Secret name is required}"
+    local SECRET_VALUE="${3?Secret value is required}"
+
+    if ! az keyvault secret set \
+        --vault-name "${KV_NAME}" \
+        --name "${SECRET_NAME}" \
+        --value "${SECRET_VALUE}" \
+        --output none; then
+        error "Failed to set Key Vault secret '${SECRET_NAME}' in '${KV_NAME}'"
+    fi
+    printf ' SET.'
+}
+
 az_keyvault_delete() {
     local KV_NAME="${1}"
     log "Checking Key Vault: '${KV_NAME}' ..."

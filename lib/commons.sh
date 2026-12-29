@@ -136,6 +136,73 @@ get_stage() {
     printf '%s\n' "${stage:-dev}"
 }
 
+# Resolves a value reference to registry.yaml for the current vendor and stage.
+# Example: "@resources:cosmosdb.endpoint" reads .<vendor>.<stage>.cosmosdb.endpoint.
+# A value without the prefix is returned unchanged.
+resolve_value_ref() {
+    local value="${1?Value is required}"
+    local vendor stage path
+
+    if [[ "${value}" != @resources:* ]]; then
+        printf '%s\n' "${value}"
+        return 0
+    fi
+
+    vendor="$(get_vendor)"
+    stage="$(get_stage)"
+    path="${value#@resources:}"
+    get_registry ".${vendor}.${stage}.${path}"
+}
+
+# Prints the leaf entries of a YAML stage block, one "key<TAB>value" per line.
+# A stage key overrides the value key. An entry without a value prints an empty value.
+# Parameters: YAML file, JSON path array (example: '["azr","config"]'), stage.
+yaml_stage_entries() {
+    local file="${1:?File path is required}"
+    local path="${2:?JSON path is required}"
+    local stage="${3:?Stage is required}"
+
+    require_project_file "${file}"
+    yq -o=json '.' "${file}" | jq -r --arg s "${stage}" --argjson p "${path}" '
+        def isleaf:
+            if type == "object" then
+                has("value")
+                or ((has("description") or has("dev") or has("hml") or has("prd"))
+                    and ((keys - ["description", "value", "dev", "hml", "prd"]) | length) == 0)
+            else
+                false
+            end;
+
+        def resolve($stage):
+            if type != "object" then .
+            elif isleaf then
+                if has($stage) and .[$stage] != null then .[$stage]
+                elif has("value") then .value
+                else null
+                end
+            else
+                with_entries(
+                    select(.key as $k | ["description", "dev", "hml", "prd"] | index($k) | not)
+                    | .value |= resolve($stage)
+                )
+            end;
+
+        def flat($p):
+            if type == "object" then
+                to_entries[]
+                | .key as $k
+                | .value
+                | flat(if $p == "" then $k else "\($p).\($k)" end)
+            else
+                "\($p)\t\(if . == null then "" else . end)"
+            end;
+
+        (getpath($p) // {})
+        | resolve($s)
+        | flat("")
+    ' | tr -d '\r'
+}
+
 # Reads a YAML property.
 get_blueprint() {
     local path="${1}"

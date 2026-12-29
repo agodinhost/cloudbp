@@ -100,6 +100,56 @@ az_appconfig_purge_and_create() {
     fi
 }
 
+# Sets one key and value in App Configuration for a stage label.
+az_appconfig_set_kv() {
+    local APPCONFIG_NAME="${1:?App Configuration name is required}"
+    local KEY="${2:?Key is required}"
+    local VALUE="${3?Value is required}"
+    local LABEL="${4:?Label is required}"
+
+    if ! az appconfig kv set \
+        --name "${APPCONFIG_NAME}" \
+        --key "${KEY}" \
+        --value "${VALUE}" \
+        --label "${LABEL}" \
+        --yes \
+        --output none; then
+        error "Failed to set App Configuration key '${KEY}' (label '${LABEL}') in '${APPCONFIG_NAME}'"
+    fi
+    printf ' SET.'
+}
+
+# Sets one feature flag in App Configuration for a stage label.
+# VALUE is true or false.
+az_appconfig_set_feature() {
+    local APPCONFIG_NAME="${1:?App Configuration name is required}"
+    local FEATURE="${2:?Feature name is required}"
+    local VALUE="${3:?Feature value is required}"
+    local LABEL="${4:?Label is required}"
+
+    if ! az appconfig feature set \
+        --name "${APPCONFIG_NAME}" \
+        --feature "${FEATURE}" \
+        --label "${LABEL}" \
+        --yes \
+        --output none; then
+        error "Failed to set feature '${FEATURE}' (label '${LABEL}') in '${APPCONFIG_NAME}'"
+    fi
+    if [[ "${VALUE,,}" == "false" ]]; then
+        if ! az appconfig feature disable \
+            --name "${APPCONFIG_NAME}" \
+            --feature "${FEATURE}" \
+            --label "${LABEL}" \
+            --yes \
+            --output none; then
+            error "Failed to disable feature '${FEATURE}' (label '${LABEL}') in '${APPCONFIG_NAME}'"
+        fi
+        printf ' DISABLED.'
+    else
+        printf ' ENABLED.'
+    fi
+}
+
 az_appconfig_delete() {
     local APPCONFIG_NAME="${1}"
     log "Checking App Configuration STORE: '${APPCONFIG_NAME}' ..."

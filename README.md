@@ -40,6 +40,8 @@ cloudbp/                     the tool folder (can be on the OS PATH)
 ├── azr/                     provider folder for Azure
 │   ├── create-<resource>.sh one action file per resource
 │   ├── delete-<resource>.sh one action file per resource
+│   ├── setup-<resource>.sh  sets config, features or vault values
+│   ├── list-<target>.sh     lists one YAML file
 │   ├── commons/             Azure shared functions
 │   └── xx/                  preparation helpers
 ├── CloudBP-PREFIXES.yaml    resource type prefixes
@@ -91,8 +93,9 @@ cloudbp.sh create otel
 ## How to run an action
 
 `cloudbp.sh` takes the action and the resource. The action is `create`,
-`delete` or `list`. For `list`, the resource is the target to list:
+`delete`, `list` or `setup`. For `list`, the resource is the target to list:
 `registry`, `blueprint`, `config` (config values and feature flags) or `vault` (vault key names).
+For `setup`, the resource is `config`, `features` or `vault`.
 The current vendor comes from `app.vendor` in `registry.yaml`.
 Run it from the project folder that has the YAML files.
 
@@ -105,6 +108,9 @@ bash ../../cloudbp/cloudbp.sh list registry
 bash ../../cloudbp/cloudbp.sh list blueprint
 bash ../../cloudbp/cloudbp.sh list config
 bash ../../cloudbp/cloudbp.sh list vault
+bash ../../cloudbp/cloudbp.sh setup config
+bash ../../cloudbp/cloudbp.sh setup features
+bash ../../cloudbp/cloudbp.sh setup vault
 ```
 
 Vendors: `azr`.
@@ -113,9 +119,26 @@ Azure resources: `aca appconfig cosmosdb function keyvault otel resource-group
 servicebus storage-account vnet`.
 
 `cloudbp.sh` reads `<vendor>/<action>-<resource>.sh`.
-For `list`, it reads `<vendor>/list-<target>.sh`.
 Each action file is small. It sources its commons file and runs the action,
 so no action lives in the dispatcher.
+
+### Setup values
+
+`setup` needs the App Configuration store or the Key Vault to exist. Run `create appconfig`
+and `create keyvault` first. `setup` uses the current stage as the App Configuration label.
+
+- `setup config`: sets each item under `<vendor>.config` in App Configuration.
+  The key is the item path, for example `cosmosdb.connection`.
+  A stage value overrides the `value` key. A value like `@resources:cosmosdb.endpoint`
+  is read from `registry.yaml` for the current vendor and stage.
+- `setup features`: sets each item under `<vendor>.features` as a feature flag.
+  The value is `true` or `false`.
+- `setup vault`: sets each item under `<vendor>.vault` as a Key Vault secret.
+  A stage value overrides the `value` key. Underscores in key names become `-`,
+  because Key Vault secret names allow only letters, digits and dashes.
+
+An empty value for the stage is skipped with a warning. Rerun `setup` after you fill it.
+Values are not printed.
 
 ### Step workflow
 
@@ -129,7 +152,7 @@ so no action lives in the dispatcher.
 ## Add a new action
 
 1. Create the file `azr/<action>-<resource>.sh` in the `azr` folder.
-   The action is `create` or `delete`.
+   The action is `create`, `delete` or `setup`.
    Start the file with a short `#` comment and the line
    `# Usage: bash cloudbp.sh <action> <resource>`.
 2. Source `commons/commons-az-<resource>.sh` when it exists. Else source `commons/commons-az.sh`.
@@ -251,6 +274,12 @@ The test needs ShellCheck and does not touch Azure.
 - `azr/list-config.sh`: list the config values and feature flags for the current vendor and stage
   from `config.yaml`. A stage value overrides the `value` key.
 - `azr/list-vault.sh`: list the vault key names for the current vendor from `vault.yaml`.
+- `azr/setup-config.sh`: set the config values from `config.yaml` in App Configuration
+  for the current vendor and stage.
+- `azr/setup-features.sh`: set the feature flags from `config.yaml` in App Configuration
+  for the current vendor and stage.
+- `azr/setup-vault.sh`: set the vault secrets from `vault.yaml` in Key Vault
+  for the current vendor and stage.
 - `.shellcheckrc`: ShellCheck configuration for this folder.
 - `tests/shellcheck.test.sh`: ShellCheck test for the dispatcher and every script.
 - `scraps/`: old files that no script uses. Do not add new files here.

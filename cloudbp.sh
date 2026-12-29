@@ -4,9 +4,11 @@
 #
 # > cloudbp.sh <create|delete> <resource>
 # > cloudbp.sh list <registry|blueprint|config|vault>
+# > cloudbp.sh setup <config|features|vault>
 # > cloudbp.sh create aca
 # > cloudbp.sh delete otel
 # > cloudbp.sh list registry
+# > cloudbp.sh setup config
 #
 # The current provider comes from app.vendor in registry.yaml.
 # Run it from the project folder. The YAML files (blueprint.yaml,
@@ -37,6 +39,7 @@ usage() {
 
     printf 'Usage: %s <create|delete> <resource>\n' "$(basename "${0}")" >&2
     printf '       %s list <target>\n' "$(basename "${0}")" >&2
+    printf '       %s setup <resource>\n' "$(basename "${0}")" >&2
     printf 'Vendors: %s\n' "${gCLOUDBP_VENDORS}" >&2
     for vendor in ${gCLOUDBP_VENDORS}; do
         resources=""
@@ -55,6 +58,14 @@ usage() {
         done
         lists="${lists% }"
         printf '%s list targets: %s\n' "${vendor}" "${lists}" >&2
+        lists=""
+        for file in "${gCLOUDBP_HOME}/${vendor}"/setup-*.sh; do
+            [[ -f "${file}" ]] || continue
+            name="$(basename "${file}" .sh)"
+            lists+="${name#setup-} "
+        done
+        lists="${lists% }"
+        printf '%s setup resources: %s\n' "${vendor}" "${lists}" >&2
     done
 }
 
@@ -88,10 +99,10 @@ if [[ -z "${gCLOUDBP_ACTION}" ]]; then
 fi
 
 case "${gCLOUDBP_ACTION}" in
-    create|delete|list)
+    create|delete|list|setup)
         ;;
     *)
-        printf "ERROR: unknown action '%s'. Use 'create', 'delete' or 'list'.\n" "${gCLOUDBP_ACTION}" >&2
+        printf "ERROR: unknown action '%s'. Use 'create', 'delete', 'list' or 'setup'.\n" "${gCLOUDBP_ACTION}" >&2
         usage
         exit 1
         ;;

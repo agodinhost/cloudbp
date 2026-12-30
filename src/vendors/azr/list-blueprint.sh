@@ -4,7 +4,7 @@
 # Usage: cloudbp.sh list blueprint
 # Values from the stage override the vendor defaults.
 # ---------------------------------------------------------------------------
-source "$(dirname "${BASH_SOURCE[0]}")/../lib/commons.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../../commons.sh"
 
 require_project_file "${gBLUEPRINT_FILE}"
 

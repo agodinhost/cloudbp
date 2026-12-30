@@ -4,7 +4,7 @@
 # Usage: cloudbp.sh list vault
 # Prints the key names only. The values stay in vault.yaml.
 # ---------------------------------------------------------------------------
-source "$(dirname "${BASH_SOURCE[0]}")/../lib/commons.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../../commons.sh"
 
 require_project_file "${gVAULT_FILE}"
 

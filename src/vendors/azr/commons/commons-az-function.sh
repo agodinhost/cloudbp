@@ -1,5 +1,5 @@
 # Azure Function App functions.
-# shellcheck source=vendor-azr/commons/commons-az.sh
+# shellcheck source=src/vendors/azr/commons/commons-az.sh
 source "$(dirname "${BASH_SOURCE[0]}")/commons-az.sh"
 # ---------------------------------------------------------------------------
 #TODO: today we are creating ONE function - but the configuration should support more than one function.

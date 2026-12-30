@@ -18,10 +18,10 @@
 # are read from the current folder, not from this tool folder.
 #
 # The action file lives in the provider folder:
-#   vendor-<vendor>/<action>-<resource>.sh   one action file per resource
-#   vendor-<vendor>/commons/                 shared provider functions
+#   src/vendors/<vendor>/<action>-<resource>.sh   one action file per resource
+#   src/vendors/<vendor>/commons/                 shared provider functions
 #
-# To add a vendor: create the folder vendor-<name>, then add <name> to gCLOUDBP_VENDORS.
+# To add a vendor: create the folder src/vendors/<name>, then add <name> to gCLOUDBP_VENDORS.
 #
 # Prerequisites: the provider CLI and an authenticated session.
 # For azr: Azure CLI (https://aka.ms/azure-cli) and `az login`.
@@ -46,7 +46,7 @@ usage() {
     printf 'Vendors: %s\n' "${gCLOUDBP_VENDORS}" >&2
     for vendor in ${gCLOUDBP_VENDORS}; do
         resources=""
-        for file in "${gCLOUDBP_HOME}/vendor-${vendor}"/create-*.sh; do
+        for file in "${gCLOUDBP_HOME}/src/vendors/${vendor}"/create-*.sh; do
             [[ -f "${file}" ]] || continue
             name="$(basename "${file}" .sh)"
             resources+="${name#create-} "
@@ -54,7 +54,7 @@ usage() {
         resources="${resources% }"
         printf '%s resources: %s\n' "${vendor}" "${resources}" >&2
         lists=""
-        for file in "${gCLOUDBP_HOME}/vendor-${vendor}"/list-*.sh; do
+        for file in "${gCLOUDBP_HOME}/src/vendors/${vendor}"/list-*.sh; do
             [[ -f "${file}" ]] || continue
             name="$(basename "${file}" .sh)"
             lists+="${name#list-} "
@@ -62,7 +62,7 @@ usage() {
         lists="${lists% }"
         printf '%s list targets: %s\n' "${vendor}" "${lists}" >&2
         lists=""
-        for file in "${gCLOUDBP_HOME}/vendor-${vendor}"/setup-*.sh; do
+        for file in "${gCLOUDBP_HOME}/src/vendors/${vendor}"/setup-*.sh; do
             [[ -f "${file}" ]] || continue
             name="$(basename "${file}" .sh)"
             lists+="${name#setup-} "
@@ -70,7 +70,7 @@ usage() {
         lists="${lists% }"
         printf '%s setup resources: %s\n' "${vendor}" "${lists}" >&2
         lists=""
-        for file in "${gCLOUDBP_HOME}/vendor-${vendor}"/select-*.sh; do
+        for file in "${gCLOUDBP_HOME}/src/vendors/${vendor}"/select-*.sh; do
             [[ -f "${file}" ]] || continue
             name="$(basename "${file}" .sh)"
             lists+="${name#select-} "
@@ -135,8 +135,8 @@ for gCLOUDBP_YAML in blueprint.yaml registry.yaml; do
 done
 
 # The current vendor/provider comes from the registry.
-# shellcheck source=lib/commons.sh
-source "${gCLOUDBP_HOME}/lib/commons.sh"
+# shellcheck source=src/commons.sh
+source "${gCLOUDBP_HOME}/src/commons.sh"
 gCLOUDBP_VENDOR="$(get_registry '.app.vendor')"
 gCLOUDBP_VENDOR="${gCLOUDBP_VENDOR,,}"
 if [[ -z "${gCLOUDBP_VENDOR}" ]]; then
@@ -155,7 +155,7 @@ case " ${gCLOUDBP_VENDORS} " in
         ;;
 esac
 
-gCLOUDBP_FILE="${gCLOUDBP_HOME}/vendor-${gCLOUDBP_VENDOR}/${gCLOUDBP_ACTION}-${gCLOUDBP_RESOURCE}.sh"
+gCLOUDBP_FILE="${gCLOUDBP_HOME}/src/vendors/${gCLOUDBP_VENDOR}/${gCLOUDBP_ACTION}-${gCLOUDBP_RESOURCE}.sh"
 
 if [[ ! -f "${gCLOUDBP_FILE}" ]]; then
     printf "ERROR: vendor '%s' has no '%s' action for resource '%s'.\n" \

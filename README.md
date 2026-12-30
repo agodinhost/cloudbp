@@ -36,21 +36,25 @@ This folder is the CloudBP tool. It is independent of the application projects.
 cloudbp/                     the tool folder (can be on the OS PATH)
 ├── cloudbp.sh               dispatcher: runs one action
 ├── cloudbp.cmd              Windows wrapper for cloudbp.sh
-├── lib/commons.sh           shared functions, no provider CLI calls
-├── vendor-azr/              provider folder for Azure
-│   ├── create-<resource>.sh one action file per resource
-│   ├── delete-<resource>.sh one action file per resource
-│   ├── setup-<resource>.sh  sets config, features or vault values
-│   ├── select-<target>.sh   selects the stage or the vendor
-│   ├── list-<target>.sh     lists one YAML file
-│   ├── commons/             Azure shared functions
-│   └── xx/                  preparation helpers
+├── src/
+│   ├── commons.sh           shared functions, no provider CLI calls
+│   └── vendors/             one folder per provider
+│       ├── azr/             provider folder for Azure
+│       │   ├── create-<resource>.sh one action file per resource
+│       │   ├── delete-<resource>.sh one action file per resource
+│       │   ├── setup-<resource>.sh  sets config, features or vault values
+│       │   ├── select-<target>.sh   selects the stage or the vendor
+│       │   ├── list-<target>.sh     lists one YAML file
+│       │   ├── commons/             Azure shared functions
+│       │   └── xx/                  preparation helpers
+│       ├── aws/             provider folder for AWS (to add)
+│       └── gcp/             provider folder for GCP (to add)
 ├── CloudBP-PREFIXES.yaml    resource type prefixes
 ├── tests/                   checks that do not need a cloud account
 └── scraps/                  old files that no script uses
 ```
 
-Every provider has the same shape: `vendor-<vendor>/<action>-<resource>.sh` and `vendor-<vendor>/commons/`.
+Every provider has the same shape: `src/vendors/<vendor>/<action>-<resource>.sh` and `src/vendors/<vendor>/commons/`.
 Only `cloudbp.sh` is in the root.
 
 Each application project has its own YAML files, in the folder where you run the command:
@@ -121,7 +125,7 @@ Vendors: `azr`.
 Azure resources: `aca appconfig cosmosdb function keyvault otel resource-group
 servicebus storage-account vnet`.
 
-`cloudbp.sh` reads `<vendor>/<action>-<resource>.sh`.
+`cloudbp.sh` reads `src/vendors/<vendor>/<action>-<resource>.sh`.
 Each action file is small. It sources its commons file and runs the action,
 so no action lives in the dispatcher.
 
@@ -163,13 +167,13 @@ Values are not printed.
 
 ## Add a new action
 
-1. Create the file `vendor-azr/<action>-<resource>.sh` in the `vendor-azr` folder.
+1. Create the file `src/vendors/azr/<action>-<resource>.sh` in the `azr` folder.
    The action is `create`, `delete`, `setup` or `select`.
    Start the file with a short `#` comment and the line
    `# Usage: bash cloudbp.sh <action> <resource>`.
 2. Source `commons/commons-az-<resource>.sh` when it exists. Else source `commons/commons-az.sh`.
    Use `source "$(dirname "${BASH_SOURCE[0]}")/commons/commons-az.sh"`.
-   These files already source `../../lib/commons.sh`.
+   These files already source `../../../commons.sh`.
 3. Call `az_preconditions` and then `az_registry_load_rg` (or `az_registry_load_app`).
 4. Read and write the resource registry with the stage variants: `az_get_registry`,
    `az_get_registry_required`, `az_set_registry`, `az_set_registry_once` and `az_del_registry`.
@@ -180,11 +184,11 @@ Values are not printed.
 
 ## Add a new vendor
 
-1. Create the folder for the vendor. Example: `vendor-aws/`.
-2. Add `vendor-aws/commons/` for the shared functions of that vendor.
-3. Create one action file per resource: `vendor-aws/create-<resource>.sh`, `vendor-aws/delete-<resource>.sh`.
-4. Add the vendor name to `gCLOUDBP_VENDORS` in `cloudbp.sh`. The folder name is `vendor-<vendor name>`.
-5. Keep the provider code inside its folder. Put provider-neutral code in `lib/`.
+1. Create the folder for the vendor. Example: `src/vendors/aws/`.
+2. Add `src/vendors/aws/commons/` for the shared functions of that vendor.
+3. Create one action file per resource: `src/vendors/aws/create-<resource>.sh`, `src/vendors/aws/delete-<resource>.sh`.
+4. Add the vendor name to `gCLOUDBP_VENDORS` in `cloudbp.sh`. The folder name is `<vendor name>`.
+5. Keep the provider code inside its folder. Put provider-neutral code in `src/commons.sh`.
 
 ## Future ideas (not built yet)
 
@@ -221,7 +225,7 @@ The CI job uses the command line version, so it checks all files together.
 
 ShellCheck reads the file `.shellcheckrc` in the repository root.
 That file tells ShellCheck that these scripts are Bash and how to follow
-`source` calls such as `lib/commons.sh` and `vendor-azr/commons/commons-az.sh`.
+`source` calls such as `src/commons.sh` and `src/vendors/azr/commons/commons-az.sh`.
 
 ## Run the checks on your machine (optional)
 
@@ -230,10 +234,10 @@ Run the commands from the repository root.
 
 ```bash
 # Lint (needs the shellcheck command)
-shellcheck cloudbp.sh lib/*.sh vendor-azr/*.sh vendor-azr/commons/*.sh vendor-azr/xx/*.sh tests/*.sh
+shellcheck cloudbp.sh src/*.sh src/vendors/azr/*.sh src/vendors/azr/commons/*.sh src/vendors/azr/xx/*.sh tests/*.sh
 
 # Syntax check (only Bash)
-for f in cloudbp.sh lib/*.sh vendor-azr/*.sh vendor-azr/commons/*.sh vendor-azr/xx/*.sh tests/*.sh; do bash -n "$f"; done
+for f in cloudbp.sh src/*.sh src/vendors/azr/*.sh src/vendors/azr/commons/*.sh src/vendors/azr/xx/*.sh tests/*.sh; do bash -n "$f"; done
 
 # Tests (only Bash, no Azure account needed)
 bash tests/shellcheck.test.sh
@@ -244,15 +248,15 @@ The test needs ShellCheck and does not touch Azure.
 ## Script names
 
 - `cloudbp.sh`: the dispatcher. It checks the arguments and runs one action file.
-- `lib/commons.sh`: shared functions without provider CLI calls.
-- `vendor-azr/create-<resource>.sh`: create one resource group or one resource.
-- `vendor-azr/delete-<resource>.sh`: delete one resource group or one resource.
-- `vendor-azr/commons/*.sh`: shared Azure functions only. They are never run alone.
-- `vendor-azr/xx/*.sh`: prepare the files the other scripts read. Example: set the app name and the stage.
+- `src/commons.sh`: shared functions without provider CLI calls.
+- `src/vendors/azr/create-<resource>.sh`: create one resource group or one resource.
+- `src/vendors/azr/delete-<resource>.sh`: delete one resource group or one resource.
+- `src/vendors/azr/commons/*.sh`: shared Azure functions only. They are never run alone.
+- `src/vendors/azr/xx/*.sh`: prepare the files the other scripts read. Example: set the app name and the stage.
 
 ## Good practices for these scripts
 
-- `lib/commons.sh` sets `set -euo pipefail` (fail on error, unset variable and pipeline failure).
+- `src/commons.sh` sets `set -euo pipefail` (fail on error, unset variable and pipeline failure).
   Do not set it again in the other files.
 - Use `local` for function variables.
 - Quote all variables. Use `"${VAR}"` when the value can have spaces or special characters.
@@ -266,33 +270,33 @@ The test needs ShellCheck and does not touch Azure.
 ## Files
 
 - `cloudbp.sh`: the dispatcher.
-- `lib/commons.sh`: shared functions without provider CLI calls (`error`, `log`, `validate_stage`,
+- `src/commons.sh`: shared functions without provider CLI calls (`error`, `log`, `validate_stage`,
   `get_registry`, `set_registry`, `get_blueprint_opt`, `foreach_blueprint`, ...).
   It also holds the paths of the YAML files.
-- `vendor-azr/commons/commons-az.sh`: shared Azure functions (`az_preconditions`, `az_registry_load_rg`,
+- `src/vendors/azr/commons/commons-az.sh`: shared Azure functions (`az_preconditions`, `az_registry_load_rg`,
   the `az_*_registry*` stage variants, `az_json_to_args`, `az_resource_provider_register`, ...).
-  It sources `lib/commons.sh`.
-- `vendor-azr/commons/commons-az-<resource>.sh`: Azure functions for one resource.
+  It sources `src/commons.sh`.
+- `src/vendors/azr/commons/commons-az-<resource>.sh`: Azure functions for one resource.
   Each one sources `commons-az.sh` and is sourced by its action script.
 - `blueprint.yaml`: manual parameters, in the project folder. The scripts only read it.
 - `registry.yaml`: resource registry, in the project folder. The scripts read and write it.
 - `vault.yaml`: vault values, by stage, in the project folder. The scripts only read it.
 - `config.yaml`: app config and feature flags, by stage, in the project folder. The scripts only read it.
-- `vendor-azr/select-stage.sh`: select the current stage of the current vendor in `registry.yaml`.
-- `vendor-azr/select-vendor.sh`: select the current provider in `registry.yaml`.
-- `vendor-azr/xx/xx-app-vendor.sh`: change the current provider in `registry.yaml`.
-- `vendor-azr/list-registry.sh`: list the provisioned resources for the current vendor and stage
+- `src/vendors/azr/select-stage.sh`: select the current stage of the current vendor in `registry.yaml`.
+- `src/vendors/azr/select-vendor.sh`: select the current provider in `registry.yaml`.
+- `src/vendors/azr/xx/xx-app-vendor.sh`: change the current provider in `registry.yaml`.
+- `src/vendors/azr/list-registry.sh`: list the provisioned resources for the current vendor and stage
   from `registry.yaml`.
-- `vendor-azr/list-blueprint.sh`: list the blueprint values for the current vendor and stage
+- `src/vendors/azr/list-blueprint.sh`: list the blueprint values for the current vendor and stage
   from `blueprint.yaml`. A stage value overrides the vendor default.
-- `vendor-azr/list-config.sh`: list the config values and feature flags for the current vendor and stage
+- `src/vendors/azr/list-config.sh`: list the config values and feature flags for the current vendor and stage
   from `config.yaml`. A stage value overrides the `value` key.
-- `vendor-azr/list-vault.sh`: list the vault key names for the current vendor from `vault.yaml`.
-- `vendor-azr/setup-config.sh`: set the config values from `config.yaml` in App Configuration
+- `src/vendors/azr/list-vault.sh`: list the vault key names for the current vendor from `vault.yaml`.
+- `src/vendors/azr/setup-config.sh`: set the config values from `config.yaml` in App Configuration
   for the current vendor and stage.
-- `vendor-azr/setup-features.sh`: set the feature flags from `config.yaml` in App Configuration
+- `src/vendors/azr/setup-features.sh`: set the feature flags from `config.yaml` in App Configuration
   for the current vendor and stage.
-- `vendor-azr/setup-vault.sh`: set the vault secrets from `vault.yaml` in Key Vault
+- `src/vendors/azr/setup-vault.sh`: set the vault secrets from `vault.yaml` in Key Vault
   for the current vendor and stage.
 - `.shellcheckrc`: ShellCheck configuration for this folder.
 - `tests/shellcheck.test.sh`: ShellCheck test for the dispatcher and every script.

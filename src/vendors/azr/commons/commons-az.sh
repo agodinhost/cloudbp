@@ -1,5 +1,5 @@
-# shellcheck source=lib/commons.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../../lib/commons.sh"
+# shellcheck source=src/commons.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../../commons.sh"
 
 # Shared Azure functions. Per-resource files import this file.
 # commons.sh already sets the shell options and MSYS_NO_PATHCONV.

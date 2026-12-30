@@ -4,7 +4,7 @@
 # Usage: cloudbp.sh list config
 # A stage value overrides the value key. Empty values show as empty.
 # ---------------------------------------------------------------------------
-source "$(dirname "${BASH_SOURCE[0]}")/../lib/commons.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../../commons.sh"
 
 require_project_file "${gCONFIG_FILE}"
 

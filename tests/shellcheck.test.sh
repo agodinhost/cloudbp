@@ -22,10 +22,10 @@ gFILES=(
 )
 
 shopt -s nullglob
-gFILES+=(lib/*.sh)
-gFILES+=(vendor-azr/*.sh)
-gFILES+=(vendor-azr/commons/*.sh)
-gFILES+=(vendor-azr/xx/*.sh)
+gFILES+=(src/*.sh)
+gFILES+=(src/vendors/azr/*.sh)
+gFILES+=(src/vendors/azr/commons/*.sh)
+gFILES+=(src/vendors/azr/xx/*.sh)
 shopt -u nullglob
 
 gFAILED=0

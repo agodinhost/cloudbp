@@ -3,7 +3,7 @@
 # Initializes the app and the provider values in registry.yaml.
 # Usage: <provider> <app-name> [stage:dev|hml|prd] [region:brazilsouth] [tier:Free]
 # ---------------------------------------------------------------------------
-source "$(dirname "${BASH_SOURCE[0]}")/../../lib/commons.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../../../commons.sh"
 
 #TODO: parameters from command line OR blueprint.yaml
 AZR_APPNAME="${1:?Usage: <provider> <app-name> [stage:dev|hml|prd] [region:brazilsouth] [tier:Free]}"

@@ -4,7 +4,7 @@
 # Usage: cloudbp.sh list registry
 # Reads the current vendor and its current stage from registry.yaml.
 # ---------------------------------------------------------------------------
-source "$(dirname "${BASH_SOURCE[0]}")/../lib/commons.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../../commons.sh"
 
 require_project_file "${gREGISTRY_FILE}"
 

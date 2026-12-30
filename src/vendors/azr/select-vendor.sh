@@ -3,7 +3,7 @@
 # Selects the current vendor/provider in registry.yaml.
 # Usage: cloudbp.sh select vendor <vendor>
 # ---------------------------------------------------------------------------
-source "$(dirname "${BASH_SOURCE[0]}")/../lib/commons.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../../commons.sh"
 
 AZR_VENDOR="${1:?Usage: cloudbp.sh select vendor <vendor>}"
 AZR_VENDOR="${AZR_VENDOR,,}"

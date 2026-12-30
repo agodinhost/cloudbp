@@ -1,6 +1,6 @@
 # Azure Cosmos DB functions.
-# shellcheck source=src/vendors/azure/commons/commons-az.sh
-source "$(dirname "${BASH_SOURCE[0]}")/commons-az.sh"
+# shellcheck source=src/vendors/azure/commons/azr-commons.sh
+source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 
 az_cosmosdb_set_endpoint() {
     local COSMOSDB_NAME="${1}"

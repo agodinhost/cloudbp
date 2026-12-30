@@ -5,7 +5,7 @@
 # The stage is the App Configuration label. A stage value overrides the value key.
 # Each value is true or false.
 # ---------------------------------------------------------------------------
-source "$(dirname "${BASH_SOURCE[0]}")/commons/commons-az-appconfig.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-appconfig.sh"
 
 az_preconditions
 az_registry_load_app

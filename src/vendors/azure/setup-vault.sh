@@ -4,7 +4,7 @@
 # Usage: cloudbp.sh setup vault
 # A stage value overrides the value key. Secret names use '-' instead of '_'.
 # ---------------------------------------------------------------------------
-source "$(dirname "${BASH_SOURCE[0]}")/commons/commons-az-keyvault.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-keyvault.sh"
 
 az_preconditions
 az_registry_load_app

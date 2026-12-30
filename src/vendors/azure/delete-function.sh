@@ -1,6 +1,6 @@
 # Deletes function. Called by ../cloudbp.sh.
 # Usage: bash cloudbp.sh delete function
-source "$(dirname "${BASH_SOURCE[0]}")/commons/commons-az-function.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-function.sh"
 
 az_preconditions
 az_registry_load_rg

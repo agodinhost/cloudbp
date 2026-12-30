@@ -1,6 +1,6 @@
 # Azure Container Apps functions.
-# shellcheck source=src/vendors/azure/commons/commons-az.sh
-source "$(dirname "${BASH_SOURCE[0]}")/commons-az.sh"
+# shellcheck source=src/vendors/azure/commons/azr-commons.sh
+source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 
 # Installs the containerapp CLI extension if it is not present.
 az_aca_extension_ensure() {

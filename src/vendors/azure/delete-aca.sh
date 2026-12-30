@@ -1,6 +1,6 @@
 # Deletes aca. Called by ../cloudbp.sh.
 # Usage: bash cloudbp.sh delete aca
-source "$(dirname "${BASH_SOURCE[0]}")/commons/commons-az-aca.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-aca.sh"
 
 az_preconditions
 az_registry_load_rg

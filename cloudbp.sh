@@ -4,13 +4,16 @@
 #
 # > cloudbp.sh <create|delete> <resource>
 # > cloudbp.sh list <registry|blueprint|config|vault>
+# > cloudbp.sh select <stage|vendor>
+# > cloudbp.sh create <resource> <value>
+# > cloudbp.sh delete <resource> <value>
 # > cloudbp.sh setup <config|features|vault>
-# > cloudbp.sh select <stage|vendor> <value>
+#
+# > cloudbp.sh list registry
+# > cloudbp.sh select stage dev
 # > cloudbp.sh create aca
 # > cloudbp.sh delete otel
-# > cloudbp.sh list registry
 # > cloudbp.sh setup config
-# > cloudbp.sh select stage dev
 #
 # The current provider comes from app.vendor in registry.yaml.
 # Run it from the project folder. The YAML files (blueprint.yaml,

@@ -1,6 +1,6 @@
 # Azure Resource Group functions.
-# shellcheck source=src/vendors/azure/commons/commons-az.sh
-source "$(dirname "${BASH_SOURCE[0]}")/commons-az.sh"
+# shellcheck source=src/vendors/azure/commons/azr-commons.sh
+source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 # ---------------------------------------------------------------------------
 
 az_resourcegroup_create() {

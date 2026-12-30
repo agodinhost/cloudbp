@@ -1,6 +1,6 @@
 # Azure Key Vault functions.
-# shellcheck source=src/vendors/azure/commons/commons-az.sh
-source "$(dirname "${BASH_SOURCE[0]}")/commons-az.sh"
+# shellcheck source=src/vendors/azure/commons/azr-commons.sh
+source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 # ---------------------------------------------------------------------------
 
 # sku = standard OU premium, não tem free tier.

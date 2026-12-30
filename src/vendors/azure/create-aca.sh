@@ -1,7 +1,7 @@
 # Creates aca. Called by ../cloudbp.sh.
 # Usage: bash cloudbp.sh create aca
 # Requires the Log Analytics workspace. Run `bash cloudbp.sh create otel` first.
-source "$(dirname "${BASH_SOURCE[0]}")/commons/commons-az-aca.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-aca.sh"
 
 az_preconditions
 az_registry_load_rg

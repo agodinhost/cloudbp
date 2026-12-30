@@ -1,6 +1,6 @@
 # Creates storage-account. Called by ../cloudbp.sh.
 # Usage: bash cloudbp.sh create storage-account
-source "$(dirname "${BASH_SOURCE[0]}")/commons/commons-az-storage-account.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-storage-account.sh"
 
 az_preconditions
 az_registry_load_rg

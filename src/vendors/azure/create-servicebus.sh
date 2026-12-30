@@ -1,6 +1,6 @@
 # Creates servicebus. Called by ../cloudbp.sh.
 # Usage: bash cloudbp.sh create servicebus
-source "$(dirname "${BASH_SOURCE[0]}")/commons/commons-az-servicebus.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-servicebus.sh"
 
 az_preconditions
 az_registry_load_rg

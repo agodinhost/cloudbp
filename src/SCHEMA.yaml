@@ -1,0 +1,100 @@
+# ----------------------------------------------------------------------------------------------------------------------
+# CloudBP, Internal Schema/Dictionary to validate the blueprint, registry, config, features and vault.
+# ----------------------------------------------------------------------------------------------------------------------
+cloudBP:
+  version: 1.0.0
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Supported vendor providers.
+# ----------------------------------------------------------------------------------------------------------------------
+vendors:
+  azure: Microsoft Azure
+  aws: Amazon Web Services
+  gcp: Google Cloud Platform
+  oci: Oracle Cloud Infrastructure
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Supported files.
+# ----------------------------------------------------------------------------------------------------------------------
+files:
+  - blueprint
+  - registry
+  - config
+  - features
+  - vault
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Supported actions.
+# ----------------------------------------------------------------------------------------------------------------------
+actions:
+  - list
+  - create
+  - delete
+  - setup
+
+schema:
+# ----------------------------------------------------------------------------------------------------------------------
+# Each vendor has its own product names, keywords and lingo - we MUST respect that to avoid misunderstandings.
+# ----------------------------------------------------------------------------------------------------------------------
+
+  config:
+    dynamicName:
+      description: optional, config entry description.
+      value: optional, config entry value for all stages.
+      stages[]: optional, overrides one or more entry values per stage.
+
+  features:
+    dynamicName:
+      description: optional, feature entry description.
+      value: optional, feature entry value for all stages.
+      stages[]: optional, overrides one or more entry values per stage.
+
+  vault:
+    dynamicName:
+      description: optional, vault entry description.
+      value: optional, vault entry value for all stages.
+      stages[]: optional, overrides one or more entry values per stage.
+
+# ----------------------------------------------------------------------------------------------------------------------
+# schema:
+#   vendor:
+#      resourceName: the resource's name.
+#        displayName: required, the resource's friendly display name.
+#        shortName: optional, equals to resourceName when not provided.
+# ----------------------------------------------------------------------------------------------------------------------
+  azure:
+    resourceGroup:
+      displayName: Resource Group
+      shortName: rg
+
+    storageAccount:
+      displayName: Storage Account
+      shortName: sa
+
+    keyVault:
+      displayName: Key Vault
+      shortName: kv
+
+    appConfig:
+      displayName: Application Config
+
+    appInsights:
+      displayName: Application Insights
+      shortName: appi
+
+    otel:
+      displayName: Open Telemetry
+
+    servicebus:
+      displayName: Service Bus
+
+    cosmosdb:
+      displayName: Cosmos DB
+
+    aca:
+      displayName: Azure Container Apps
+
+    function: Azure Function
+
+    vnet: Virtual Network
+

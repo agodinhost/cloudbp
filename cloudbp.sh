@@ -24,7 +24,7 @@
 # To add a vendor: create the folder src/vendors/<name>, then add <name> to gCLOUDBP_VENDORS.
 #
 # Prerequisites: the provider CLI and an authenticated session.
-# For azr: Azure CLI (https://aka.ms/azure-cli) and `az login`.
+# For azure: Azure CLI (https://aka.ms/azure-cli) and `az login`.
 # ---------------------------------------------------------------------------
 set -euo pipefail
 gCLOUDBP_HOME="${CLOUDBP_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
@@ -34,7 +34,7 @@ if command -v cygpath >/dev/null 2>&1; then
     gCLOUDBP_HOME="$(cygpath -w "${gCLOUDBP_HOME}")"
     gPROJECT_HOME="$(cygpath -w "${gPROJECT_HOME}")"
 fi
-gCLOUDBP_VENDORS="azr"
+gCLOUDBP_VENDORS="azure"
 
 usage() {
     local vendor resources lists file name

@@ -23,9 +23,9 @@ gFILES=(
 
 shopt -s nullglob
 gFILES+=(src/*.sh)
-gFILES+=(src/vendors/azr/*.sh)
-gFILES+=(src/vendors/azr/commons/*.sh)
-gFILES+=(src/vendors/azr/xx/*.sh)
+gFILES+=(src/vendors/azure/*.sh)
+gFILES+=(src/vendors/azure/commons/*.sh)
+gFILES+=(src/vendors/azure/xx/*.sh)
 shopt -u nullglob
 
 gFAILED=0

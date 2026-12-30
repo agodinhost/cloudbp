@@ -16,12 +16,12 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y shellcheck
 
       - name: Lint shell scripts
-        run: shellcheck cloudbp.sh src/*.sh src/vendors/azr/*.sh src/vendors/azr/commons/*.sh src/vendors/azr/xx/*.sh tests/*.sh
+        run: shellcheck cloudbp.sh src/*.sh src/vendors/azure/*.sh src/vendors/azure/commons/*.sh src/vendors/azure/xx/*.sh tests/*.sh
 
       - name: Check shell script syntax
         run: |
           set -euo pipefail
-          for f in cloudbp.sh src/*.sh src/vendors/azr/*.sh src/vendors/azr/commons/*.sh src/vendors/azr/xx/*.sh tests/*.sh; do
+          for f in cloudbp.sh src/*.sh src/vendors/azure/*.sh src/vendors/azure/commons/*.sh src/vendors/azure/xx/*.sh tests/*.sh; do
             bash -n "$f"
           done
 

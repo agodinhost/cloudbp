@@ -157,7 +157,7 @@ resolve_value_ref() {
 # Prints the leaf entries of a YAML stage block, one "key<TAB>value<TAB>description" per line.
 # A stage key overrides the value key. An entry without a value prints an empty value.
 # A leaf without a description inherits the description of the nearest parent block.
-# Parameters: YAML file, JSON path array (example: '["azr","config"]'), stage.
+# Parameters: YAML file, JSON path array (example: '["azure","config"]'), stage.
 yaml_stage_entries() {
     local file="${1:?File path is required}"
     local path="${2:?JSON path is required}"

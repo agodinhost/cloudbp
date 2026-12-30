@@ -1,5 +1,5 @@
 # Azure Virtual Network functions.
-# shellcheck source=azr/commons/commons-az.sh
+# shellcheck source=vendor-azr/commons/commons-az.sh
 source "$(dirname "${BASH_SOURCE[0]}")/commons-az.sh"
 # ---------------------------------------------------------------------------
 

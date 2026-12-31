@@ -9,7 +9,7 @@ AZURE_APPCONFIG="$(azrRegistry_get "appConfig.name")"
 if [[ -z "${AZURE_APPCONFIG}" ]]; then
     log "App Configuration NOT FOUND in registry.yaml - NOTHING TO DELETE"
 else
-    az_appconfig_delete "${AZURE_APPCONFIG}"
+    azrAppConfig_delete "${AZURE_APPCONFIG}"
 fi
 
 log "DONE."

@@ -10,6 +10,6 @@ azrRegistry_not_created "servicebus.name" "Service Bus"
 # resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE
 AZURE_SBUS="${gAZ_APP_NAME}-servicebus-${gAZ_STAGE}"
 log "Service Bus: ${AZURE_SBUS}"
-az_servicebus_create "${AZURE_SBUS}"
+azrServiceBus_create "${AZURE_SBUS}"
 
 log 'DONE.'

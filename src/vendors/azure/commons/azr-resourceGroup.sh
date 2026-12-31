@@ -3,11 +3,11 @@
 source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 # ---------------------------------------------------------------------------
 
-az_resourcegroup_create() {
+azrResourceGroup_create() {
     local RG_NAME="${1}"
     log "Checking Resource Group: '${RG_NAME}' ..."
     if ! azrResource_exists az group show --name "${RG_NAME}"; then
-        az_resource_provider_register "Microsoft.Resources"
+        azrResourceProvider_register "Microsoft.Resources"
         log "Creating Resource Group '${RG_NAME}' in '${gAZ_LOCATION}' ..."
         if ! az group create \
             --name "${RG_NAME}" \
@@ -19,7 +19,7 @@ az_resourcegroup_create() {
     fi
 }
 
-az_resourcegroup_delete() {
+azrResourceGroup_delete() {
     local RG_NAME="${1}"
     log "Checking Resource Group: '${RG_NAME}' ..."
     if azrResource_exists az group show \

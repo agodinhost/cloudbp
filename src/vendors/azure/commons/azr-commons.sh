@@ -133,7 +133,7 @@ azrBlueprint_path() {
 # A list of objects becomes repeated --flag key=value groups.
 # Another object becomes a JSON string. "tags" becomes key=value pairs.
 # KEYS_TO_SKIP is a comma-separated list of keys to ignore.
-az_json_to_args() {
+azrJson_toArgs() {
     local JSON="${1}"
     local KEYS_TO_SKIP="${2:-}"
 
@@ -185,9 +185,9 @@ az_json_to_args() {
 # >   "Microsoft.DBforPostgreSQL"
 # > )
 # > for provider in "${RESOURCE_PROVIDERS[@]}"; do
-# >   az_resource_provider_register "${provider}" || exit 1
+# >   azrResourceProvider_register "${provider}" || exit 1
 # > done
-az_resource_provider_register() {
+azrResourceProvider_register() {
     local NAMESPACE="${1}"
     local state
 

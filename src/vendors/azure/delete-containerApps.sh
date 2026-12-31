@@ -9,7 +9,7 @@ AZURE_ACA="$(azrRegistry_get "aca.environment.name")"
 if [[ -z "${AZURE_ACA}" ]]; then
     log "Container Apps Environment NOT FOUND in registry.yaml - NOTHING TO DELETE"
 else
-    az_aca_delete "${AZURE_ACA}"
+    azrContainerApps_delete "${AZURE_ACA}"
 fi
 
 log "DONE."

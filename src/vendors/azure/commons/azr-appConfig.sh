@@ -3,7 +3,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 # ---------------------------------------------------------------------------
 
-az_appconfig_purge() {
+azrAppConfig_purge() {
     local APPCONFIG_NAME="${1}"
     log "Checking App Configuration STORE soft delete '${APPCONFIG_NAME}' ..."
     local deleted_location
@@ -27,7 +27,7 @@ az_appconfig_purge() {
 # --sku standard - enables labels with more than a handful of keys and is the
 # cheapest tier that fits normal use; switch to 'free' for a throwaway store.
 # standard = pago mais ou menos por dias - no standard 2 semanas de uso batem +- R$ 100,00.
-az_appconfig_create() {
+azrAppConfig_create() {
     local APPCONFIG_NAME="${1}"
     local max_retries=15
     local retry_delay=90
@@ -51,7 +51,7 @@ az_appconfig_create() {
 }
 
 # Data-plane access for the current user (passwordless authentication)
-az_appconfig_grant_access() {
+azrAppConfig_grant_access() {
     local APPCONFIG_NAME="${1}"
     local APPCONFIG_ROLE="${2}"
 
@@ -79,19 +79,19 @@ az_appconfig_grant_access() {
     fi
 }
 
-az_appconfig_purge_and_create() {
+azrAppConfig_purge_and_create() {
     local -n resObj="${1:?resObj is required}"
     local resource="${resObj[0]}"
     local display="${resObj[1]}"
     local resourceName="${resObj[3]}"
     log "Checking the ${display}: '${resourceName}' ..."
     if ! azrResource_exists az appconfig show --name "${resourceName}" --resource-group "${gAZ_RG}"; then
-        az_resource_provider_register "Microsoft.AppConfiguration"
-        if az_appconfig_purge "${resourceName}"; then
+        azrResourceProvider_register "Microsoft.AppConfiguration"
+        if azrAppConfig_purge "${resourceName}"; then
             echo "Waiting for STORE to become available..."
         fi
-        az_appconfig_create "${resourceName}"
-        az_appconfig_grant_access "${resourceName}" "App Configuration Data Reader"
+        azrAppConfig_create "${resourceName}"
+        azrAppConfig_grant_access "${resourceName}" "App Configuration Data Reader"
 
         local APPCONFIG_ENDPOINT
         APPCONFIG_ENDPOINT=$(az appconfig show \
@@ -106,7 +106,7 @@ az_appconfig_purge_and_create() {
 
 # Sets one key and value in App Configuration for a stage label.
 # DESCRIPTION is optional. The description is set only when it is not empty.
-az_appconfig_set_kv() {
+azrAppConfig_set_kv() {
     local APPCONFIG_NAME="${1:?App Configuration name is required}"
     local KEY="${2:?Key is required}"
     local VALUE="${3?Value is required}"
@@ -127,7 +127,7 @@ az_appconfig_set_kv() {
 
 # Sets one feature flag in App Configuration for a stage label.
 # VALUE is true or false. DESCRIPTION is optional.
-az_appconfig_set_feature() {
+azrAppConfig_set_feature() {
     local APPCONFIG_NAME="${1:?App Configuration name is required}"
     local FEATURE="${2:?Feature name is required}"
     local VALUE="${3:?Feature value is required}"
@@ -158,7 +158,7 @@ az_appconfig_set_feature() {
     fi
 }
 
-az_appconfig_delete() {
+azrAppConfig_delete() {
     local APPCONFIG_NAME="${1}"
     log "Checking App Configuration STORE: '${APPCONFIG_NAME}' ..."
     if azrResource_exists az appconfig show \
@@ -173,7 +173,7 @@ az_appconfig_delete() {
             --yes
         printf " DELETED."
 
-        if az_appconfig_purge "${APPCONFIG_NAME}"; then
+        if azrAppConfig_purge "${APPCONFIG_NAME}"; then
             echo "Waiting for STORE to become available ..."
         fi
     fi

@@ -4,7 +4,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 # ---------------------------------------------------------------------------
 
 # Installs the application-insights CLI extension if it is not present.
-az_otel_extension_ensure() {
+azrOpenTelemetry_extension_ensure() {
     log "Checking the 'application-insights' CLI extension ..."
     if ! azrResource_exists az extension show --name application-insights; then
         log "Installing the 'application-insights' CLI extension ..."
@@ -15,11 +15,11 @@ az_otel_extension_ensure() {
     fi
 }
 
-az_otel_create() {
+azrOpenTelemetry_create() {
     local WORKSPACE_NAME="${1}"
     local APP_INSIGHTS_NAME="${2}"
 
-    az_otel_extension_ensure
+    azrOpenTelemetry_extension_ensure
 
     # Default retention per stage (days).
     local WORKSPACE_RETENTION_DEF TABLE_RETENTION_DEF
@@ -54,7 +54,7 @@ az_otel_create() {
     if ! azrResource_exists az monitor log-analytics workspace show \
         --resource-group "${gAZ_RG}" \
         --workspace-name "${WORKSPACE_NAME}"; then
-        az_resource_provider_register "Microsoft.OperationalInsights"
+        azrResourceProvider_register "Microsoft.OperationalInsights"
         log "Creating the Log Analytics WORKSPACE '${WORKSPACE_NAME}' in '${gAZ_LOCATION}' ..."
         if ! az monitor log-analytics workspace create \
             --resource-group "${gAZ_RG}" \
@@ -97,7 +97,7 @@ az_otel_create() {
     if ! azrResource_exists az monitor app-insights component show \
         --resource-group "${gAZ_RG}" \
         --app "${APP_INSIGHTS_NAME}"; then
-        az_resource_provider_register "Microsoft.Insights"
+        azrResourceProvider_register "Microsoft.Insights"
         log "Creating the Application Insights '${APP_INSIGHTS_NAME}' in '${gAZ_LOCATION}' ..."
         if ! az monitor app-insights component create \
             --resource-group "${gAZ_RG}" \
@@ -148,11 +148,11 @@ az_otel_create() {
     fi
 }
 
-az_otel_delete() {
+azrOpenTelemetry_delete() {
     local WORKSPACE_NAME="${1}"
     local APP_INSIGHTS_NAME="${2}"
 
-    az_otel_extension_ensure
+    azrOpenTelemetry_extension_ensure
 
     log "Checking Application Insights: '${APP_INSIGHTS_NAME}' ..."
     if azrResource_exists az monitor app-insights component show \

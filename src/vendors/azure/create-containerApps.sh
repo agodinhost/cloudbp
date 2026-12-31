@@ -11,6 +11,6 @@ azrRegistry_not_created "aca.environment.name" "Container Apps Environment"
 # resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE
 AZURE_ACA="${gAZ_APP_NAME}-aca-${gAZ_STAGE}"
 log "Container Apps Environment: ${AZURE_ACA}"
-az_aca_create "${AZURE_ACA}"
+azrContainerApps_create "${AZURE_ACA}"
 
 log "DONE."

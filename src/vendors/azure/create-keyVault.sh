@@ -16,7 +16,7 @@ azrRegistry_not_created "keyvault.name" "Key Vault"
 # resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE
 AZURE_KV="${gAZ_APP_NAME}-keyvault-${gAZ_STAGE}"
 log "Key Vault: ${AZURE_KV}"
-az_keyvault_create "${AZURE_KV}"
+azrKeyVault_create "${AZURE_KV}"
 azrRegistry_once "keyvault.name" "${AZURE_KV}"
 
 log "DONE."

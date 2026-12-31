@@ -9,7 +9,7 @@ AZURE_KEYVAULT="$(azrRegistry_get "keyvault.name")"
 if [[ -z "${AZURE_KEYVAULT}" ]]; then
     log "Key Vault NOT FOUND in registry.yaml - NOTHING TO DELETE"
 else
-    az_keyvault_delete "${AZURE_KEYVAULT}"
+    azrKeyVault_delete "${AZURE_KEYVAULT}"
 fi
 
 log "DONE."

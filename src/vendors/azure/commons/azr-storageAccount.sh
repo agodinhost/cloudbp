@@ -3,7 +3,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 # ---------------------------------------------------------------------------
 
-az_storageaccount_set_endpoint() {
+azrStorageAccount_set_endpoint() {
     local SA_NAME="${1}"
 
     log "Reading the Storage Account CONNECTION string of '${SA_NAME}' ..."
@@ -21,7 +21,7 @@ az_storageaccount_set_endpoint() {
 }
 
 # Validates the Azure Storage Account naming rules.
-az_storageaccount_name_validate() {
+azrStorageAccount_name_validate() {
     local SA_NAME="${1}"
     if [[ ! "${SA_NAME}" =~ ^[a-z0-9]{3,24}$ ]]; then
         error "Invalid Storage Account name: ${SA_NAME} - Use 3-24 lowercase letters or numbers only"
@@ -31,7 +31,7 @@ az_storageaccount_name_validate() {
 # Generates a valid Azure Storage Account name.
 # Format: <sanitized-app-name><random-suffix>
 # Maximum length: 24 characters.
-az_storageaccount_name_generate() {
+azrStorageAccount_name_generate() {
     local APPNAME="${1}"
 
     # Generate an 4-character random suffix.
@@ -61,18 +61,18 @@ az_storageaccount_name_generate() {
 
     local SA_NAME
     SA_NAME="${prefix}${suffix}"
-    az_storageaccount_name_validate "${SA_NAME}"
+    azrStorageAccount_name_validate "${SA_NAME}"
 
     printf '%s%s\n' "${prefix}" "${suffix}"
 }
 
-az_storageaccount_create() {
+azrStorageAccount_create() {
     local SA_NAME="${1}"
     log "Checking the Azure Storage Account '${SA_NAME}' ..."
     if ! azrResource_exists az storage account show \
     --resource-group "${gAZ_RG}" \
     --name "${SA_NAME}"; then
-        az_resource_provider_register "Microsoft.Storage"
+        azrResourceProvider_register "Microsoft.Storage"
 
         log "Creating the Azure Storage Account '${SA_NAME}' in location '${gAZ_LOCATION}' ..."
         az storage account create \
@@ -91,11 +91,11 @@ az_storageaccount_create() {
         azrRegistry_set "sa.name" "${SA_NAME}"
     fi
     if [[ -z "$(azrRegistry_get "sa.connection")" ]]; then
-        az_storageaccount_set_endpoint "${SA_NAME}"
+        azrStorageAccount_set_endpoint "${SA_NAME}"
     fi
 }
 
-az_storageaccount_delete() {
+azrStorageAccount_delete() {
     local SA_NAME="${1}"
     log "Checking Storage Account: '${SA_NAME}' ..."
     if azrResource_exists az storage account show \

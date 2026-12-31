@@ -3,7 +3,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 # ---------------------------------------------------------------------------
 
-az_servicebus_set_connection() {
+azrServiceBus_set_connection() {
     local SBUS_NAME="${1}"
 
     log "Reading the Service Bus CONNECTION string of '${SBUS_NAME}' ..."
@@ -21,14 +21,14 @@ az_servicebus_set_connection() {
     azrRegistry_set "servicebus.connection" "${SBUS_CONNECTION}"
 }
 
-az_servicebus_create() {
+azrServiceBus_create() {
     local SBUS_NAME="${1}"
 
     log "Checking the Azure Service Bus '${SBUS_NAME}' ..."
     if ! azrResource_exists az servicebus namespace show \
         --resource-group "${gAZ_RG}" \
         --name "${SBUS_NAME}"; then
-        az_resource_provider_register "Microsoft.ServiceBus"
+        azrResourceProvider_register "Microsoft.ServiceBus"
         log "Creating the Service Bus '${SBUS_NAME}' ..."
         az servicebus namespace create \
           --resource-group "${gAZ_RG}" \
@@ -39,7 +39,7 @@ az_servicebus_create() {
         printf ' CREATED.'
     fi
     azrRegistry_set "servicebus.name" "${SBUS_NAME}"
-    az_servicebus_set_connection "${SBUS_NAME}"
+    azrServiceBus_set_connection "${SBUS_NAME}"
 
     local SBUS_TOPIC_DEF SBUS_TOPIC
     SBUS_TOPIC_DEF="${SBUS_NAME}-topic"
@@ -83,7 +83,7 @@ az_servicebus_create() {
     azrRegistry_set "servicebus.subscription" "${SBUS_SUBSCRIPTION}"
 }
 
-az_servicebus_delete() {
+azrServiceBus_delete() {
     local SBUS_NAME="${1}"
     log "Checking Service Bus: '${SBUS_NAME}' ..."
     if azrResource_exists az servicebus namespace show \

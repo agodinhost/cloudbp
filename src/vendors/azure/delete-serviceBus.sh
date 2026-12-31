@@ -9,7 +9,7 @@ AZURE_SBUS="$(azrRegistry_get "servicebus.name")"
 if [[ -z "${AZURE_SBUS}" ]]; then
     log "Service Bus NOT FOUND in registry.yaml - NOTHING TO DELETE"
 else
-    az_servicebus_delete "${AZURE_SBUS}"
+    azrServiceBus_delete "${AZURE_SBUS}"
 fi
 
 log "DONE."

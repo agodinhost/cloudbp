@@ -3,7 +3,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 
 # Installs the containerapp CLI extension if it is not present.
-az_aca_extension_ensure() {
+azrContainerApps_extension_ensure() {
     log "Checking the 'containerapp' CLI extension ..."
     if ! azrResource_exists az extension show --name containerapp; then
         log "Installing the 'containerapp' CLI extension ..."
@@ -16,14 +16,14 @@ az_aca_extension_ensure() {
 
 # Generates the default Container Registry name.
 # ACR names allow only lowercase letters and numbers.
-az_aca_registry_default_name() {
+azrContainerApps_registry_default_name() {
     local PREFIX
     PREFIX="$(printf '%s' "${gAZ_APP_NAME}" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9')"
     PREFIX="${PREFIX:0:40}"
     printf '%s%s%s\n' "${PREFIX}" "acr" "${gAZ_STAGE}"
 }
 
-az_aca_registry_ensure() {
+azrContainerApps_registry_ensure() {
     local ACR_NAME="${1}"
 
     if [[ ! "${ACR_NAME}" =~ ^[a-z0-9]{5,50}$ ]]; then
@@ -34,7 +34,7 @@ az_aca_registry_ensure() {
     if ! azrResource_exists az acr show \
         --name "${ACR_NAME}" \
         --resource-group "${gAZ_RG}"; then
-        az_resource_provider_register "Microsoft.ContainerRegistry"
+        azrResourceProvider_register "Microsoft.ContainerRegistry"
         log "Creating the Container Registry '${ACR_NAME}' in '${gAZ_LOCATION}' ..."
         if ! az acr create \
             --name "${ACR_NAME}" \
@@ -50,7 +50,7 @@ az_aca_registry_ensure() {
     azrRegistry_set "acr.name" "${ACR_NAME}"
 }
 
-az_aca_environment_ensure() {
+azrContainerApps_environment_ensure() {
     local ENV_NAME="${1}"
 
     local WORKSPACE_NAME
@@ -63,7 +63,7 @@ az_aca_environment_ensure() {
     if ! azrResource_exists az containerapp env show \
         --name "${ENV_NAME}" \
         --resource-group "${gAZ_RG}"; then
-        az_resource_provider_register "Microsoft.App"
+        azrResourceProvider_register "Microsoft.App"
 
         local WORKSPACE_ID WORKSPACE_KEY
         log "Reading the Log Analytics workspace '${WORKSPACE_NAME}' ..."
@@ -96,7 +96,7 @@ az_aca_environment_ensure() {
         local arg
         while IFS= read -r arg; do
             args+=("${arg}")
-        done < <(az_json_to_args "${ENV_JSON}" "name")
+        done < <(azrJson_toArgs "${ENV_JSON}" "name")
 
         log "Creating the Container Apps Environment '${ENV_NAME}' in '${gAZ_LOCATION}' ..."
         printf '\n'
@@ -116,8 +116,8 @@ az_aca_environment_ensure() {
 }
 
 # Creates one Container App when it does not exist.
-# > az_aca_container_ensure KEY JSON ENV_NAME ACR_LOGIN_SERVER
-az_aca_container_ensure() {
+# > azrContainerApps_container_ensure KEY JSON ENV_NAME ACR_LOGIN_SERVER
+azrContainerApps_container_ensure() {
     local key="${1}"
     local json="${2}"
     local ENV_NAME="${3}"
@@ -139,7 +139,7 @@ az_aca_container_ensure() {
     local arg
     while IFS= read -r arg; do
         args+=("${arg}")
-    done < <(az_json_to_args "${json}" "name,image")
+    done < <(azrJson_toArgs "${json}" "name,image")
 
     log "Checking the Container App '${APP_NAME}' ..."
     if ! azrResource_exists az containerapp show \
@@ -196,7 +196,7 @@ az_aca_container_ensure() {
     azrRegistry_set "aca.containers.${key}" "${APP_NAME}"
 }
 
-az_aca_containers_ensure() {
+azrContainerApps_containers_ensure() {
     local ENV_NAME="${1}"
     local ACR_LOGIN_SERVER="${2}"
 
@@ -205,22 +205,22 @@ az_aca_containers_ensure() {
 
     blueprintForEach \
         "${CONTAINERS_PATH}" \
-        az_aca_container_ensure \
+        azrContainerApps_container_ensure \
         "${ENV_NAME}" \
         "${ACR_LOGIN_SERVER}"
 }
 
-az_aca_create() {
+azrContainerApps_create() {
     local ENV_NAME="${1}"
 
-    az_aca_extension_ensure
+    azrContainerApps_extension_ensure
 
     local ACR_NAME
     ACR_NAME="$(azrRegistry_get "acr.name")"
     if [[ -z "${ACR_NAME}" ]]; then
-        ACR_NAME="$(blueprintResolve "aca.registryName" "$(az_aca_registry_default_name)")"
+        ACR_NAME="$(blueprintResolve "aca.registryName" "$(azrContainerApps_registry_default_name)")"
     fi
-    az_aca_registry_ensure "${ACR_NAME}"
+    azrContainerApps_registry_ensure "${ACR_NAME}"
 
     local ACR_LOGIN_SERVER
     log "Reading the Container Registry LOGIN SERVER of '${ACR_NAME}' ..."
@@ -235,11 +235,11 @@ az_aca_create() {
     printf ' OK.'
     log "Container Registry LOGIN SERVER: ${ACR_LOGIN_SERVER}"
 
-    az_aca_environment_ensure "${ENV_NAME}"
-    az_aca_containers_ensure "${ENV_NAME}" "${ACR_LOGIN_SERVER}"
+    azrContainerApps_environment_ensure "${ENV_NAME}"
+    azrContainerApps_containers_ensure "${ENV_NAME}" "${ACR_LOGIN_SERVER}"
 }
 
-az_aca_delete() {
+azrContainerApps_delete() {
     local ENV_NAME="${1}"
 
     local CONTAINERS KEY APP_NAME CONTAINERS_PATH
@@ -284,7 +284,7 @@ az_aca_delete() {
     # default name. A name from the parameters can be shared with other apps.
     local ACR_NAME ACR_DEFAULT_NAME
     ACR_NAME="$(azrRegistry_get "acr.name")"
-    ACR_DEFAULT_NAME="$(az_aca_registry_default_name)"
+    ACR_DEFAULT_NAME="$(azrContainerApps_registry_default_name)"
     if [[ -n "${ACR_NAME}" && "${ACR_NAME}" != "${ACR_DEFAULT_NAME}" ]]; then
         log "Container Registry '${ACR_NAME}' is not the default name '${ACR_DEFAULT_NAME}'. It is kept."
         printf ' KEPT.'

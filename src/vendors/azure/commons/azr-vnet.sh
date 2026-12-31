@@ -3,14 +3,14 @@
 source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 # ---------------------------------------------------------------------------
 
-az_vnet_create() {
+azrVnet_create() {
     local VNET_NAME="${1}"
 
     log "Checking the Virtual Network '${VNET_NAME}' ..."
     if ! azrResource_exists az network vnet show \
     --resource-group "${gAZ_RG}" \
     --name "${VNET_NAME}"; then
-        az_resource_provider_register "Microsoft.Network"
+        azrResourceProvider_register "Microsoft.Network"
 
         local VNET_PREFIX SNET_APP_NAME SNET_APP_PREFIX
         VNET_PREFIX="$(blueprintResolve "vnet.prefix")"
@@ -46,7 +46,7 @@ az_vnet_create() {
     fi
 }
 
-az_vnet_delete() {
+azrVnet_delete() {
     local VNET_NAME="${1}"
     log "Checking Virtual Network: '${VNET_NAME}' ..."
     if azrResource_exists az network vnet show \

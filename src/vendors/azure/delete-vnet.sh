@@ -9,7 +9,7 @@ AZURE_VNET="$(azrRegistry_get "vnet.name")"
 if [[ -z "${AZURE_VNET}" ]]; then
     log "Virtual Network NOT FOUND in registry.yaml - NOTHING TO DELETE"
 else
-    az_vnet_delete "${AZURE_VNET}"
+    azrVnet_delete "${AZURE_VNET}"
 fi
 
 log "DONE."

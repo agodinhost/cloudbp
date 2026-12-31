@@ -9,11 +9,11 @@ azrRegistry_not_created "sa.name" "Storage Account"
 
 # resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE
 AZURE_TMP="${gAZ_APP_NAME}-${gAZ_STAGE}"
-AZURE_SA="$(az_storageaccount_name_generate "${AZURE_TMP}")"
+AZURE_SA="$(azrStorageAccount_name_generate "${AZURE_TMP}")"
 if [[ -z "${AZURE_SA}" ]]; then
     error "Failed to generate a Storage Account NAME from '${AZURE_TMP}'"
 fi
 log "Storage Account: ${AZURE_SA}"
-az_storageaccount_create "${AZURE_SA}"
+azrStorageAccount_create "${AZURE_SA}"
 
 log "DONE."

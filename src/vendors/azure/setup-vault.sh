@@ -36,7 +36,7 @@ while IFS=$'\t' read -r KEY VALUE _; do
     else
         log "Setting secret '${KEY}' ..."
     fi
-    az_keyvault_secret_set "${AZURE_KV}" "${SECRET_NAME}" "${VALUE}"
+    azrKeyVault_secret_set "${AZURE_KV}" "${SECRET_NAME}" "${VALUE}"
     SET_COUNT=$((SET_COUNT + 1))
 done <<< "${ENTRIES}"
 

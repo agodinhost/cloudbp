@@ -274,7 +274,7 @@ The test needs ShellCheck and does not touch Azure.
   `registryGet`, `registrySet`, `blueprintResolve`, `blueprintForEach`, ...).
   It also holds the paths of the YAML files.
 - `src/vendors/azure/commons/azr-commons.sh`: shared Azure functions (`azrCheck`, `azrRegistry_rgLoad`,
-  the `azrRegistry_*` stage variants, `az_json_to_args`, `az_resource_provider_register`, ...).
+  the `azrRegistry_*` stage variants, `azrJson_toArgs`, `azrResourceProvider_register`, ...).
   It sources `src/commons.sh`.
 - `src/vendors/azure/commons/azr-<resource>.sh`: Azure functions for one resource.
   Each one sources `azr-commons.sh` and is sourced by its action script.

@@ -5,11 +5,11 @@ source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 
 # sku = standard OU premium, não tem free tier.
 # pago conforme o uso.
-az_keyvault_create() {
+azrKeyVault_create() {
     local KV_NAME="${1}"
     log "Checking Key Vault: '${KV_NAME}' ..."
     if ! azrResource_exists az keyvault show --name "${KV_NAME}"; then
-        az_resource_provider_register "Microsoft.KeyVault"
+        azrResourceProvider_register "Microsoft.KeyVault"
         log "Creating Key Vault '${KV_NAME}' in '${gAZ_LOCATION}' ..."
         if ! az keyvault create \
         --name "${KV_NAME}" \
@@ -25,7 +25,7 @@ az_keyvault_create() {
 }
 
 # Sets one secret in Key Vault. Creates it or updates its value.
-az_keyvault_secret_set() {
+azrKeyVault_secret_set() {
     local KV_NAME="${1:?Key Vault name is required}"
     local SECRET_NAME="${2:?Secret name is required}"
     local SECRET_VALUE="${3?Secret value is required}"
@@ -40,7 +40,7 @@ az_keyvault_secret_set() {
     printf ' SET.'
 }
 
-az_keyvault_delete() {
+azrKeyVault_delete() {
     local KV_NAME="${1}"
     log "Checking Key Vault: '${KV_NAME}' ..."
     if azrResource_exists az keyvault show \

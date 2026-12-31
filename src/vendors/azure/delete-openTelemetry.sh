@@ -10,7 +10,7 @@ AZURE_APPINSIGHTS="$(azrRegistry_get "otel.appInsights.name")"
 if [[ -z "${AZURE_WORKSPACE}" || -z "${AZURE_APPINSIGHTS}" ]]; then
     log "Log Analytics workspace or Application Insights NOT FOUND in registry.yaml - NOTHING TO DELETE"
 else
-    az_otel_delete "${AZURE_WORKSPACE}" "${AZURE_APPINSIGHTS}"
+    azrOpenTelemetry_delete "${AZURE_WORKSPACE}" "${AZURE_APPINSIGHTS}"
 fi
 
 log "DONE."

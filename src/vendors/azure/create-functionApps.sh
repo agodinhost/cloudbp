@@ -10,6 +10,6 @@ azrRegistry_not_created "function.name" "Function App"
 # resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE
 AZURE_FUNCTION="${gAZ_APP_NAME}-function-${gAZ_STAGE}"
 log "Function App: ${AZURE_FUNCTION}"
-az_function_create "${AZURE_FUNCTION}"
+azrFunctionApps_create "${AZURE_FUNCTION}"
 
 log "DONE."

@@ -2,7 +2,7 @@
 # shellcheck source=src/vendors/azure/commons/azr-commons.sh
 source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 
-az_cosmosdb_set_endpoint() {
+azrCosmosdb_set_endpoint() {
     local COSMOSDB_NAME="${1}"
 
     local COSMOSDB_ENDPOINT COSMOSDB_KEY
@@ -31,7 +31,7 @@ az_cosmosdb_set_endpoint() {
     azrRegistry_set "cosmosdb.key" "${COSMOSDB_KEY}"
 }
 
-az_cosmosdb_account_create() {
+azrCosmosdb_account_create() {
     local COSMOSDB_NAME="${1}"
 
     local CAPACITY_MODE CONSISTENCY_LEVEL
@@ -46,7 +46,7 @@ az_cosmosdb_account_create() {
     local arg
     while IFS= read -r arg; do
         args+=("${arg}")
-    done < <(az_json_to_args "${ACCOUNT_JSON}")
+    done < <(azrJson_toArgs "${ACCOUNT_JSON}")
 
     if ! jq -e 'has("defaultConsistencyLevel")' <<< "${ACCOUNT_JSON}" >/dev/null; then
         args+=(--default-consistency-level "${CONSISTENCY_LEVEL}")
@@ -69,10 +69,10 @@ az_cosmosdb_account_create() {
         --output none
     printf ' CREATED.'
     azrRegistry_set "cosmosdb.name" "${COSMOSDB_NAME}"
-    az_cosmosdb_set_endpoint "${COSMOSDB_NAME}"
+    azrCosmosdb_set_endpoint "${COSMOSDB_NAME}"
 }
 
-az_cosmosdb_database_ensure() {
+azrCosmosdb_database_ensure() {
     local COSMOSDB_NAME="${1}"
 
     local CAPACITY_MODE COSMOSDB_DATABASE
@@ -100,7 +100,7 @@ az_cosmosdb_database_ensure() {
     local arg
     while IFS= read -r arg; do
         args+=("${arg}")
-    done < <(az_json_to_args "${DB_JSON}" "${SKIP_KEYS}")
+    done < <(azrJson_toArgs "${DB_JSON}" "${SKIP_KEYS}")
 
     log "Creating the Cosmos DB Database '${COSMOSDB_DATABASE}' ..."
     printf '\n'
@@ -115,8 +115,8 @@ az_cosmosdb_database_ensure() {
 }
 
 # Creates one container when it does not exist.
-# > az_cosmosdb_container_ensure STATE_PATH JSON CONTAINER_NAME ACCOUNT DATABASE RG
-az_cosmosdb_container_ensure() {
+# > azrCosmosdb_container_ensure STATE_PATH JSON CONTAINER_NAME ACCOUNT DATABASE RG
+azrCosmosdb_container_ensure() {
     local STATE_PATH="${1}"
     local CONTAINER_JSON="${2}"
     local COSMOSDB_CONTAINER="${3}"
@@ -145,7 +145,7 @@ az_cosmosdb_container_ensure() {
     local arg
     while IFS= read -r arg; do
         args+=("${arg}")
-    done < <(az_json_to_args "${CONTAINER_JSON}" "${SKIP_KEYS}")
+    done < <(azrJson_toArgs "${CONTAINER_JSON}" "${SKIP_KEYS}")
 
     # Use indexingPolicy when present. Else build the policy from indexingMode.
     local INDEXING_TYPE INDEXING_POLICY INDEXING_MODE
@@ -179,7 +179,7 @@ az_cosmosdb_container_ensure() {
     azrRegistry_set "${STATE_PATH}" "${COSMOSDB_CONTAINER}"
 }
 
-az_cosmosdb_container_create() {
+azrCosmosdb_container_create() {
     local key="${1}"
     local json="${2}"
     local COSMOSDB_NAME="${3}"
@@ -192,7 +192,7 @@ az_cosmosdb_container_create() {
         COSMOSDB_CONTAINER="${key}"
     fi
 
-    az_cosmosdb_container_ensure \
+    azrCosmosdb_container_ensure \
         "cosmosdb.database.containers.${key}" \
         "${json}" \
         "${COSMOSDB_CONTAINER}" \
@@ -216,7 +216,7 @@ az_cosmosdb_container_create() {
         return 0
     fi
 
-    az_cosmosdb_container_ensure \
+    azrCosmosdb_container_ensure \
         "cosmosdb.database.leases.${key}" \
         "${LEASE_JSON}" \
         "${LEASE_NAME}" \
@@ -225,7 +225,7 @@ az_cosmosdb_container_create() {
         "${COSMOSDB_RG}"
 }
 
-az_cosmosdb_containers_ensure() {
+azrCosmosdb_containers_ensure() {
     local COSMOSDB_NAME="${1}"
 
     local COSMOSDB_DATABASE CONTAINERS_PATH
@@ -234,35 +234,35 @@ az_cosmosdb_containers_ensure() {
 
     blueprintForEach \
         "${CONTAINERS_PATH}" \
-        az_cosmosdb_container_create \
+        azrCosmosdb_container_create \
         "${COSMOSDB_NAME}" \
         "${COSMOSDB_DATABASE}" \
         "${gAZ_RG}"
 }
 
-az_cosmosdb_create() {
+azrCosmosdb_create() {
     local COSMOSDB_NAME="${1}"
 
     log "Checking the Azure Cosmos DB '${COSMOSDB_NAME}' ..."
     if ! azrResource_exists az cosmosdb show \
     --name "${COSMOSDB_NAME}" \
     --resource-group "${gAZ_RG}"; then
-        az_resource_provider_register "Microsoft.DocumentDB"
-        az_cosmosdb_account_create "${COSMOSDB_NAME}"
+        azrResourceProvider_register "Microsoft.DocumentDB"
+        azrCosmosdb_account_create "${COSMOSDB_NAME}"
     fi
 
     # Record the ENDPOINT and the KEY when they are missing, for example when the
     # account was created outside these scripts.
     if [[ -z "$(azrRegistry_get "cosmosdb.endpoint")" ]] ||
         [[ -z "$(azrRegistry_get "cosmosdb.key")" ]]; then
-        az_cosmosdb_set_endpoint "${COSMOSDB_NAME}"
+        azrCosmosdb_set_endpoint "${COSMOSDB_NAME}"
     fi
 
-    az_cosmosdb_database_ensure "${COSMOSDB_NAME}"
-    az_cosmosdb_containers_ensure "${COSMOSDB_NAME}"
+    azrCosmosdb_database_ensure "${COSMOSDB_NAME}"
+    azrCosmosdb_containers_ensure "${COSMOSDB_NAME}"
 }
 
-az_cosmosdb_delete() {
+azrCosmosdb_delete() {
     local COSMOSDB_NAME="${1}"
     log "Checking Cosmos DB: '${COSMOSDB_NAME}' ..."
     if azrResource_exists az cosmosdb show \

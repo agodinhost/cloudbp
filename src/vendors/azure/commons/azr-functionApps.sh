@@ -4,7 +4,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 # ---------------------------------------------------------------------------
 #TODO: today we are creating ONE function - but the configuration should support more than one function.
 
-az_preconditions_func() {
+azrFunctionApps_preconditions() {
     log 'Azure Functions Core Tools installed?'
     # The Core Tools installer does not always add 'func' to the PATH.
     FUNC="${FUNC:-func}"
@@ -28,7 +28,7 @@ az_preconditions_func() {
 
 
 #TODO: the parameters below should be loaded according to a configuration inside the blueprint.yaml
-az_function_parameters_create() {
+azrFunctionApps_parameters_create() {
     local FUNCTION_NAME="${1}"
 
     local SBUS_TOPIC SBUS_SUBSCRIPTION SBUS_CONNECTION
@@ -62,7 +62,7 @@ az_function_parameters_create() {
     printf ' UPDATED.'
 }
 
-az_function_create() {
+azrFunctionApps_create() {
     local FUNCTION_NAME="${1}"
 
     local RUNTIME RUNTIME_VERSION FUNCTIONS_VERSION OS_TYPE
@@ -78,7 +78,7 @@ az_function_create() {
     if ! azrResource_exists az functionapp show \
         --name "${FUNCTION_NAME}" \
         --resource-group "${gAZ_RG}"; then
-        az_resource_provider_register "Microsoft.Web"
+        azrResourceProvider_register "Microsoft.Web"
 
         log "Creating the Function App '${FUNCTION_NAME}' in '${gAZ_LOCATION}' ..."
         if ! az functionapp create \
@@ -95,12 +95,12 @@ az_function_create() {
         fi
         printf ' CREATED.'
 
-        az_function_parameters_create "${FUNCTION_NAME}"
+        azrFunctionApps_parameters_create "${FUNCTION_NAME}"
     fi
     azrRegistry_set "function.name" "${FUNCTION_NAME}"
 }
 
-az_function_delete() {
+azrFunctionApps_delete() {
     local FUNCTION_NAME="${1}"
 
     log "Checking the Function App: '${FUNCTION_NAME}' ..."

@@ -9,7 +9,7 @@ AZURE_FUNCTION="$(azrRegistry_get "function.name")"
 if [[ -z "${AZURE_FUNCTION}" ]]; then
     log "Function App NOT FOUND in registry.yaml - NOTHING TO DELETE"
 else
-    az_function_delete "${AZURE_FUNCTION}"
+    azrFunctionApps_delete "${AZURE_FUNCTION}"
 fi
 
 log "DONE."

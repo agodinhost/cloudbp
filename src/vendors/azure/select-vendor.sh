@@ -5,15 +5,15 @@
 # ---------------------------------------------------------------------------
 source "$(dirname "${BASH_SOURCE[0]}")/../../commons.sh"
 
-AZURE_VENDOR="${1:?Usage: cloudbp.sh select vendor <vendor>}"
-AZURE_VENDOR="${AZURE_VENDOR,,}"
+VENDOR="${1:?Usage: cloudbp.sh select vendor <vendor>}"
+VENDOR="${VENDOR,,}"
 
-fileMustExists "${gBLUEPRINT_FILE}"
-if ! yq -e ".${AZURE_VENDOR}" "${gBLUEPRINT_FILE}" >/dev/null 2>&1; then
-    error "Vendor '${AZURE_VENDOR}' has no configuration in blueprint.yaml"
+file_mustExists "${gBLUEPRINT_FILE}"
+if ! yq -e ".${VENDOR}" "${gBLUEPRINT_FILE}" >/dev/null 2>&1; then
+    error "Vendor '${VENDOR}' has no configuration in blueprint.yaml"
 fi
 
-registrySet '.app.vendor' "${AZURE_VENDOR}"
+registry_set '.app.vendor' "${VENDOR}"
 
-log "Vendor: ${AZURE_VENDOR}."
+log "Vendor: ${VENDOR}."
 log "DONE."

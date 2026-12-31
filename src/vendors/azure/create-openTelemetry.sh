@@ -3,5 +3,5 @@
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-openTelemetry.sh"
 
 azrCreate_prepare "openTelemetry"
-azrOpenTelemetry_create actionArgs
+azrOpenTelemetry_create gACTION_ARGS
 log "DONE."

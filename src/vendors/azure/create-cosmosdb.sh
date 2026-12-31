@@ -3,5 +3,5 @@
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-cosmosdb.sh"
 
 azrCreate_prepare "cosmosdb"
-azrCosmosdb_create actionArgs
+azrCosmosdb_create gACTION_ARGS
 log 'DONE.'

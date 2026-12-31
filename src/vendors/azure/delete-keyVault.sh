@@ -3,5 +3,5 @@
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-keyVault.sh"
 
 azrDelete_prepare "keyVault"
-azrKeyVault_delete actionArgs
+azrKeyVault_delete gACTION_ARGS
 log "DONE."

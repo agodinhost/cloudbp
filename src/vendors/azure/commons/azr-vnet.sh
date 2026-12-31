@@ -16,9 +16,9 @@ azrVnet_create() {
         azrResourceProvider_register "Microsoft.Network"
 
         local VNET_PREFIX SNET_APP_NAME SNET_APP_PREFIX
-        VNET_PREFIX="$(blueprintResolve "vnet.prefix")"
-        SNET_APP_NAME="$(blueprintResolve "vnet.snetAppName")"
-        SNET_APP_PREFIX="$(blueprintResolve "vnet.snetAppPrefix")"
+        VNET_PREFIX="$(blueprint_resolve "vnet.prefix")"
+        SNET_APP_NAME="$(blueprint_resolve "vnet.snetAppName")"
+        SNET_APP_PREFIX="$(blueprint_resolve "vnet.snetAppPrefix")"
 
         log "Creating the Virtual Network (VNet) ..."
         printf "\n"
@@ -32,8 +32,8 @@ azrVnet_create() {
         printf ' CREATED.'
 
         local SNET_PE_NAME SNET_PE_PREFIX
-        SNET_PE_NAME="$(blueprintResolve "vnet.snetPeName")"
-        SNET_PE_PREFIX="$(blueprintResolve "vnet.snetPePrefix")"
+        SNET_PE_NAME="$(blueprint_resolve "vnet.snetPeName")"
+        SNET_PE_PREFIX="$(blueprint_resolve "vnet.snetPePrefix")"
 
         log "Creating the Private Endpoint Subnet ..."
         printf "\n"

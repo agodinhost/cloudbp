@@ -3,7 +3,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 # ---------------------------------------------------------------------------
 
-azrStorageAccount_set_endpoint() {
+azrStorageAccount_setEndpoint() {
     local SA_NAME="${1}"
 
     log "Reading the Storage Account CONNECTION string of '${SA_NAME}' ..."
@@ -17,11 +17,11 @@ azrStorageAccount_set_endpoint() {
         error "Could not read the Storage Account CONNECTION string of '${SA_NAME}'."
     fi
     printf ' OK.'
-    azrRegistry_set "storageAccount.connection" "${SA_CONNECTION}"
+    azrRegistry_set "$(azrSchema_get "registryKeys.storageAccountConnection")" "${SA_CONNECTION}"
 }
 
 # Validates the Azure Storage Account naming rules.
-azrStorageAccount_name_validate() {
+azrStorageAccount_nameValidate() {
     local SA_NAME="${1}"
     if [[ ! "${SA_NAME}" =~ ^[a-z0-9]{3,24}$ ]]; then
         error "Invalid Storage Account name: ${SA_NAME} - Use 3-24 lowercase letters or numbers only"
@@ -31,7 +31,7 @@ azrStorageAccount_name_validate() {
 # Generates a valid Azure Storage Account name.
 # Format: <sanitized-app-name><random-suffix>
 # Maximum length: 24 characters.
-azrStorageAccount_name_generate() {
+azrStorageAccount_nameGenerate() {
     local APPNAME="${1}"
 
     # Generate an 4-character random suffix.
@@ -61,7 +61,7 @@ azrStorageAccount_name_generate() {
 
     local SA_NAME
     SA_NAME="${prefix}${suffix}"
-    azrStorageAccount_name_validate "${SA_NAME}"
+    azrStorageAccount_nameValidate "${SA_NAME}"
 
     printf '%s%s\n' "${prefix}" "${suffix}"
 }
@@ -95,8 +95,8 @@ azrStorageAccount_create() {
     if [[ -z "$(azrRegistry_get "${resource}.name")" ]]; then
         azrRegistry_set "${resource}.name" "${SA_NAME}"
     fi
-    if [[ -z "$(azrRegistry_get "storageAccount.connection")" ]]; then
-        azrStorageAccount_set_endpoint "${SA_NAME}"
+    if [[ -z "$(azrRegistry_get "$(azrSchema_get "registryKeys.storageAccountConnection")")" ]]; then
+        azrStorageAccount_setEndpoint "${SA_NAME}"
     fi
 }
 

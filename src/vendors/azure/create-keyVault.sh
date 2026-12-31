@@ -3,5 +3,5 @@
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-keyVault.sh"
 
 azrCreate_prepare "keyVault"
-azrKeyVault_create actionArgs
+azrKeyVault_create gACTION_ARGS
 log "DONE."

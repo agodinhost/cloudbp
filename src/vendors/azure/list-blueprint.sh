@@ -6,17 +6,17 @@
 # ---------------------------------------------------------------------------
 source "$(dirname "${BASH_SOURCE[0]}")/../../commons.sh"
 
-fileMustExists "${gBLUEPRINT_FILE}"
+file_mustExists "${gBLUEPRINT_FILE}"
 
-AZURE_VENDOR="$(registry_vendorGet)"
-AZURE_VENDOR="${AZURE_VENDOR,,}"
-AZURE_STAGE="$(registry_stageGet)"
-stageValidate "${AZURE_STAGE}"
+VENDOR="$(registry_vendorGet)"
+VENDOR="${VENDOR,,}"
+STAGE="$(registry_stageGet)"
+stage_validate "${STAGE}"
 
-log "Vendor / Stage: ${AZURE_VENDOR} / ${AZURE_STAGE}."
+log "Vendor / Stage: ${VENDOR} / ${STAGE}."
 printf '\n'
 
-yq -o=json '.' "${gBLUEPRINT_FILE}" | jq -r --arg v "${AZURE_VENDOR}" --arg s "${AZURE_STAGE}" '
+yq -o=json '.' "${gBLUEPRINT_FILE}" | jq -r --arg v "${VENDOR}" --arg s "${STAGE}" '
     def flat($p):
         if type == "object" then
             if length == 0 then empty

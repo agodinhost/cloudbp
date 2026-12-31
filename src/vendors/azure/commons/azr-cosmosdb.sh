@@ -2,7 +2,7 @@
 # shellcheck source=src/vendors/azure/commons/azr-commons.sh
 source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 
-azrCosmosdb_set_endpoint() {
+azrCosmosdb_setEndpoint() {
     local COSMOSDB_NAME="${1}"
 
     local COSMOSDB_ENDPOINT COSMOSDB_KEY
@@ -16,7 +16,7 @@ azrCosmosdb_set_endpoint() {
         error "Could not read the Cosmos DB ENDPOINT of '${COSMOSDB_NAME}'."
     fi
     printf ' OK.'
-    azrRegistry_set "cosmosdb.endpoint" "${COSMOSDB_ENDPOINT}"
+    azrRegistry_set "$(azrSchema_get "registryKeys.cosmosdbEndpoint")" "${COSMOSDB_ENDPOINT}"
 
     log "Reading the Cosmos DB KEY of '${COSMOSDB_NAME}' ..."
     COSMOSDB_KEY="$(az cosmosdb keys list \
@@ -28,15 +28,15 @@ azrCosmosdb_set_endpoint() {
         error "Could not read the Cosmos DB KEY of '${COSMOSDB_NAME}'."
     fi
     printf ' OK.'
-    azrRegistry_set "cosmosdb.key" "${COSMOSDB_KEY}"
+    azrRegistry_set "$(azrSchema_get "registryKeys.cosmosdbKey")" "${COSMOSDB_KEY}"
 }
 
-azrCosmosdb_account_create() {
+azrCosmosdb_accountCreate() {
     local COSMOSDB_NAME="${1}"
 
     local CAPACITY_MODE CONSISTENCY_LEVEL
-    CAPACITY_MODE="$(blueprintResolve "cosmosdb.capacityMode" "Provisioned")"
-    CONSISTENCY_LEVEL="$(blueprintResolve "cosmosdb.consistencyLevel" "Session")"
+    CAPACITY_MODE="$(blueprint_resolve "cosmosdb.capacityMode" "Provisioned")"
+    CONSISTENCY_LEVEL="$(blueprint_resolve "cosmosdb.consistencyLevel" "Session")"
 
     local ACCOUNT_PATH ACCOUNT_JSON
     ACCOUNT_PATH="$(azrBlueprint_path "cosmosdb.account")"
@@ -68,15 +68,15 @@ azrCosmosdb_account_create() {
         "${args[@]}" \
         --output none
     printf ' CREATED.'
-    azrCosmosdb_set_endpoint "${COSMOSDB_NAME}"
+    azrCosmosdb_setEndpoint "${COSMOSDB_NAME}"
 }
 
-azrCosmosdb_database_ensure() {
+azrCosmosdb_databaseEnsure() {
     local COSMOSDB_NAME="${1}"
 
     local CAPACITY_MODE COSMOSDB_DATABASE
-    CAPACITY_MODE="$(blueprintResolve "cosmosdb.capacityMode" "Provisioned")"
-    COSMOSDB_DATABASE="$(blueprintResolve "cosmosdb.database.name")"
+    CAPACITY_MODE="$(blueprint_resolve "cosmosdb.capacityMode" "Provisioned")"
+    COSMOSDB_DATABASE="$(blueprint_resolve "cosmosdb.database.name")"
 
     log "Checking the Cosmos DB Database '${COSMOSDB_DATABASE}' ..."
     if azrResource_exists az cosmosdb sql database show \
@@ -110,12 +110,12 @@ azrCosmosdb_database_ensure() {
         "${args[@]}" \
         --output none
     printf ' CREATED.'
-    azrRegistry_set "cosmosdb.database.name" "${COSMOSDB_DATABASE}"
+    azrRegistry_set "$(azrSchema_get "registryKeys.cosmosdbDatabaseName")" "${COSMOSDB_DATABASE}"
 }
 
 # Creates one container when it does not exist.
-# > azrCosmosdb_container_ensure STATE_PATH JSON CONTAINER_NAME ACCOUNT DATABASE RG
-azrCosmosdb_container_ensure() {
+# > azrCosmosdb_containerEnsure STATE_PATH JSON CONTAINER_NAME ACCOUNT DATABASE RG
+azrCosmosdb_containerEnsure() {
     local STATE_PATH="${1}"
     local CONTAINER_JSON="${2}"
     local COSMOSDB_CONTAINER="${3}"
@@ -133,7 +133,7 @@ azrCosmosdb_container_ensure() {
     fi
 
     local CAPACITY_MODE
-    CAPACITY_MODE="$(blueprintResolve "cosmosdb.capacityMode" "Provisioned")"
+    CAPACITY_MODE="$(blueprint_resolve "cosmosdb.capacityMode" "Provisioned")"
 
     local SKIP_KEYS="name,lease,indexingMode,indexingPolicy"
     if [[ "${CAPACITY_MODE,,}" == "serverless" ]]; then
@@ -178,7 +178,7 @@ azrCosmosdb_container_ensure() {
     azrRegistry_set "${STATE_PATH}" "${COSMOSDB_CONTAINER}"
 }
 
-azrCosmosdb_container_create() {
+azrCosmosdb_containerCreate() {
     local key="${1}"
     local json="${2}"
     local COSMOSDB_NAME="${3}"
@@ -191,8 +191,12 @@ azrCosmosdb_container_create() {
         COSMOSDB_CONTAINER="${key}"
     fi
 
-    azrCosmosdb_container_ensure \
-        "cosmosdb.database.containers.${key}" \
+    local CONTAINERS_KEY LEASES_KEY
+    CONTAINERS_KEY="$(azrSchema_get "registryKeys.cosmosdbContainers")"
+    LEASES_KEY="$(azrSchema_get "registryKeys.cosmosdbLeases")"
+
+    azrCosmosdb_containerEnsure \
+        "${CONTAINERS_KEY}.${key}" \
         "${json}" \
         "${COSMOSDB_CONTAINER}" \
         "${COSMOSDB_NAME}" \
@@ -215,8 +219,8 @@ azrCosmosdb_container_create() {
         return 0
     fi
 
-    azrCosmosdb_container_ensure \
-        "cosmosdb.database.leases.${key}" \
+    azrCosmosdb_containerEnsure \
+        "${LEASES_KEY}.${key}" \
         "${LEASE_JSON}" \
         "${LEASE_NAME}" \
         "${COSMOSDB_NAME}" \
@@ -224,16 +228,16 @@ azrCosmosdb_container_create() {
         "${COSMOSDB_RG}"
 }
 
-azrCosmosdb_containers_ensure() {
+azrCosmosdb_containersEnsure() {
     local COSMOSDB_NAME="${1}"
 
     local COSMOSDB_DATABASE CONTAINERS_PATH
-    COSMOSDB_DATABASE="$(blueprintResolve "cosmosdb.database.name")"
+    COSMOSDB_DATABASE="$(blueprint_resolve "cosmosdb.database.name")"
     CONTAINERS_PATH="$(azrBlueprint_path "cosmosdb.database.containers")"
 
-    blueprintForEach \
+    blueprint_forEach \
         "${CONTAINERS_PATH}" \
-        azrCosmosdb_container_create \
+        azrCosmosdb_containerCreate \
         "${COSMOSDB_NAME}" \
         "${COSMOSDB_DATABASE}" \
         "${gAZ_RG}"
@@ -250,19 +254,19 @@ azrCosmosdb_create() {
     --name "${resourceName}" \
     --resource-group "${gAZ_RG}"; then
         azrResourceProvider_register "Microsoft.DocumentDB"
-        azrCosmosdb_account_create "${resourceName}"
+        azrCosmosdb_accountCreate "${resourceName}"
     fi
     azrRegistry_once "${resource}.name" "${resourceName}"
 
     # Record the ENDPOINT and the KEY when they are missing, for example when the
     # account was created outside these scripts.
-    if [[ -z "$(azrRegistry_get "cosmosdb.endpoint")" ]] ||
-        [[ -z "$(azrRegistry_get "cosmosdb.key")" ]]; then
-        azrCosmosdb_set_endpoint "${resourceName}"
+    if [[ -z "$(azrRegistry_get "$(azrSchema_get "registryKeys.cosmosdbEndpoint")")" ]] ||
+        [[ -z "$(azrRegistry_get "$(azrSchema_get "registryKeys.cosmosdbKey")")" ]]; then
+        azrCosmosdb_setEndpoint "${resourceName}"
     fi
 
-    azrCosmosdb_database_ensure "${resourceName}"
-    azrCosmosdb_containers_ensure "${resourceName}"
+    azrCosmosdb_databaseEnsure "${resourceName}"
+    azrCosmosdb_containersEnsure "${resourceName}"
 }
 
 azrCosmosdb_delete() {

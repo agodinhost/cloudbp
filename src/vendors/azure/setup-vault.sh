@@ -6,19 +6,19 @@
 # ---------------------------------------------------------------------------
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-keyVault.sh"
 
-azrCheck
+azr_check
 registry_appLoad
 
-AZURE_VENDOR="$(registry_vendorGet)"
-AZURE_VENDOR="${AZURE_VENDOR,,}"
-AZURE_KV="$(azrRegistry_get 'keyVault.name')"
-if [[ -z "${AZURE_KV}" ]]; then
-    AZURE_KV="${g_APPNAME}-kv-${gCUR_STAGE}"
+VENDOR="$(registry_vendorGet)"
+VENDOR="${VENDOR,,}"
+KV="$(azrRegistry_get "$(azrSchema_get 'registryKeys.keyVaultName')")"
+if [[ -z "${KV}" ]]; then
+    KV="${gAPP_NAME}-$(azrSchema_get 'keyVault.shortName')-${gCUR_STAGE}"
 fi
 
-log "Key Vault: ${AZURE_KV}."
+log "Key Vault: ${KV}."
 
-ENTRIES="$(yaml_stage_entries "${gVAULT_FILE}" "[\"${AZURE_VENDOR}\",\"vault\"]" "${gCUR_STAGE}")"
+ENTRIES="$(yaml_stageEntries "${gVAULT_FILE}" "[\"${VENDOR}\",\"vault\"]" "${gCUR_STAGE}")"
 SET_COUNT=0
 SKIP_COUNT=0
 
@@ -36,7 +36,7 @@ while IFS=$'\t' read -r KEY VALUE _; do
     else
         log "Setting secret '${KEY}' ..."
     fi
-    azrKeyVault_secret_set "${AZURE_KV}" "${SECRET_NAME}" "${VALUE}"
+    azrKeyVault_secretSet "${KV}" "${SECRET_NAME}" "${VALUE}"
     SET_COUNT=$((SET_COUNT + 1))
 done <<< "${ENTRIES}"
 

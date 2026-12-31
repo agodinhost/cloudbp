@@ -3,7 +3,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 # ---------------------------------------------------------------------------
 
-azrServiceBus_set_connection() {
+azrServiceBus_setConnection() {
     local SBUS_NAME="${1}"
 
     log "Reading the Service Bus CONNECTION string of '${SBUS_NAME}' ..."
@@ -18,7 +18,7 @@ azrServiceBus_set_connection() {
         error "Could not read the Service Bus CONNECTION string of '${SBUS_NAME}'."
     fi
     printf ' OK.'
-    azrRegistry_set "serviceBus.connection" "${SBUS_CONNECTION}"
+    azrRegistry_set "$(azrSchema_get "registryKeys.serviceBusConnection")" "${SBUS_CONNECTION}"
 }
 
 azrServiceBus_create() {
@@ -42,11 +42,11 @@ azrServiceBus_create() {
         printf ' CREATED.'
     fi
     azrRegistry_set "${resource}.name" "${SBUS_NAME}"
-    azrServiceBus_set_connection "${SBUS_NAME}"
+    azrServiceBus_setConnection "${SBUS_NAME}"
 
     local SBUS_TOPIC_DEF SBUS_TOPIC
     SBUS_TOPIC_DEF="${SBUS_NAME}-topic"
-    SBUS_TOPIC="$(blueprintResolve "servicebus.topic" "${SBUS_TOPIC_DEF}")"
+    SBUS_TOPIC="$(blueprint_resolve "servicebus.topic" "${SBUS_TOPIC_DEF}")"
 
     log "Checking the Azure Service Bus TOPIC '${SBUS_TOPIC}' ..."
     if ! azrResource_exists az servicebus topic show \
@@ -65,7 +65,7 @@ azrServiceBus_create() {
 
     local SBUS_SUBSCRIPTION_DEF SBUS_SUBSCRIPTION
     SBUS_SUBSCRIPTION_DEF="${SBUS_NAME}-subscription"
-    SBUS_SUBSCRIPTION="$(blueprintResolve "servicebus.subscription" "${SBUS_SUBSCRIPTION_DEF}")"
+    SBUS_SUBSCRIPTION="$(blueprint_resolve "servicebus.subscription" "${SBUS_SUBSCRIPTION_DEF}")"
 
     log "Checking the Azure Service Bus SUBSCRIPTION '${SBUS_SUBSCRIPTION}' ..."
     if ! azrResource_exists az servicebus topic subscription show \

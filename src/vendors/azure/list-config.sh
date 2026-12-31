@@ -6,17 +6,17 @@
 # ---------------------------------------------------------------------------
 source "$(dirname "${BASH_SOURCE[0]}")/../../commons.sh"
 
-fileMustExists "${gCONFIG_FILE}"
+file_mustExists "${gCONFIG_FILE}"
 
-AZURE_VENDOR="$(registry_vendorGet)"
-AZURE_VENDOR="${AZURE_VENDOR,,}"
-AZURE_STAGE="$(registry_stageGet)"
-stageValidate "${AZURE_STAGE}"
+VENDOR="$(registry_vendorGet)"
+VENDOR="${VENDOR,,}"
+STAGE="$(registry_stageGet)"
+stage_validate "${STAGE}"
 
-log "Vendor / Stage: ${AZURE_VENDOR} / ${AZURE_STAGE}."
+log "Vendor / Stage: ${VENDOR} / ${STAGE}."
 printf '\n'
 
-yq -o=json '.' "${gCONFIG_FILE}" | jq -r --arg v "${AZURE_VENDOR}" --arg s "${AZURE_STAGE}" '
+yq -o=json '.' "${gCONFIG_FILE}" | jq -r --arg v "${VENDOR}" --arg s "${STAGE}" '
     def isleaf:
         if type == "object" then
             has("value")

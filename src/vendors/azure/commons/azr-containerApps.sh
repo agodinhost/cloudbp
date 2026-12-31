@@ -3,7 +3,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 
 # Installs the containerapp CLI extension if it is not present.
-azrContainerApps_extension_ensure() {
+azrContainerApps_extensionEnsure() {
     log "Checking the 'containerapp' CLI extension ..."
     if ! azrResource_exists az extension show --name containerapp; then
         log "Installing the 'containerapp' CLI extension ..."
@@ -16,14 +16,15 @@ azrContainerApps_extension_ensure() {
 
 # Generates the default Container Registry name.
 # ACR names allow only lowercase letters and numbers.
-azrContainerApps_registry_default_name() {
-    local PREFIX
-    PREFIX="$(printf '%s' "${g_APPNAME}" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9')"
+azrContainerApps_registryDefaultName() {
+    local PREFIX ACR_SHORT
+    PREFIX="$(printf '%s' "${gAPP_NAME}" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9')"
     PREFIX="${PREFIX:0:40}"
-    printf '%s%s%s\n' "${PREFIX}" "acr" "${gCUR_STAGE}"
+    ACR_SHORT="$(azrSchema_get "containerRegistry.shortName")"
+    printf '%s%s%s\n' "${PREFIX}" "${ACR_SHORT}" "${gCUR_STAGE}"
 }
 
-azrContainerApps_registry_ensure() {
+azrContainerApps_registryEnsure() {
     local ACR_NAME="${1}"
 
     if [[ ! "${ACR_NAME}" =~ ^[a-z0-9]{5,50}$ ]]; then
@@ -47,14 +48,14 @@ azrContainerApps_registry_ensure() {
         fi
         printf ' CREATED.'
     fi
-    azrRegistry_set "acr.name" "${ACR_NAME}"
+    azrRegistry_set "$(azrSchema_get "registryKeys.acrName")" "${ACR_NAME}"
 }
 
-azrContainerApps_environment_ensure() {
+azrContainerApps_environmentEnsure() {
     local ENV_NAME="${1}"
 
     local WORKSPACE_NAME
-    WORKSPACE_NAME="$(azrRegistry_get "openTelemetry.name")"
+    WORKSPACE_NAME="$(azrRegistry_get "$(azrSchema_get "registryKeys.openTelemetryName")")"
     if [[ -z "${WORKSPACE_NAME}" ]]; then
         error "Log Analytics workspace is missing in registry.yaml. Run 'bash cloudbp.sh create openTelemetry' first."
     fi
@@ -112,12 +113,12 @@ azrContainerApps_environment_ensure() {
         fi
         printf ' CREATED.'
     fi
-    azrRegistry_set "containerApps.name" "${ENV_NAME}"
+    azrRegistry_set "$(azrSchema_get "registryKeys.containerAppsName")" "${ENV_NAME}"
 }
 
 # Creates one Container App when it does not exist.
-# > azrContainerApps_container_ensure KEY JSON ENV_NAME ACR_LOGIN_SERVER
-azrContainerApps_container_ensure() {
+# > azrContainerApps_containerEnsure KEY JSON ENV_NAME ACR_LOGIN_SERVER
+azrContainerApps_containerEnsure() {
     local key="${1}"
     local json="${2}"
     local ENV_NAME="${3}"
@@ -126,7 +127,7 @@ azrContainerApps_container_ensure() {
     local APP_NAME
     APP_NAME="$(jq -j -r '.name // empty' <<< "${json}")"
     if [[ -z "${APP_NAME}" ]]; then
-        APP_NAME="${g_APPNAME}-${key}-${gCUR_STAGE}"
+        APP_NAME="${gAPP_NAME}-${key}-${gCUR_STAGE}"
     fi
 
     local IMAGE
@@ -193,19 +194,19 @@ azrContainerApps_container_ensure() {
         warn "Could not set the Container Registry access for '${APP_NAME}'. Set it manually if needed."
     fi
 
-    azrRegistry_set "containerApps.containers.${key}" "${APP_NAME}"
+    azrRegistry_set "$(azrSchema_get "registryKeys.containerAppsContainers").${key}" "${APP_NAME}"
 }
 
-azrContainerApps_containers_ensure() {
+azrContainerApps_containersEnsure() {
     local ENV_NAME="${1}"
     local ACR_LOGIN_SERVER="${2}"
 
     local CONTAINERS_PATH
     CONTAINERS_PATH="$(azrBlueprint_path "aca.containers")"
 
-    blueprintForEach \
+    blueprint_forEach \
         "${CONTAINERS_PATH}" \
-        azrContainerApps_container_ensure \
+        azrContainerApps_containerEnsure \
         "${ENV_NAME}" \
         "${ACR_LOGIN_SERVER}"
 }
@@ -217,14 +218,14 @@ azrContainerApps_create() {
     local ENV_NAME="${resObj[3]}"
 
     log "${display}: ${ENV_NAME}"
-    azrContainerApps_extension_ensure
+    azrContainerApps_extensionEnsure
 
     local ACR_NAME
-    ACR_NAME="$(azrRegistry_get "acr.name")"
+    ACR_NAME="$(azrRegistry_get "$(azrSchema_get "registryKeys.acrName")")"
     if [[ -z "${ACR_NAME}" ]]; then
-        ACR_NAME="$(blueprintResolve "aca.registryName" "$(azrContainerApps_registry_default_name)")"
+        ACR_NAME="$(blueprint_resolve "aca.registryName" "$(azrContainerApps_registryDefaultName)")"
     fi
-    azrContainerApps_registry_ensure "${ACR_NAME}"
+    azrContainerApps_registryEnsure "${ACR_NAME}"
 
     local ACR_LOGIN_SERVER
     log "Reading the Container Registry LOGIN SERVER of '${ACR_NAME}' ..."
@@ -239,8 +240,8 @@ azrContainerApps_create() {
     printf ' OK.'
     log "Container Registry LOGIN SERVER: ${ACR_LOGIN_SERVER}"
 
-    azrContainerApps_environment_ensure "${ENV_NAME}"
-    azrContainerApps_containers_ensure "${ENV_NAME}" "${ACR_LOGIN_SERVER}"
+    azrContainerApps_environmentEnsure "${ENV_NAME}"
+    azrContainerApps_containersEnsure "${ENV_NAME}" "${ACR_LOGIN_SERVER}"
     azrRegistry_set "${resource}.name" "${ENV_NAME}"
 }
 
@@ -255,7 +256,7 @@ azrContainerApps_delete() {
     CONTAINERS="$(yq -r "${CONTAINERS_PATH} // {} | keys | .[]" "${gBLUEPRINT_FILE}")"
     while IFS= read -r KEY; do
         [[ -z "${KEY}" ]] && continue
-        APP_NAME="$(azrRegistry_get "containerApps.containers.${KEY}")"
+        APP_NAME="$(    azrRegistry_get "$(azrSchema_get "registryKeys.containerAppsContainers").${KEY}")"
         [[ -z "${APP_NAME}" ]] && continue
 
         log "Checking the Container App '${APP_NAME}' ..."
@@ -291,8 +292,8 @@ azrContainerApps_delete() {
     # Delete the Container Registry only when these scripts created it with the
     # default name. A name from the parameters can be shared with other apps.
     local ACR_NAME ACR_DEFAULT_NAME
-    ACR_NAME="$(azrRegistry_get "acr.name")"
-    ACR_DEFAULT_NAME="$(azrContainerApps_registry_default_name)"
+    ACR_NAME="$(azrRegistry_get "$(azrSchema_get "registryKeys.acrName")")"
+    ACR_DEFAULT_NAME="$(azrContainerApps_registryDefaultName)"
     if [[ -n "${ACR_NAME}" && "${ACR_NAME}" != "${ACR_DEFAULT_NAME}" ]]; then
         log "Container Registry '${ACR_NAME}' is not the default name '${ACR_DEFAULT_NAME}'. It is kept."
         printf ' KEPT.'
@@ -311,7 +312,7 @@ azrContainerApps_delete() {
             printf ' DELETED.'
         fi
     fi
-    azrRegistry_del "acr"
+    azrRegistry_del "$(azrSchema_get "registryKeys.acr")"
 }
 
 # EOF

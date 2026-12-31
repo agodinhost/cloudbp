@@ -6,23 +6,23 @@
 # ---------------------------------------------------------------------------
 source "$(dirname "${BASH_SOURCE[0]}")/../../commons.sh"
 
-fileMustExists "${gREGISTRY_FILE}"
+file_mustExists "${gREGISTRY_FILE}"
 
-AZURE_VENDOR="$(registry_vendorGet)"
-AZURE_VENDOR="${AZURE_VENDOR,,}"
-AZURE_STAGE="$(registry_stageGet)"
-stageValidate "${AZURE_STAGE}"
+VENDOR="$(registry_vendorGet)"
+VENDOR="${VENDOR,,}"
+STAGE="$(registry_stageGet)"
+stage_validate "${STAGE}"
 
-if ! yq -e ".[\"${AZURE_VENDOR}\"][\"${AZURE_STAGE}\"] | tag == \"!!map\"" \
+if ! yq -e ".[\"${VENDOR}\"][\"${STAGE}\"] | tag == \"!!map\"" \
     "${gREGISTRY_FILE}" >/dev/null 2>&1; then
-    error "No resources found for vendor '${AZURE_VENDOR}' and stage '${AZURE_STAGE}'"
+    error "No resources found for vendor '${VENDOR}' and stage '${STAGE}'"
 fi
 
-log "Vendor / Stage: ${AZURE_VENDOR} / ${AZURE_STAGE}."
+log "Vendor / Stage: ${VENDOR} / ${STAGE}."
 printf '\n'
 
 # Print one resource per line. Empty resource blocks are not provisioned.
-VENDOR="${AZURE_VENDOR}" STAGE="${AZURE_STAGE}" yq -r '
+VENDOR="${VENDOR}" STAGE="${STAGE}" yq -r '
     .[strenv(VENDOR)][strenv(STAGE)]
     | to_entries
     | .[]

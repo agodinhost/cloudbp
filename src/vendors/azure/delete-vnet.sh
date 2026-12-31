@@ -3,5 +3,5 @@
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-vnet.sh"
 
 azrDelete_prepare "vnet"
-azrVnet_delete actionArgs
+azrVnet_delete gACTION_ARGS
 log "DONE."

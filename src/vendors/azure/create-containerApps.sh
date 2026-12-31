@@ -4,5 +4,5 @@
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-containerApps.sh"
 
 azrCreate_prepare "containerApps"
-azrContainerApps_create actionArgs
+azrContainerApps_create gACTION_ARGS
 log "DONE."

@@ -3,5 +3,5 @@
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-functionApps.sh"
 
 azrDelete_prepare "functionApps"
-azrFunctionApps_delete actionArgs
+azrFunctionApps_delete gACTION_ARGS
 log "DONE."

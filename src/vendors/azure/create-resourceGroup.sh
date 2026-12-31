@@ -3,5 +3,5 @@
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-resourceGroup.sh"
 
 azrCreate_prepare "resourceGroup"
-azrResourceGroup_create actionArgs
+azrResourceGroup_create gACTION_ARGS
 log "DONE."

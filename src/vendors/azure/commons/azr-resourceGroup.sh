@@ -39,7 +39,6 @@ azrResourceGroup_delete() {
             --name "${resourceName}" \
             --output none \
             --yes
-            #--no-wait
         printf " DELETED."
     fi
     azrRegistry_del "${resource}"

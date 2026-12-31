@@ -28,21 +28,26 @@ azrFunctionApps_preconditions() {
 
 
 #TODO: the parameters below should be loaded according to a configuration inside the blueprint.yaml
-azrFunctionApps_parameters_create() {
+azrFunctionApps_parametersCreate() {
     local FUNCTION_NAME="${1}"
 
     local SBUS_TOPIC SBUS_SUBSCRIPTION SBUS_CONNECTION
-    #SBUS_NAME="$(azrRegistry_req "serviceBus.name")"
-    SBUS_TOPIC="$(azrRegistry_req "serviceBus.topic")"
-    SBUS_SUBSCRIPTION="$(azrRegistry_req "serviceBus.subscription")"
-    SBUS_CONNECTION="$(azrRegistry_req "serviceBus.connection")"
+    SBUS_TOPIC="$(azrRegistry_req "$(azrSchema_get "registryKeys.serviceBusTopic")")"
+    SBUS_SUBSCRIPTION="$(azrRegistry_req "$(azrSchema_get "registryKeys.serviceBusSubscription")")"
+    SBUS_CONNECTION="$(azrRegistry_req "$(azrSchema_get "registryKeys.serviceBusConnection")")"
+
+    local CONTAINERS_PATH CONTAINER_KEY
+    CONTAINERS_PATH="$(azrBlueprint_path "cosmosdb.database.containers")"
+    CONTAINER_KEY="$(yq -r "${CONTAINERS_PATH} // {} | keys | .[0]" "${gBLUEPRINT_FILE}")"
+    if [[ -z "${CONTAINER_KEY}" ]]; then
+        error "No Cosmos DB container found in blueprint.yaml"
+    fi
 
     local COSMOSDB_ENDPOINT COSMOSDB_KEY COSMOSDB_DATABASE COSMOSDB_CONTAINER
-    #COSMOSDB_NAME="$(azrRegistry_req "cosmosdb.name")"
-    COSMOSDB_ENDPOINT="$(azrRegistry_req "cosmosdb.endpoint")"
-    COSMOSDB_KEY="$(azrRegistry_req "cosmosdb.key")"
-    COSMOSDB_DATABASE="$(azrRegistry_req "cosmosdb.database.name")"
-    COSMOSDB_CONTAINER="$(azrRegistry_req "cosmosdb.database.containers.SaldosDiarios")"
+    COSMOSDB_ENDPOINT="$(azrRegistry_req "$(azrSchema_get "registryKeys.cosmosdbEndpoint")")"
+    COSMOSDB_KEY="$(azrRegistry_req "$(azrSchema_get "registryKeys.cosmosdbKey")")"
+    COSMOSDB_DATABASE="$(azrRegistry_req "$(azrSchema_get "registryKeys.cosmosdbDatabaseName")")"
+    COSMOSDB_CONTAINER="$(azrRegistry_req "$(azrSchema_get "registryKeys.cosmosdbContainers").${CONTAINER_KEY}")"
 
     log "Setting the Function App application settings ..."
     if ! az functionapp config appsettings set \
@@ -69,13 +74,13 @@ azrFunctionApps_create() {
     local FUNCTION_NAME="${resObj[3]}"
 
     local RUNTIME RUNTIME_VERSION FUNCTIONS_VERSION OS_TYPE
-    RUNTIME="$(blueprintResolve "function.runtime" "java")"
-    RUNTIME_VERSION="$(blueprintResolve "function.runtimeVersion" "21")"
-    FUNCTIONS_VERSION="$(blueprintResolve "function.functionsVersion" "4")"
-    OS_TYPE="$(blueprintResolve "function.osType" "Linux")"
+    RUNTIME="$(blueprint_resolve "function.runtime" "java")"
+    RUNTIME_VERSION="$(blueprint_resolve "function.runtimeVersion" "21")"
+    FUNCTIONS_VERSION="$(blueprint_resolve "function.functionsVersion" "4")"
+    OS_TYPE="$(blueprint_resolve "function.osType" "Linux")"
 
     local STORAGE_NAME
-    STORAGE_NAME="$(azrRegistry_req "storageAccount.name")"
+    STORAGE_NAME="$(azrRegistry_req "$(azrSchema_get "registryKeys.storageAccountName")")"
 
     log "Checking the ${display} '${FUNCTION_NAME}' ..."
     if ! azrResource_exists az functionapp show \
@@ -98,7 +103,7 @@ azrFunctionApps_create() {
         fi
         printf ' CREATED.'
 
-        azrFunctionApps_parameters_create "${FUNCTION_NAME}"
+        azrFunctionApps_parametersCreate "${FUNCTION_NAME}"
     fi
     azrRegistry_set "${resource}.name" "${FUNCTION_NAME}"
 }

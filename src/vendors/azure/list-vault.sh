@@ -6,20 +6,20 @@
 # ---------------------------------------------------------------------------
 source "$(dirname "${BASH_SOURCE[0]}")/../../commons.sh"
 
-fileMustExists "${gVAULT_FILE}"
+file_mustExists "${gVAULT_FILE}"
 
-AZURE_VENDOR="$(registry_vendorGet)"
-AZURE_VENDOR="${AZURE_VENDOR,,}"
+VENDOR="$(registry_vendorGet)"
+VENDOR="${VENDOR,,}"
 
-log "Vendor: ${AZURE_VENDOR}."
+log "Vendor: ${VENDOR}."
 printf '\n'
 
-if ! yq -e ".[\"${AZURE_VENDOR}\"].vault | tag == \"!!map\"" \
+if ! yq -e ".[\"${VENDOR}\"].vault | tag == \"!!map\"" \
     "${gVAULT_FILE}" >/dev/null 2>&1; then
-    error "No vault keys found for vendor '${AZURE_VENDOR}'"
+    error "No vault keys found for vendor '${VENDOR}'"
 fi
 
-VENDOR="${AZURE_VENDOR}" yq -r '
+VENDOR="${VENDOR}" yq -r '
     .[strenv(VENDOR)].vault
     | to_entries[]
     | "vault.\(.key)"

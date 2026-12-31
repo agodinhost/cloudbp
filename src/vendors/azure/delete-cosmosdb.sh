@@ -3,5 +3,5 @@
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-cosmosdb.sh"
 
 azrDelete_prepare "cosmosdb"
-azrCosmosdb_delete actionArgs
+azrCosmosdb_delete gACTION_ARGS
 log "DONE."

@@ -6,22 +6,22 @@
 source "$(dirname "${BASH_SOURCE[0]}")/../../../commons.sh"
 
 #TODO: parameters from command line OR blueprint.yaml
-AZURE_APPNAME="${1:?Usage: <provider> <app-name> [stage:dev|hml|prd] [region:brazilsouth] [tier:Free]}"
-AZURE_VENDOR="${2:-${AZURE_VENDOR:-azure}}"
-AZURE_STAGE="${3:-${AZURE_STAGE:-dev}}"
-AZURE_REGION="${4:-${AZURE_REGION:-brazilsouth}}"
-AZURE_TIER="${5:-${AZURE_TIER:-Free}}"
-AZURE_VENDOR="${AZURE_VENDOR,,}"
+APPNAME="${1:?Usage: <provider> <app-name> [stage:dev|hml|prd] [region:brazilsouth] [tier:Free]}"
+VENDOR="${2:-${VENDOR:-azure}}"
+STAGE="${3:-${STAGE:-dev}}"
+REGION="${4:-${REGION:-brazilsouth}}"
+TIER="${5:-${TIER:-Free}}"
+VENDOR="${VENDOR,,}"
 
-[[ -z "${AZURE_STAGE}" ]] && AZURE_STAGE=dev
-stageValidate "${AZURE_STAGE}"
+[[ -z "${STAGE}" ]] && STAGE=dev
+stage_validate "${STAGE}"
 
-registryOnce '.app.name' "${AZURE_APPNAME}"
-registryOnce '.app.vendor' "${AZURE_VENDOR}"
-registryOnce ".${AZURE_VENDOR}.stage" "${AZURE_STAGE}"
-registryOnce ".${AZURE_VENDOR}.${AZURE_STAGE}.region" "${AZURE_REGION}"
-registryOnce ".${AZURE_VENDOR}.${AZURE_STAGE}.tier" "${AZURE_TIER}"
+registry_once '.app.name' "${APPNAME}"
+registry_once '.app.vendor' "${VENDOR}"
+registry_once ".${VENDOR}.stage" "${STAGE}"
+registry_once ".${VENDOR}.${STAGE}.region" "${REGION}"
+registry_once ".${VENDOR}.${STAGE}.tier" "${TIER}"
 
-log "AppName / Region: ${AZURE_APPNAME} / ${AZURE_REGION}."
-log "Provider / Stage: ${AZURE_VENDOR} / ${AZURE_STAGE} (${AZURE_TIER})."
+log "AppName / Region: ${APPNAME} / ${REGION}."
+log "Provider / Stage: ${VENDOR} / ${STAGE} (${TIER})."
 log "DONE."

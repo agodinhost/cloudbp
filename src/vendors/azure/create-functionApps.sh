@@ -3,5 +3,5 @@
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-functionApps.sh"
 
 azrCreate_prepare "functionApps"
-azrFunctionApps_create actionArgs
+azrFunctionApps_create gACTION_ARGS
 log "DONE."

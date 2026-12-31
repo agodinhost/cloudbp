@@ -5,12 +5,12 @@ source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-storageAccount.sh"
 azrCreate_prepare "storageAccount"
 
 # Storage Account names allow only lowercase letters and numbers.
-AZURE_TMP="${g_APPNAME}-${actionArgs[2]}-${gCUR_STAGE}"
-AZURE_SA="$(azrStorageAccount_name_generate "${AZURE_TMP}")"
-if [[ -z "${AZURE_SA}" ]]; then
-    error "Failed to generate a Storage Account NAME from '${AZURE_TMP}'"
+TMP="${gAPP_NAME}-${gACTION_ARGS[2]}-${gCUR_STAGE}"
+SA="$(azrStorageAccount_nameGenerate "${TMP}")"
+if [[ -z "${SA}" ]]; then
+    error "Failed to generate a Storage Account NAME from '${TMP}'"
 fi
-actionArgs[3]="${AZURE_SA}"
+gACTION_ARGS[3]="${SA}"
 
-azrStorageAccount_create actionArgs
+azrStorageAccount_create gACTION_ARGS
 log "DONE."

@@ -3,5 +3,5 @@
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-appConfig.sh"
 
 azrCreate_prepare "appConfig"
-azrAppConfig_purge_and_create actionArgs
+azrAppConfig_purgeAndCreate gACTION_ARGS
 log "DONE."

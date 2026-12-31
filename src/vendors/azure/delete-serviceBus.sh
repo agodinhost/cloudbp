@@ -3,5 +3,5 @@
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-serviceBus.sh"
 
 azrDelete_prepare "serviceBus"
-azrServiceBus_delete actionArgs
+azrServiceBus_delete gACTION_ARGS
 log "DONE."

@@ -3,5 +3,5 @@
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-openTelemetry.sh"
 
 azrDelete_prepare "openTelemetry"
-azrOpenTelemetry_delete actionArgs
+azrOpenTelemetry_delete gACTION_ARGS
 log "DONE."

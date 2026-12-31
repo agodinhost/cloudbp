@@ -30,14 +30,23 @@
 # For azure: Azure CLI (https://aka.ms/azure-cli) and `az login`.
 # ---------------------------------------------------------------------------
 set -euo pipefail
-gCLOUDBP_HOME="${CLOUDBP_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
-gPROJECT_HOME="${PROJECT_HOME:-$PWD}"
+declare -g gCLOUDBP_HOME="${CLOUDBP_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
+declare -g gPROJECT_HOME="${PROJECT_HOME:-$PWD}"
 # Convert Git Bash paths to Windows paths when necessary.
 if command -v cygpath >/dev/null 2>&1; then
     gCLOUDBP_HOME="$(cygpath -w "${gCLOUDBP_HOME}")"
     gPROJECT_HOME="$(cygpath -w "${gPROJECT_HOME}")"
 fi
-gCLOUDBP_VENDORS="azure"
+declare -g gCLOUDBP_VENDORS="azure"
+declare -g gCLOUDBP_ACTION=""
+declare -g gCLOUDBP_RESOURCE=""
+declare -g gCLOUDBP_VENDOR=""
+declare -g gCLOUDBP_FILE=""
+declare -g gCLOUDBP_VALUE=""
+declare -g gCLOUDBP_YAML=""
+declare -g gCLOUDBP_SCHEMA_FILE=""
+declare -g gCLOUDBP_SCHEMA_CANDIDATE=""
+declare -g gCLOUDBP_SCHEMA_KEY=""
 
 usage() {
     local vendor resources lists file name
@@ -140,7 +149,7 @@ done
 # The current vendor/provider comes from the registry.
 # shellcheck source=src/commons.sh
 source "${gCLOUDBP_HOME}/src/commons.sh"
-gCLOUDBP_VENDOR="$(registryGet '.app.vendor')"
+gCLOUDBP_VENDOR="$(registry_get '.app.vendor')"
 gCLOUDBP_VENDOR="${gCLOUDBP_VENDOR,,}"
 if [[ -z "${gCLOUDBP_VENDOR}" ]]; then
     printf "ERROR: registry.yaml has no app.vendor (current vendor).\n" >&2
@@ -157,6 +166,27 @@ case " ${gCLOUDBP_VENDORS} " in
         exit 1
         ;;
 esac
+
+# Resolve create/delete resource names to the schema key casing (camelCase).
+if [[ "${gCLOUDBP_ACTION}" == "create" || "${gCLOUDBP_ACTION}" == "delete" ]]; then
+    gCLOUDBP_SCHEMA_FILE=""
+    for gCLOUDBP_SCHEMA_CANDIDATE in \
+        "${gCLOUDBP_HOME}/src/vendors/${gCLOUDBP_VENDOR}/commons/"*-schema.yaml; do
+        if [[ -f "${gCLOUDBP_SCHEMA_CANDIDATE}" ]]; then
+            gCLOUDBP_SCHEMA_FILE="${gCLOUDBP_SCHEMA_CANDIDATE}"
+            break
+        fi
+    done
+    if [[ -n "${gCLOUDBP_SCHEMA_FILE}" ]]; then
+        while IFS= read -r gCLOUDBP_SCHEMA_KEY; do
+            [[ -z "${gCLOUDBP_SCHEMA_KEY}" ]] && continue
+            if [[ "${gCLOUDBP_SCHEMA_KEY,,}" == "${gCLOUDBP_RESOURCE}" ]]; then
+                gCLOUDBP_RESOURCE="${gCLOUDBP_SCHEMA_KEY}"
+                break
+            fi
+        done < <(yq -r ".schema.${gCLOUDBP_VENDOR} | keys | .[]" "${gCLOUDBP_SCHEMA_FILE}")
+    fi
+fi
 
 gCLOUDBP_FILE="${gCLOUDBP_HOME}/src/vendors/${gCLOUDBP_VENDOR}/${gCLOUDBP_ACTION}-${gCLOUDBP_RESOURCE}.sh"
 

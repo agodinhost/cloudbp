@@ -3,8 +3,8 @@
 source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 # ---------------------------------------------------------------------------
 
-# sku = standard OU premium, não tem free tier.
-# pago conforme o uso.
+# sku = standard OR premium. There is no free tier.
+# Billed as you use it.
 azrKeyVault_create() {
     local -n resObj="${1:?resObj is required}"
     local resource="${resObj[0]}"
@@ -30,7 +30,7 @@ azrKeyVault_create() {
 }
 
 # Sets one secret in Key Vault. Creates it or updates its value.
-azrKeyVault_secret_set() {
+azrKeyVault_secretSet() {
     local KV_NAME="${1:?Key Vault name is required}"
     local SECRET_NAME="${2:?Secret name is required}"
     local SECRET_VALUE="${3?Secret value is required}"

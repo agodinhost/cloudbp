@@ -3,5 +3,5 @@
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-vnet.sh"
 
 azrCreate_prepare "vnet"
-azrVnet_create actionArgs
+azrVnet_create gACTION_ARGS
 log "DONE."

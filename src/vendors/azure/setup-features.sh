@@ -7,19 +7,19 @@
 # ---------------------------------------------------------------------------
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-appConfig.sh"
 
-azrCheck
+azr_check
 registry_appLoad
 
-AZURE_VENDOR="$(registry_vendorGet)"
-AZURE_VENDOR="${AZURE_VENDOR,,}"
-AZURE_APPCONFIG="$(azrRegistry_get 'appConfig.name')"
-if [[ -z "${AZURE_APPCONFIG}" ]]; then
-    AZURE_APPCONFIG="${g_APPNAME}-appconfig-${gCUR_STAGE}"
+VENDOR="$(registry_vendorGet)"
+VENDOR="${VENDOR,,}"
+APPCONFIG="$(azrRegistry_get "$(azrSchema_get 'registryKeys.appConfigName')")"
+if [[ -z "${APPCONFIG}" ]]; then
+    APPCONFIG="${gAPP_NAME}-$(azrSchema_get 'appConfig.shortName')-${gCUR_STAGE}"
 fi
 
-log "App Configuration: ${AZURE_APPCONFIG} (label '${gCUR_STAGE}')."
+log "App Configuration: ${APPCONFIG} (label '${gCUR_STAGE}')."
 
-ENTRIES="$(yaml_stage_entries "${gCONFIG_FILE}" "[\"${AZURE_VENDOR}\",\"features\"]" "${gCUR_STAGE}")"
+ENTRIES="$(yaml_stageEntries "${gCONFIG_FILE}" "[\"${VENDOR}\",\"features\"]" "${gCUR_STAGE}")"
 SET_COUNT=0
 SKIP_COUNT=0
 
@@ -40,7 +40,7 @@ while IFS=$'\t' read -r KEY VALUE DESCRIPTION; do
             ;;
     esac
     log "Setting feature '${KEY}' = ${VALUE} (label '${gCUR_STAGE}') ..."
-    azrAppConfig_set_feature "${AZURE_APPCONFIG}" "${KEY}" "${VALUE}" "${gCUR_STAGE}" "${DESCRIPTION}"
+    azrAppConfig_setFeature "${APPCONFIG}" "${KEY}" "${VALUE}" "${gCUR_STAGE}" "${DESCRIPTION}"
     SET_COUNT=$((SET_COUNT + 1))
 done <<< "${ENTRIES}"
 

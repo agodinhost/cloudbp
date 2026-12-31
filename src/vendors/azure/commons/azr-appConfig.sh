@@ -22,11 +22,11 @@ azrAppConfig_purge() {
     return 1
 }
 
-# sku = free, standard OU premium.
-# --sku free - the cheapeast tier, throwaway store
-# --sku standard - enables labels with more than a handful of keys and is the
-# cheapest tier that fits normal use; switch to 'free' for a throwaway store.
-# standard = pago mais ou menos por dias - no standard 2 semanas de uso batem +- R$ 100,00.
+# sku = free, standard OR premium.
+# --sku free: the cheapest tier, a throwaway store.
+# --sku standard: enables labels with more than a handful of keys and is the
+# cheapest tier that fits normal use. Switch to 'free' for a throwaway store.
+# The standard tier is billed roughly per day. Two weeks of use cost about R$ 100.00.
 azrAppConfig_create() {
     local APPCONFIG_NAME="${1}"
     local max_retries=15
@@ -51,7 +51,7 @@ azrAppConfig_create() {
 }
 
 # Data-plane access for the current user (passwordless authentication)
-azrAppConfig_grant_access() {
+azrAppConfig_grantAccess() {
     local APPCONFIG_NAME="${1}"
     local APPCONFIG_ROLE="${2}"
 
@@ -79,7 +79,7 @@ azrAppConfig_grant_access() {
     fi
 }
 
-azrAppConfig_purge_and_create() {
+azrAppConfig_purgeAndCreate() {
     local -n resObj="${1:?resObj is required}"
     local resource="${resObj[0]}"
     local display="${resObj[1]}"
@@ -91,7 +91,7 @@ azrAppConfig_purge_and_create() {
             echo "Waiting for STORE to become available..."
         fi
         azrAppConfig_create "${resourceName}"
-        azrAppConfig_grant_access "${resourceName}" "App Configuration Data Reader"
+        azrAppConfig_grantAccess "${resourceName}" "App Configuration Data Reader"
 
         local APPCONFIG_ENDPOINT
         APPCONFIG_ENDPOINT=$(az appconfig show \
@@ -106,7 +106,7 @@ azrAppConfig_purge_and_create() {
 
 # Sets one key and value in App Configuration for a stage label.
 # DESCRIPTION is optional. The description is set only when it is not empty.
-azrAppConfig_set_kv() {
+azrAppConfig_setKv() {
     local APPCONFIG_NAME="${1:?App Configuration name is required}"
     local KEY="${2:?Key is required}"
     local VALUE="${3?Value is required}"
@@ -127,7 +127,7 @@ azrAppConfig_set_kv() {
 
 # Sets one feature flag in App Configuration for a stage label.
 # VALUE is true or false. DESCRIPTION is optional.
-azrAppConfig_set_feature() {
+azrAppConfig_setFeature() {
     local APPCONFIG_NAME="${1:?App Configuration name is required}"
     local FEATURE="${2:?Feature name is required}"
     local VALUE="${3:?Feature value is required}"

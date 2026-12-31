@@ -3,5 +3,5 @@
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-appConfig.sh"
 
 azrDelete_prepare "appConfig"
-azrAppConfig_delete actionArgs
+azrAppConfig_delete gACTION_ARGS
 log "DONE."

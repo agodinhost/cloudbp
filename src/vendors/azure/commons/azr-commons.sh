@@ -6,21 +6,24 @@ source "$(dirname "${BASH_SOURCE[0]}")/../../../commons.sh"
 
 # The project YAML files are in the folder where the command runs,
 # not in the tool folder.
-gAZR_SCHEMA_FILE="${gCLOUDBP_HOME}/src/vendors/azure/commons/azr-schema.yaml"
+declare -g gAZR_SCHEMA_FILE="${gCLOUDBP_HOME}/src/vendors/azure/commons/azr-schema.yaml"
 # Convert Git Bash paths to Windows paths when necessary.
 if command -v cygpath >/dev/null 2>&1; then
     gAZR_SCHEMA_FILE="$(cygpath -w "${gAZR_SCHEMA_FILE}")"
 fi
 
+declare -g gAZ_RG=""
+declare -ga gACTION_ARGS=()
+
 # ----------------------------------------------------------------------------------------------------------------------
 
 azrRegistry_rgLoad() {
     registry_appLoad
-    gAZ_RG="$(azrRegistry_req '.resourceGroup.name')"
+    gAZ_RG="$(azrRegistry_req "$(azrSchema_get 'registryKeys.resourceGroupName')")"
     log "Resource Group: '${gAZ_RG}'."
 }
 
-azrCheck() {
+azr_check() {
     log 'Azure CLI installed?'
     if ! command -v az >/dev/null 2>&1; then
         printf ' NOPE!'
@@ -52,13 +55,13 @@ azrCheck() {
 # Reads a YAML property using the current stage context.
 azrRegistry_get() {
     local path="${1:?Property path is required}"
-    registryGet ".azure.${gCUR_STAGE}.${path#.}"
+    registry_get ".azure.${gCUR_STAGE}.${path#.}"
 }
 
 # Reads a required YAML property using the current stage context.
 azrRegistry_req() {
     local path="${1:?Property path is required}"
-    registryReq ".azure.${gCUR_STAGE}.${path#.}"
+    registry_req ".azure.${gCUR_STAGE}.${path#.}"
 }
 
 # Creates or updates a YAML string property.
@@ -66,7 +69,7 @@ azrRegistry_req() {
 azrRegistry_set() {
     local path="${1:?Property path is required}"
     local value="${2?Property value is required}"
-    registrySet ".azure.${gCUR_STAGE}.${path#.}" "${value}"
+    registry_set ".azure.${gCUR_STAGE}.${path#.}" "${value}"
 }
 
 # Sets a YAML property only when it has no existing value.
@@ -74,14 +77,14 @@ azrRegistry_set() {
 azrRegistry_once() {
     local path="${1:?Property path is required}"
     local value="${2?Property value is required}"
-    registryOnce ".azure.${gCUR_STAGE}.${path#.}" "${value}"
+    registry_once ".azure.${gCUR_STAGE}.${path#.}" "${value}"
 }
 
 # Deletes a YAML property.
 # Uses the current stage as path context.
 azrRegistry_del() {
     local path="${1:?Property path is required}"
-    registryDel ".azure.${gCUR_STAGE}.${path#.}"
+    registry_del ".azure.${gCUR_STAGE}.${path#.}"
 }
 
 # Checks whether an Azure CLI read command finds the resource.
@@ -97,7 +100,7 @@ azrResource_exists() {
 }
 
 # Stops when the resource is already recorded for the current stage.
-azrRegistry_not_created() {
+azrRegistry_notCreated() {
     local path="${1:?Property path is required}"
     local label="${2:?Resource label is required}"
     local name
@@ -208,7 +211,7 @@ azrResourceProvider_register() {
 # Reads a YAML property.
 azrSchema_get() {
     local path="${1:?Path is required}"
-    fileMustExists "${gAZR_SCHEMA_FILE}"
+    file_mustExists "${gAZR_SCHEMA_FILE}"
     yq -r ".schema.azure.${path} // \"\"" "${gAZR_SCHEMA_FILE}"
 }
 
@@ -259,7 +262,7 @@ azrResource_prepareName() {
     #TODO: or use the default below.
 
     local name
-    name="${g_APPNAME}-${short}-${gCUR_STAGE}"
+    name="${gAPP_NAME}-${short}-${gCUR_STAGE}"
     # resObj[3] = name
     resObj+=("${name:-$resource}")
     log "${display}: ${name}"
@@ -267,43 +270,41 @@ azrResource_prepareName() {
 
 azrCreate_prepare() {
     local resource="${1:?resource is required}"
-    # shellcheck disable=SC2034
-    declare -ga actionArgs=("${resource}")
+    gACTION_ARGS=("${resource}")
 
-    azrCheck
+    azr_check
     if [[ "${resource}" == "resourceGroup" ]]; then
         registry_appLoad
     else
         azrRegistry_rgLoad
     fi
 
-    azrSchema_getResource actionArgs
-    azrResource_notCreatedYet actionArgs
-    azrResource_prepareName actionArgs
+    azrSchema_getResource gACTION_ARGS
+    azrResource_notCreatedYet gACTION_ARGS
+    azrResource_prepareName gACTION_ARGS
 }
 
 azrDelete_prepare() {
     local resource="${1:?resource is required}"
-    # shellcheck disable=SC2034
-    declare -ga actionArgs=("${resource}")
+    gACTION_ARGS=("${resource}")
 
-    azrCheck
+    azr_check
     if [[ "${resource}" == "resourceGroup" ]]; then
         registry_appLoad
     else
         azrRegistry_rgLoad
     fi
 
-    azrSchema_getResource actionArgs
+    azrSchema_getResource gACTION_ARGS
 
     local display name
-    display="${actionArgs[1]}"
+    display="${gACTION_ARGS[1]}"
     name="$(azrRegistry_get "${resource}.name")"
     if [[ -z "${name}" ]]; then
         error "${display} NOT FOUND in registry.yaml - NOTHING TO DELETE"
     fi
-    # actionArgs[3] = name
-    actionArgs+=("${name}")
+    # gACTION_ARGS[3] = name
+    gACTION_ARGS+=("${name}")
 }
 
 # EOF

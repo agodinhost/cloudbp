@@ -4,7 +4,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 # ---------------------------------------------------------------------------
 
 # Installs the application-insights CLI extension if it is not present.
-azrOpenTelemetry_extension_ensure() {
+azrOpenTelemetry_extensionEnsure() {
     log "Checking the 'application-insights' CLI extension ..."
     if ! azrResource_exists az extension show --name application-insights; then
         log "Installing the 'application-insights' CLI extension ..."
@@ -20,11 +20,13 @@ azrOpenTelemetry_create() {
     local resource="${resObj[0]}"
     local display="${resObj[1]}"
     local WORKSPACE_NAME="${resObj[3]}"
-    local APP_INSIGHTS_NAME="${g_APPNAME}-appi-${gCUR_STAGE}"
+    local APP_INSIGHTS_SHORT APP_INSIGHTS_NAME
+    APP_INSIGHTS_SHORT="$(azrSchema_get "appInsights.shortName")"
+    APP_INSIGHTS_NAME="${gAPP_NAME}-${APP_INSIGHTS_SHORT}-${gCUR_STAGE}"
 
     log "${display}: ${WORKSPACE_NAME}"
     log "Application Insights: ${APP_INSIGHTS_NAME}"
-    azrOpenTelemetry_extension_ensure
+    azrOpenTelemetry_extensionEnsure
 
     # Default retention per stage (days).
     local WORKSPACE_RETENTION_DEF TABLE_RETENTION_DEF
@@ -48,8 +50,8 @@ azrOpenTelemetry_create() {
     esac
 
     local WORKSPACE_RETENTION TABLE_RETENTION
-    WORKSPACE_RETENTION="$(blueprintResolve "otel.workspaceRetention" "${WORKSPACE_RETENTION_DEF}")"
-    TABLE_RETENTION="$(blueprintResolve "otel.tableRetention" "${TABLE_RETENTION_DEF}")"
+    WORKSPACE_RETENTION="$(blueprint_resolve "otel.workspaceRetention" "${WORKSPACE_RETENTION_DEF}")"
+    TABLE_RETENTION="$(blueprint_resolve "otel.tableRetention" "${TABLE_RETENTION_DEF}")"
 
     # -----------------------------------------------------------------------
     # Log Analytics workspace.
@@ -115,7 +117,7 @@ azrOpenTelemetry_create() {
         fi
         printf ' CREATED.'
 
-        azrRegistry_set "appInsights.name" "${APP_INSIGHTS_NAME}"
+        azrRegistry_set "$(azrSchema_get "registryKeys.appInsightsName")" "${APP_INSIGHTS_NAME}"
 
         # The App* tables created by Application Insights keep data for 90 days by default and do NOT
         # follow the workspace default, so lower them explicitly. The tables only exist after the first
@@ -159,9 +161,9 @@ azrOpenTelemetry_delete() {
     local display="${resObj[1]}"
     local WORKSPACE_NAME="${resObj[3]}"
     local APP_INSIGHTS_NAME
-    APP_INSIGHTS_NAME="$(azrRegistry_get "appInsights.name")"
+    APP_INSIGHTS_NAME="$(azrRegistry_get "$(azrSchema_get "registryKeys.appInsightsName")")"
 
-    azrOpenTelemetry_extension_ensure
+    azrOpenTelemetry_extensionEnsure
 
     if [[ -n "${APP_INSIGHTS_NAME}" ]]; then
         log "Checking Application Insights: '${APP_INSIGHTS_NAME}' ..."
@@ -192,7 +194,7 @@ azrOpenTelemetry_delete() {
         printf " DELETED."
     fi
     azrRegistry_del "${resource}"
-    azrRegistry_del "appInsights"
+    azrRegistry_del "$(azrSchema_get "registryKeys.appInsights")"
 }
 
 # EOF

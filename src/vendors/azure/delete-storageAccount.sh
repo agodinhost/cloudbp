@@ -3,5 +3,5 @@
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-storageAccount.sh"
 
 azrDelete_prepare "storageAccount"
-azrStorageAccount_delete actionArgs
+azrStorageAccount_delete gACTION_ARGS
 log "DONE."

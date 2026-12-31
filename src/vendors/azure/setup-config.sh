@@ -5,7 +5,7 @@
 # The stage is the App Configuration label. A stage value overrides the value key.
 # Values like "@resources:<path>" are read from registry.yaml.
 # ---------------------------------------------------------------------------
-source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-appconfig.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-appConfig.sh"
 
 azrCheck
 azrRegistry_appLoad

@@ -1,6 +1,6 @@
-# Deletes servicebus. Called by ../cloudbp.sh.
-# Usage: bash cloudbp.sh delete servicebus
-source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-servicebus.sh"
+# Deletes serviceBus. Called by ../cloudbp.sh.
+# Usage: bash cloudbp.sh delete serviceBus
+source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-serviceBus.sh"
 
 azrCheck
 azrRegistry_rgLoad

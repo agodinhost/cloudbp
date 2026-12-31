@@ -1,6 +1,6 @@
-# Deletes storage-account. Called by ../cloudbp.sh.
-# Usage: bash cloudbp.sh delete storage-account
-source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-storage-account.sh"
+# Deletes storageAccount. Called by ../cloudbp.sh.
+# Usage: bash cloudbp.sh delete storageAccount
+source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-storageAccount.sh"
 
 azrCheck
 azrRegistry_rgLoad

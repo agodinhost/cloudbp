@@ -1,6 +1,6 @@
-# Creates appconfig. Called by ../cloudbp.sh.
-# Usage: bash cloudbp.sh create appconfig
-source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-appconfig.sh"
+# Creates appConfig. Called by ../cloudbp.sh.
+# Usage: bash cloudbp.sh create appConfig
+source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-appConfig.sh"
 
 declare -a actionArgs=("appConfig")
 azrCreate_prepare actionArgs

@@ -56,7 +56,7 @@ az_aca_environment_ensure() {
     local WORKSPACE_NAME
     WORKSPACE_NAME="$(azrRegistry_get "otel.workspace.name")"
     if [[ -z "${WORKSPACE_NAME}" ]]; then
-        error "Log Analytics workspace is missing in registry.yaml. Run 'bash cloudbp.sh create otel' first."
+        error "Log Analytics workspace is missing in registry.yaml. Run 'bash cloudbp.sh create openTelemetry' first."
     fi
 
     log "Checking the Container Apps Environment '${ENV_NAME}' ..."

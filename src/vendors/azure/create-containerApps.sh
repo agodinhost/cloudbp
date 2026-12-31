@@ -1,7 +1,7 @@
-# Creates aca. Called by ../cloudbp.sh.
-# Usage: bash cloudbp.sh create aca
-# Requires the Log Analytics workspace. Run `bash cloudbp.sh create otel` first.
-source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-aca.sh"
+# Creates containerApps. Called by ../cloudbp.sh.
+# Usage: bash cloudbp.sh create containerApps
+# Requires the Log Analytics workspace. Run `bash cloudbp.sh create openTelemetry` first.
+source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-containerApps.sh"
 
 azrCheck
 azrRegistry_rgLoad

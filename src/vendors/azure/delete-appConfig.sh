@@ -1,6 +1,6 @@
-# Deletes appconfig. Called by ../cloudbp.sh.
-# Usage: bash cloudbp.sh delete appconfig
-source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-appconfig.sh"
+# Deletes appConfig. Called by ../cloudbp.sh.
+# Usage: bash cloudbp.sh delete appConfig
+source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-appConfig.sh"
 
 azrCheck
 azrRegistry_rgLoad

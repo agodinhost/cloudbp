@@ -1,6 +1,6 @@
-# Deletes otel. Called by ../cloudbp.sh.
-# Usage: bash cloudbp.sh delete otel
-source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-otel.sh"
+# Deletes openTelemetry. Called by ../cloudbp.sh.
+# Usage: bash cloudbp.sh delete openTelemetry
+source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-openTelemetry.sh"
 
 azrCheck
 azrRegistry_rgLoad

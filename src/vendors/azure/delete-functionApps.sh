@@ -1,6 +1,6 @@
-# Deletes function. Called by ../cloudbp.sh.
-# Usage: bash cloudbp.sh delete function
-source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-function.sh"
+# Deletes functionApps. Called by ../cloudbp.sh.
+# Usage: bash cloudbp.sh delete functionApps
+source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-functionApps.sh"
 
 azrCheck
 azrRegistry_rgLoad

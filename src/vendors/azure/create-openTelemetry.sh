@@ -1,6 +1,6 @@
-# Creates otel. Called by ../cloudbp.sh.
-# Usage: bash cloudbp.sh create otel
-source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-otel.sh"
+# Creates openTelemetry. Called by ../cloudbp.sh.
+# Usage: bash cloudbp.sh create openTelemetry
+source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-openTelemetry.sh"
 
 azrCheck
 azrRegistry_rgLoad

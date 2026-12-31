@@ -1,6 +1,6 @@
-# Deletes aca. Called by ../cloudbp.sh.
-# Usage: bash cloudbp.sh delete aca
-source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-aca.sh"
+# Deletes containerApps. Called by ../cloudbp.sh.
+# Usage: bash cloudbp.sh delete containerApps
+source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-containerApps.sh"
 
 azrCheck
 azrRegistry_rgLoad

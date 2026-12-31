@@ -11,8 +11,8 @@
 #
 # > cloudbp.sh list registry
 # > cloudbp.sh select stage dev
-# > cloudbp.sh create aca
-# > cloudbp.sh delete otel
+# > cloudbp.sh create containerApps
+# > cloudbp.sh delete openTelemetry
 # > cloudbp.sh setup config
 #
 # The current provider comes from app.vendor in registry.yaml.

@@ -86,13 +86,13 @@ Add the tool folder to `PATH`. On Windows, add the folder that has `cloudbp.cmd`
 After that you can run `cloudbp` from any project folder.
 
 ```cmd
-cloudbp create otel
+cloudbp create openTelemetry
 ```
 
 On Linux or macOS, add the folder to `PATH` and call `cloudbp.sh`.
 
 ```bash
-cloudbp.sh create otel
+cloudbp.sh create openTelemetry
 ```
 
 ## How to run an action
@@ -106,9 +106,9 @@ Run it from the project folder that has the YAML files.
 
 ```bash
 cd ../poc-carrefour/cloudbp
-bash ../../cloudbp/cloudbp.sh create otel
-bash ../../cloudbp/cloudbp.sh create aca
-bash ../../cloudbp/cloudbp.sh delete otel
+bash ../../cloudbp/cloudbp.sh create openTelemetry
+bash ../../cloudbp/cloudbp.sh create containerApps
+bash ../../cloudbp/cloudbp.sh delete openTelemetry
 bash ../../cloudbp/cloudbp.sh list registry
 bash ../../cloudbp/cloudbp.sh list blueprint
 bash ../../cloudbp/cloudbp.sh list config
@@ -122,8 +122,8 @@ bash ../../cloudbp/cloudbp.sh select vendor azure
 
 Vendors: `azure`.
 
-Azure resources: `aca appconfig cosmosdb function keyvault otel resource-group
-servicebus storage-account vnet`.
+Azure resources: `appConfig containerApps cosmosdb functionApps keyVault openTelemetry
+resourceGroup serviceBus storageAccount vnet`.
 
 `cloudbp.sh` reads `src/vendors/<vendor>/<action>-<resource>.sh`.
 Each action file is small. It sources its commons file and runs the action,
@@ -131,8 +131,8 @@ so no action lives in the dispatcher.
 
 ### Setup values
 
-`setup` needs the App Configuration store or the Key Vault to exist. Run `create appconfig`
-and `create keyvault` first. `setup` uses the current stage as the App Configuration label.
+`setup` needs the App Configuration store or the Key Vault to exist. Run `create appConfig`
+and `create keyVault` first. `setup` uses the current stage as the App Configuration label.
 
 - `setup config`: sets each item under `<vendor>.config` in App Configuration.
   The key is the item path, for example `cosmosdb.connection`.
@@ -274,7 +274,7 @@ The test needs ShellCheck and does not touch Azure.
   `registryGet`, `registrySet`, `blueprintResolve`, `blueprintForEach`, ...).
   It also holds the paths of the YAML files.
 - `src/vendors/azure/commons/azr-commons.sh`: shared Azure functions (`azrCheck`, `azrRegistry_rgLoad`,
-  the `az_*_registry*` stage variants, `az_json_to_args`, `az_resource_provider_register`, ...).
+  the `azrRegistry_*` stage variants, `az_json_to_args`, `az_resource_provider_register`, ...).
   It sources `src/commons.sh`.
 - `src/vendors/azure/commons/azr-<resource>.sh`: Azure functions for one resource.
   Each one sources `azr-commons.sh` and is sourced by its action script.

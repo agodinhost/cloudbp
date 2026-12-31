@@ -1,6 +1,6 @@
-# Creates function. Called by ../cloudbp.sh.
-# Usage: bash cloudbp.sh create function
-source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-function.sh"
+# Creates functionApps. Called by ../cloudbp.sh.
+# Usage: bash cloudbp.sh create functionApps
+source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-functionApps.sh"
 
 azrCheck
 azrRegistry_rgLoad

@@ -1,6 +1,6 @@
-# Deletes keyvault. Called by ../cloudbp.sh.
-# Usage: bash cloudbp.sh delete keyvault
-source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-keyvault.sh"
+# Deletes keyVault. Called by ../cloudbp.sh.
+# Usage: bash cloudbp.sh delete keyVault
+source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-keyVault.sh"
 
 azrCheck
 azrRegistry_rgLoad

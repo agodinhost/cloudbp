@@ -1,6 +1,6 @@
-# Deletes resource-group. Called by ../cloudbp.sh.
-# Usage: bash cloudbp.sh delete resource-group
-source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-resource-group.sh"
+# Deletes resourceGroup. Called by ../cloudbp.sh.
+# Usage: bash cloudbp.sh delete resourceGroup
+source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-resourceGroup.sh"
 
 azrCheck
 azrRegistry_appLoad

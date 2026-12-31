@@ -1,6 +1,6 @@
-# Creates resource-group. Called by ../cloudbp.sh.
-# Usage: bash cloudbp.sh create resource-group
-source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-resource-group.sh"
+# Creates resourceGroup. Called by ../cloudbp.sh.
+# Usage: bash cloudbp.sh create resourceGroup
+source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-resourceGroup.sh"
 
 azrCheck
 azrRegistry_appLoad

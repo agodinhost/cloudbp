@@ -7,8 +7,8 @@ azrRegistry_rgLoad
 
 azrRegistry_not_created "cosmosdb.name" "CosmosDB"
 
-# resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE
-AZURE_COSMOSDB="${gAZ_APP_NAME}-cosmosdb-${gAZ_STAGE}"
+# resource name = g_APPNAME + resource-type + gCUR_STAGE
+AZURE_COSMOSDB="${g_APPNAME}-cosmosdb-${gCUR_STAGE}"
 log "CosmosDB: ${AZURE_COSMOSDB}"
 azrCosmosdb_create "${AZURE_COSMOSDB}"
 

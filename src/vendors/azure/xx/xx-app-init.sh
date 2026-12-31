@@ -14,7 +14,7 @@ AZURE_TIER="${5:-${AZURE_TIER:-Free}}"
 AZURE_VENDOR="${AZURE_VENDOR,,}"
 
 [[ -z "${AZURE_STAGE}" ]] && AZURE_STAGE=dev
-validate_stage "${AZURE_STAGE}"
+stageValidate "${AZURE_STAGE}"
 
 registryOnce '.app.name' "${AZURE_APPNAME}"
 registryOnce '.app.vendor' "${AZURE_VENDOR}"

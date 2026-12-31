@@ -41,7 +41,7 @@ registryCreate() {
 # root path, does not uses the stage context.
 registryGet() {
     local path="${1:?Property path is required}"
-    require_project_file "${gREGISTRY_FILE}"
+    fileMustExists "${gREGISTRY_FILE}"
     yq -r "${path} // \"\"" "${gREGISTRY_FILE}"
 }
 
@@ -63,7 +63,7 @@ registrySet() {
     local path="${1:?Property path is required}"
     local value="${2:?Property value is required}"
 
-    require_project_file "${gREGISTRY_FILE}"
+    fileMustExists "${gREGISTRY_FILE}"
     VALUE="${value}" yq -i \
         "${path} = strenv(VALUE)" \
         "${gREGISTRY_FILE}"
@@ -86,7 +86,7 @@ registryOnce() {
 # root path, does not uses the stage context.
 registryDel() {
     local path="${1:?Property path is required}"
-    require_project_file "${gREGISTRY_FILE}"
+    fileMustExists "${gREGISTRY_FILE}"
     yq -i "del(${path})" "${gREGISTRY_FILE}"
 }
 
@@ -96,7 +96,7 @@ registryDel() {
 # Reads a blueprint YAML property.
 blueprintGet() {
     local path="${1:?Property path is required}"
-    require_project_file "${gBLUEPRINT_FILE}"
+    fileMustExists "${gBLUEPRINT_FILE}"
     yq -r "${path} // \"\"" "${gBLUEPRINT_FILE}"
 }
 
@@ -111,10 +111,10 @@ blueprintResolve() {
     local defValue="${2:-}"
 
     local vendor
-    vendor="$(get_vendor)"
+    vendor="$(registry_vendorGet)"
 
     # Use the loaded stage when it exists. Else read it from the registry.
-    local CUR_STAGE="${gAZ_STAGE:-}"
+    local CUR_STAGE="${gCUR_STAGE:-}"
     if [[ -z "${CUR_STAGE}" ]]; then
         CUR_STAGE="$(registryReq ".${vendor}.stage")"
     fi
@@ -155,7 +155,7 @@ blueprintForEach() {
         error "Callback function not found: ${callback}"
     fi
 
-    require_project_file "${gBLUEPRINT_FILE}"
+    fileMustExists "${gBLUEPRINT_FILE}"
 
     # Read entries preserving blueprint YAML declaration order.
     local entries key item
@@ -180,7 +180,7 @@ blueprintForEach() {
 # ----------------------------------------------------------------------------------------------------------------------
 
 # Stops when a project YAML file is missing from the current folder.
-require_project_file() {
+fileMustExists() {
     local file="${1:?File path is required}"
 
     if [[ ! -f "${file}" ]]; then
@@ -190,7 +190,7 @@ require_project_file() {
 
 # Reads the current vendor/provider from the registry.
 # The vendor given to cloudbp.sh takes precedence over the registry value.
-get_vendor() {
+registry_vendorGet() {
     local vendor="${gCLOUDBP_VENDOR:-}"
     if [[ -z "${vendor}" ]]; then
         vendor="$(registryGet '.app.vendor')"
@@ -202,15 +202,15 @@ get_vendor() {
 }
 
 # Reads the current stage of the current vendor from the registry. Else 'dev'.
-get_stage() {
+registry_stageGet() {
     local vendor stage
-    vendor="$(get_vendor)"
+    vendor="$(registry_vendorGet)"
     stage="$(registryGet ".${vendor}.stage")"
     printf '%s\n' "${stage:-dev}"
 }
 
 # Stops when the stage is not one of the supported values.
-validate_stage() {
+stageValidate() {
     local stage="${1:?Stage is required}"
 
     case "${stage}" in
@@ -220,6 +220,20 @@ validate_stage() {
             error "Invalid Stage: '${stage}'"
             ;;
     esac
+}
+
+# Reads the current app name, vendor and stage from the registry.
+registry_appLoad() {
+    g_APPNAME="$(registryReq '.app.name')"
+    gCUR_VENDOR="$(registryReq '.app.vendor')"
+    gCUR_STAGE="$(registryReq '.app.stage')"
+    log "Application Name: '${g_APPNAME}'."
+    log "Vendor / Stage: '${gCUR_VENDOR}' @ '${gCUR_STAGE}'."
+
+    # TODO: below, should be RESOLVED at creation time - per resource entry.
+    gAZ_LOCATION="$(blueprintResolve "region")"
+    gAZ_TIER="$(blueprintResolve "tier")"
+    log "Base Res. Name: '${g_APPNAME}' @ '${gAZ_LOCATION}' (${gAZ_TIER})."
 }
 
 # Resolves a value reference to registry.yaml for the current vendor and stage.
@@ -234,8 +248,8 @@ resolve_value_ref() {
         return 0
     fi
 
-    vendor="$(get_vendor)"
-    stage="$(get_stage)"
+    vendor="$(registry_vendorGet)"
+    stage="$(registry_stageGet)"
     path="${value#@resources:}"
     registryGet ".${vendor}.${stage}.${path}"
 }
@@ -251,7 +265,7 @@ yaml_stage_entries() {
     local path="${2:?JSON path is required}"
     local stage="${3:?Stage is required}"
 
-    require_project_file "${file}"
+    fileMustExists "${file}"
     yq -o=json '.' "${file}" | jq -r --arg s "${stage}" --argjson p "${path}" '
         def isleaf:
             if type == "object" then

@@ -174,7 +174,7 @@ Values are not printed.
 2. Source `commons/azr-<resource>.sh` when it exists. Else source `commons/azr-commons.sh`.
    Use `source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-commons.sh"`.
    These files already source `../../../commons.sh`.
-3. Call `azrCheck` and then `azrRegistry_rgLoad` (or `azrRegistry_appLoad`).
+3. Call `azrCheck` and then `azrRegistry_rgLoad` (or `registry_appLoad`).
 4. Read and write the resource registry with the stage variants: `azrRegistry_get`,
    `azrRegistry_req`, `azrRegistry_set`, `azrRegistry_once` and `azrRegistry_del`.
    Write the short path only. Example: `azrRegistry_get "vnet.name"`.
@@ -270,8 +270,8 @@ The test needs ShellCheck and does not touch Azure.
 ## Files
 
 - `cloudbp.sh`: the dispatcher.
-- `src/commons.sh`: shared functions without provider CLI calls (`error`, `log`, `validate_stage`,
-  `registryGet`, `registrySet`, `blueprintResolve`, `blueprintForEach`, ...).
+- `src/commons.sh`: shared functions without provider CLI calls (`error`, `log`, `stageValidate`,
+  `registryGet`, `registrySet`, `registry_appLoad`, `blueprintResolve`, `blueprintForEach`, ...).
   It also holds the paths of the YAML files.
 - `src/vendors/azure/commons/azr-commons.sh`: shared Azure functions (`azrCheck`, `azrRegistry_rgLoad`,
   the `azrRegistry_*` stage variants, `azrJson_toArgs`, `azrResourceProvider_register`, ...).

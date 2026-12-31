@@ -7,8 +7,8 @@ azrRegistry_rgLoad
 
 azrRegistry_not_created "function.name" "Function App"
 
-# resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE
-AZURE_FUNCTION="${gAZ_APP_NAME}-function-${gAZ_STAGE}"
+# resource name = g_APPNAME + resource-type + gCUR_STAGE
+AZURE_FUNCTION="${g_APPNAME}-function-${gCUR_STAGE}"
 log "Function App: ${AZURE_FUNCTION}"
 azrFunctionApps_create "${AZURE_FUNCTION}"
 

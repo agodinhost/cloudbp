@@ -8,9 +8,9 @@ source "$(dirname "${BASH_SOURCE[0]}")/../../commons.sh"
 AZURE_STAGE="${1:?Usage: cloudbp.sh select stage <dev|hml|prd>}"
 AZURE_STAGE="${AZURE_STAGE,,}"
 
-validate_stage "${AZURE_STAGE}"
+stageValidate "${AZURE_STAGE}"
 
-AZURE_VENDOR="$(get_vendor)"
+AZURE_VENDOR="$(registry_vendorGet)"
 registrySet ".${AZURE_VENDOR}.stage" "${AZURE_STAGE}"
 
 log "Vendor / Stage: ${AZURE_VENDOR} / ${AZURE_STAGE}."

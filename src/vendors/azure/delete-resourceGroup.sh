@@ -3,7 +3,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-resourceGroup.sh"
 
 azrCheck
-azrRegistry_appLoad
+registry_appLoad
 
 AZURE_RG="$(azrRegistry_get "rg.name")"
 if [[ -z "${AZURE_RG}" ]]; then

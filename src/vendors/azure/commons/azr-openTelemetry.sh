@@ -23,7 +23,7 @@ azrOpenTelemetry_create() {
 
     # Default retention per stage (days).
     local WORKSPACE_RETENTION_DEF TABLE_RETENTION_DEF
-    case "${gAZ_STAGE}" in
+    case "${gCUR_STAGE}" in
         dev)
             WORKSPACE_RETENTION_DEF="30"
             TABLE_RETENTION_DEF="7"

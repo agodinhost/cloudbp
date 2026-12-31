@@ -18,9 +18,9 @@ azrContainerApps_extension_ensure() {
 # ACR names allow only lowercase letters and numbers.
 azrContainerApps_registry_default_name() {
     local PREFIX
-    PREFIX="$(printf '%s' "${gAZ_APP_NAME}" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9')"
+    PREFIX="$(printf '%s' "${g_APPNAME}" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9')"
     PREFIX="${PREFIX:0:40}"
-    printf '%s%s%s\n' "${PREFIX}" "acr" "${gAZ_STAGE}"
+    printf '%s%s%s\n' "${PREFIX}" "acr" "${gCUR_STAGE}"
 }
 
 azrContainerApps_registry_ensure() {
@@ -126,7 +126,7 @@ azrContainerApps_container_ensure() {
     local APP_NAME
     APP_NAME="$(jq -j -r '.name // empty' <<< "${json}")"
     if [[ -z "${APP_NAME}" ]]; then
-        APP_NAME="${gAZ_APP_NAME}-${key}-${gAZ_STAGE}"
+        APP_NAME="${g_APPNAME}-${key}-${gCUR_STAGE}"
     fi
 
     local IMAGE

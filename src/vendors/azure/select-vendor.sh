@@ -8,7 +8,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../../commons.sh"
 AZURE_VENDOR="${1:?Usage: cloudbp.sh select vendor <vendor>}"
 AZURE_VENDOR="${AZURE_VENDOR,,}"
 
-require_project_file "${gBLUEPRINT_FILE}"
+fileMustExists "${gBLUEPRINT_FILE}"
 if ! yq -e ".${AZURE_VENDOR}" "${gBLUEPRINT_FILE}" >/dev/null 2>&1; then
     error "Vendor '${AZURE_VENDOR}' has no configuration in blueprint.yaml"
 fi

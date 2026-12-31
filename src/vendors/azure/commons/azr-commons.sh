@@ -14,16 +14,8 @@ fi
 
 # ----------------------------------------------------------------------------------------------------------------------
 
-azrRegistry_appLoad() {
-    gAZ_APP_NAME="$(registryReq '.app.name')"
-    gAZ_STAGE="$(registryReq '.azure.stage')"
-    gAZ_LOCATION="$(registryReq ".azure.${gAZ_STAGE}.region")"
-    gAZ_TIER="$(registryReq ".azure.${gAZ_STAGE}.tier")"
-    log "Base Res. Name: '${gAZ_APP_NAME}' @ '${gAZ_LOCATION}' (${gAZ_STAGE}/${gAZ_TIER})."
-}
-
 azrRegistry_rgLoad() {
-    azrRegistry_appLoad
+    registry_appLoad
     gAZ_RG="$(azrRegistry_req '.rg.name')"
     log "Resource Group: '${gAZ_RG}'."
 }
@@ -60,13 +52,13 @@ azrCheck() {
 # Reads a YAML property using the current stage context.
 azrRegistry_get() {
     local path="${1:?Property path is required}"
-    registryGet ".azure.${gAZ_STAGE}.${path#.}"
+    registryGet ".azure.${gCUR_STAGE}.${path#.}"
 }
 
 # Reads a required YAML property using the current stage context.
 azrRegistry_req() {
     local path="${1:?Property path is required}"
-    registryReq ".azure.${gAZ_STAGE}.${path#.}"
+    registryReq ".azure.${gCUR_STAGE}.${path#.}"
 }
 
 # Creates or updates a YAML string property.
@@ -74,7 +66,7 @@ azrRegistry_req() {
 azrRegistry_set() {
     local path="${1:?Property path is required}"
     local value="${2?Property value is required}"
-    registrySet ".azure.${gAZ_STAGE}.${path#.}" "${value}"
+    registrySet ".azure.${gCUR_STAGE}.${path#.}" "${value}"
 }
 
 # Sets a YAML property only when it has no existing value.
@@ -82,14 +74,14 @@ azrRegistry_set() {
 azrRegistry_once() {
     local path="${1:?Property path is required}"
     local value="${2?Property value is required}"
-    registryOnce ".azure.${gAZ_STAGE}.${path#.}" "${value}"
+    registryOnce ".azure.${gCUR_STAGE}.${path#.}" "${value}"
 }
 
 # Deletes a YAML property.
 # Uses the current stage as path context.
 azrRegistry_del() {
     local path="${1:?Property path is required}"
-    registryDel ".azure.${gAZ_STAGE}.${path#.}"
+    registryDel ".azure.${gCUR_STAGE}.${path#.}"
 }
 
 # Checks whether an Azure CLI read command finds the resource.
@@ -119,7 +111,7 @@ azrRegistry_not_created() {
 # Resolves a parameter path. A stage value overrides the app default.
 azrBlueprint_path() {
     local SHORT_PATH="${1}"
-    local STAGE_PATH=".azure.${gAZ_STAGE}.${SHORT_PATH}"
+    local STAGE_PATH=".azure.${gCUR_STAGE}.${SHORT_PATH}"
     if yq -e "${STAGE_PATH}" "${gBLUEPRINT_FILE}" >/dev/null 2>&1; then
         printf '%s\n' "${STAGE_PATH}"
         return 0
@@ -216,7 +208,7 @@ azrResourceProvider_register() {
 # Reads a YAML property.
 azrSchema_get() {
     local path="${1:?Path is required}"
-    require_project_file "${gAZR_SCHEMA_FILE}"
+    fileMustExists "${gAZR_SCHEMA_FILE}"
     yq -r "${path} // \"\"" "${gAZR_SCHEMA_FILE}"
 }
 
@@ -267,7 +259,7 @@ azrResource_prepareName() {
     #TODO: or use the default below.
 
     local name
-    name="${gAZ_APP_NAME}-${short}-${gAZ_STAGE}"
+    name="${g_APPNAME}-${short}-${gCUR_STAGE}"
     # result[3] = name
     resObj+=("${name:-$resource}")
     log "${display}: ${name}"
@@ -280,6 +272,7 @@ azrCreate_prepare() {
 
     azrCheck
     azrRegistry_rgLoad
+    log "ok------"
 
     azrSchema_getResource actionArgs
     azrResource_notCreatedYet actionArgs

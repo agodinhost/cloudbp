@@ -6,9 +6,9 @@
 # ---------------------------------------------------------------------------
 source "$(dirname "${BASH_SOURCE[0]}")/../../commons.sh"
 
-require_project_file "${gVAULT_FILE}"
+fileMustExists "${gVAULT_FILE}"
 
-AZURE_VENDOR="$(get_vendor)"
+AZURE_VENDOR="$(registry_vendorGet)"
 AZURE_VENDOR="${AZURE_VENDOR,,}"
 
 log "Vendor: ${AZURE_VENDOR}."

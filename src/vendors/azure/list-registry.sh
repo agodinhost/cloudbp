@@ -6,12 +6,12 @@
 # ---------------------------------------------------------------------------
 source "$(dirname "${BASH_SOURCE[0]}")/../../commons.sh"
 
-require_project_file "${gREGISTRY_FILE}"
+fileMustExists "${gREGISTRY_FILE}"
 
-AZURE_VENDOR="$(get_vendor)"
+AZURE_VENDOR="$(registry_vendorGet)"
 AZURE_VENDOR="${AZURE_VENDOR,,}"
-AZURE_STAGE="$(get_stage)"
-validate_stage "${AZURE_STAGE}"
+AZURE_STAGE="$(registry_stageGet)"
+stageValidate "${AZURE_STAGE}"
 
 if ! yq -e ".[\"${AZURE_VENDOR}\"][\"${AZURE_STAGE}\"] | tag == \"!!map\"" \
     "${gREGISTRY_FILE}" >/dev/null 2>&1; then

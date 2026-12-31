@@ -7,8 +7,8 @@ azrRegistry_rgLoad
 
 azrRegistry_not_created "vnet.name" "Virtual Network"
 
-# resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE
-AZURE_VNET="${gAZ_APP_NAME}-vnet-${gAZ_STAGE}"
+# resource name = g_APPNAME + resource-type + gCUR_STAGE
+AZURE_VNET="${g_APPNAME}-vnet-${gCUR_STAGE}"
 log "Virtual Network: ${AZURE_VNET}"
 azrVnet_create "${AZURE_VNET}"
 

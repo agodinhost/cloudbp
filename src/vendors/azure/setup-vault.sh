@@ -7,18 +7,18 @@
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-keyVault.sh"
 
 azrCheck
-azrRegistry_appLoad
+registry_appLoad
 
-AZURE_VENDOR="$(get_vendor)"
+AZURE_VENDOR="$(registry_vendorGet)"
 AZURE_VENDOR="${AZURE_VENDOR,,}"
 AZURE_KV="$(azrRegistry_get 'keyvault.name')"
 if [[ -z "${AZURE_KV}" ]]; then
-    AZURE_KV="${gAZ_APP_NAME}-keyvault-${gAZ_STAGE}"
+    AZURE_KV="${g_APPNAME}-keyvault-${gCUR_STAGE}"
 fi
 
 log "Key Vault: ${AZURE_KV}."
 
-ENTRIES="$(yaml_stage_entries "${gVAULT_FILE}" "[\"${AZURE_VENDOR}\",\"vault\"]" "${gAZ_STAGE}")"
+ENTRIES="$(yaml_stage_entries "${gVAULT_FILE}" "[\"${AZURE_VENDOR}\",\"vault\"]" "${gCUR_STAGE}")"
 SET_COUNT=0
 SKIP_COUNT=0
 
@@ -26,7 +26,7 @@ while IFS=$'\t' read -r KEY VALUE _; do
     [[ -z "${KEY}" ]] && continue
     VALUE="$(resolve_value_ref "${VALUE}")"
     if [[ -z "${VALUE}" ]]; then
-        warn "Skipping vault key '${KEY}': no value for stage '${gAZ_STAGE}'."
+        warn "Skipping vault key '${KEY}': no value for stage '${gCUR_STAGE}'."
         SKIP_COUNT=$((SKIP_COUNT + 1))
         continue
     fi

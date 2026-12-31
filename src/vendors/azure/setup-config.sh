@@ -25,7 +25,7 @@ SKIP_COUNT=0
 
 while IFS=$'\t' read -r KEY VALUE DESCRIPTION; do
     [[ -z "${KEY}" ]] && continue
-    VALUE="$(resolve_value_ref "${VALUE}")"
+    VALUE="$(registry_refResolve "${VALUE}")"
     if [[ -z "${VALUE}" ]]; then
         warn "Skipping config '${KEY}': no value for stage '${gCUR_STAGE}'."
         SKIP_COUNT=$((SKIP_COUNT + 1))

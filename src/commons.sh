@@ -40,7 +40,7 @@ registryCreate() {
 # Reads a registry YAML property.
 # root path, does not uses the stage context.
 registryGet() {
-    local path="${1:?Property path is required}"
+    local path="${1:?Registry path is required}"
     fileMustExists "${gREGISTRY_FILE}"
     yq -r "${path} // \"\"" "${gREGISTRY_FILE}"
 }
@@ -48,11 +48,11 @@ registryGet() {
 # Reads a registry required YAML property.
 # root path, does not uses the stage context.
 registryReq() {
-    local path="${1:?Property path is required}"
+    local path="${1:?Registry path is required}"
     local value
     value="$(registryGet "${path}")"
     if [[ -z "${value}" ]]; then
-        error "REQUIRED REGISTRY property is missing: '${path}'"
+        error "REQUIRED REGISTRY path is missing: '${path}'"
     fi
     printf '%s\n' "${value}"
 }
@@ -60,8 +60,8 @@ registryReq() {
 # Creates or updates a registry YAML string property.
 # root path, does not uses the stage context.
 registrySet() {
-    local path="${1:?Property path is required}"
-    local value="${2:?Property value is required}"
+    local path="${1:?Registry path is required}"
+    local value="${2:?Registry value is required}"
 
     fileMustExists "${gREGISTRY_FILE}"
     VALUE="${value}" yq -i \
@@ -72,12 +72,12 @@ registrySet() {
 # Sets a registry YAML property only when it has no existing value.
 # root path, does not uses the stage context.
 registryOnce() {
-    local path="${1:?Property path is required}"
-    local value="${2:?Property value is required}"
+    local path="${1:?Registry path is required}"
+    local value="${2:?Registry value is required}"
     local current
     current="$(registryGet "${path}")"
     if [[ -n "${current}" ]]; then
-        error "REGISTRY property already set: '${path}=${current}'"
+        error "REGISTRY path/value already set: '${path}=${current}'"
     fi
     registrySet "${path}" "${value}"
 }
@@ -85,17 +85,69 @@ registryOnce() {
 # Deletes a registry YAML property.
 # root path, does not uses the stage context.
 registryDel() {
-    local path="${1:?Property path is required}"
+    local path="${1:?Registry path is required}"
     fileMustExists "${gREGISTRY_FILE}"
     yq -i "del(${path})" "${gREGISTRY_FILE}"
 }
 
-# ----------------------------------------------------------------------------------------------------------------------
+# Reads the current vendor/provider from the registry.
+# The vendor given to cloudbp.sh takes precedence over the registry value.
+registry_vendorGet() {
+    local vendor="${gCLOUDBP_VENDOR:-}"
+    if [[ -z "${vendor}" ]]; then
+        vendor="$(registryGet '.app.vendor')"
+        if [[ -z "${vendor}" ]]; then
+            error "REQUIRED REGISTRY app.vendor is missing"
+        fi
+    fi
+    printf '%s\n' "${vendor}"
+}
 
+# Reads the current stage of the current vendor from the registry. Else 'dev'.
+registry_stageGet() {
+    local vendor stage
+    vendor="$(registry_vendorGet)"
+    stage="$(registryGet ".${vendor}.stage")"
+    printf '%s\n' "${stage:-dev}"
+}
+
+# Reads the current app name, vendor and stage from the registry.
+registry_appLoad() {
+    g_APPNAME="$(registryReq '.app.name')"
+    gCUR_VENDOR="$(registryReq '.app.vendor')"
+    gCUR_STAGE="$(registryReq '.app.stage')"
+    log "App.Name    : '${g_APPNAME}'."
+    log "Vendor/Stage: '${gCUR_VENDOR}' / '${gCUR_STAGE}'."
+
+    # later it must be RESOLVED, again, before the resource creation.
+    gAZ_LOCATION="$(blueprintResolve "region")"
+    gAZ_TIER="$(blueprintResolve "tier")"
+    log "Region/Tier : '${gAZ_LOCATION}' / (${gAZ_TIER})."
+}
+
+# Resolves a value reference to registry.yaml for the current vendor and stage.
+# Example: "@resources:cosmosdb.endpoint" reads .<vendor>.<stage>.cosmosdb.endpoint.
+# A value without the prefix is returned unchanged.
+registry_refResolve() {
+    local value="${1?Value is required}"
+    local vendor stage path
+
+    if [[ "${value}" != @resources:* ]]; then
+        printf '%s\n' "${value}"
+        return 0
+    fi
+
+    vendor="$(registry_vendorGet)"
+    stage="$(registry_stageGet)"
+    path="${value#@resources:}"
+    registryGet ".${vendor}.${stage}.${path}"
+}
+
+# ----------------------------------------------------------------------------------------------------------------------
 
 # Reads a blueprint YAML property.
 blueprintGet() {
-    local path="${1:?Property path is required}"
+    local path="${1:?Blueprint path is required}"
     fileMustExists "${gBLUEPRINT_FILE}"
     yq -r "${path} // \"\"" "${gBLUEPRINT_FILE}"
 }
@@ -106,7 +158,7 @@ blueprintGet() {
 # def
 # if no input def then REQUIRED.
 blueprintResolve() {
-    local shortPath="${1:?Property shortPath is required}"
+    local path="${1:?Blueprint path is required}"
     # optional
     local defValue="${2:-}"
 
@@ -119,24 +171,32 @@ blueprintResolve() {
         CUR_STAGE="$(registryReq ".${vendor}.stage")"
     fi
 
-    local value path
-    path=".${vendor}.${CUR_STAGE}.${shortPath}"
-    value="$(blueprintGet "${path}")"
+    local value curPath
+    curPath=".${vendor}.${CUR_STAGE}.${path}"
+    value="$(blueprintGet "${curPath}")"
     if [[ -n "${value}" ]]; then
         printf '%s\n' "${value}"
     else
-        path=".${vendor}.${shortPath}"
-        value="$(blueprintGet "${path}")"
+        curPath=".${vendor}.${path}"
+        value="$(blueprintGet "${curPath}")"
         if [[ -n "${value}" ]]; then
             printf '%s\n' "${value}"
         else
             if [[ -n "${defValue}" ]]; then
                 printf '%s\n' "${defValue}"
             else
-                error "BLUEPRINT property not found AND no DEFAULT value"
+                error "BLUEPRINT path not found AND no DEFAULT value"
             fi
         fi
     fi
+}
+
+# Resolves the resource location and tier, must be called before it's the creation.
+blueprint_locationAndTier_resolve() {
+    local resource="${1?Resource is required}"
+    gAZ_LOCATION="$(blueprintResolve "${resource}.region")"
+    gAZ_TIER="$(blueprintResolve "${resource}.tier")"
+    log "Region/Tier : '${gAZ_LOCATION}' / (${gAZ_TIER})."
 }
 
 # Iterates over blueprint YAML collection entries and invokes a callback.
@@ -147,8 +207,8 @@ blueprintResolve() {
 #
 # The callback receives the entry key and its blueprint YAML path.
 blueprintForEach() {
-    local path="${1:?PARAMTER path is required!}"
-    local callback="${2:?Callback function is required!}"
+    local path="${1:?Blueprint path is required}"
+    local callback="${2:?Callback function is required}"
     shift 2
 
     if ! declare -F "${callback}" >/dev/null; then
@@ -188,27 +248,6 @@ fileMustExists() {
     fi
 }
 
-# Reads the current vendor/provider from the registry.
-# The vendor given to cloudbp.sh takes precedence over the registry value.
-registry_vendorGet() {
-    local vendor="${gCLOUDBP_VENDOR:-}"
-    if [[ -z "${vendor}" ]]; then
-        vendor="$(registryGet '.app.vendor')"
-        if [[ -z "${vendor}" ]]; then
-            error "REQUIRED REGISTRY property is missing: '.app.vendor'"
-        fi
-    fi
-    printf '%s\n' "${vendor}"
-}
-
-# Reads the current stage of the current vendor from the registry. Else 'dev'.
-registry_stageGet() {
-    local vendor stage
-    vendor="$(registry_vendorGet)"
-    stage="$(registryGet ".${vendor}.stage")"
-    printf '%s\n' "${stage:-dev}"
-}
-
 # Stops when the stage is not one of the supported values.
 stageValidate() {
     local stage="${1:?Stage is required}"
@@ -220,38 +259,6 @@ stageValidate() {
             error "Invalid Stage: '${stage}'"
             ;;
     esac
-}
-
-# Reads the current app name, vendor and stage from the registry.
-registry_appLoad() {
-    g_APPNAME="$(registryReq '.app.name')"
-    gCUR_VENDOR="$(registryReq '.app.vendor')"
-    gCUR_STAGE="$(registryReq '.app.stage')"
-    log "Application Name: '${g_APPNAME}'."
-    log "Vendor / Stage: '${gCUR_VENDOR}' @ '${gCUR_STAGE}'."
-
-    # TODO: below, should be RESOLVED at creation time - per resource entry.
-    gAZ_LOCATION="$(blueprintResolve "region")"
-    gAZ_TIER="$(blueprintResolve "tier")"
-    log "Base Res. Name: '${g_APPNAME}' @ '${gAZ_LOCATION}' (${gAZ_TIER})."
-}
-
-# Resolves a value reference to registry.yaml for the current vendor and stage.
-# Example: "@resources:cosmosdb.endpoint" reads .<vendor>.<stage>.cosmosdb.endpoint.
-# A value without the prefix is returned unchanged.
-resolve_value_ref() {
-    local value="${1?Value is required}"
-    local vendor stage path
-
-    if [[ "${value}" != @resources:* ]]; then
-        printf '%s\n' "${value}"
-        return 0
-    fi
-
-    vendor="$(registry_vendorGet)"
-    stage="$(registry_stageGet)"
-    path="${value#@resources:}"
-    registryGet ".${vendor}.${stage}.${path}"
 }
 
 # ----------------------------------------------------------------------------------------------------------------------

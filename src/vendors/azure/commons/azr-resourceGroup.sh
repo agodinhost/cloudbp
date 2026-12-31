@@ -33,7 +33,7 @@ azrResourceGroup_delete() {
             #--no-wait
         printf " DELETED."
     fi
-    azrRegistry_del "rg"
+    azrRegistry_del "resourceGroup"
 }
 
 # EOF

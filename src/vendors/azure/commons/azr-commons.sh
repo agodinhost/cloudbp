@@ -209,7 +209,7 @@ azrResourceProvider_register() {
 azrSchema_get() {
     local path="${1:?Path is required}"
     fileMustExists "${gAZR_SCHEMA_FILE}"
-    yq -r "${path} // \"\"" "${gAZR_SCHEMA_FILE}"
+    yq -r ".schema.azure.${path} // \"\"" "${gAZR_SCHEMA_FILE}"
 }
 
 # Reads a required YAML property.
@@ -222,16 +222,16 @@ azrSchema_getResource() {
     local resource value lowerResource
     # resObj[0] = resource
     resource="${resObj[0]}"
-    value="$(azrSchema_get ".schema.azure.${resource}")"
+    value="$(azrSchema_get "${resource}")"
     if [[ -z "${value}" ]]; then
         error "Resource NOT FOUND: '${resource}'"
     fi
     lowerResource="${resource,,}"
     # resObj[1] = displayName, defaults to the lowercase resource name
-    value="$(azrSchema_get ".schema.azure.${resource}.displayName")"
+    value="$(azrSchema_get "${resource}.displayName")"
     resObj+=("${value:-$lowerResource}")
     # resObj[2] = shortName, defaults to the lowercase resource name
-    value="$(azrSchema_get ".schema.azure.${resource}.shortName")"
+    value="$(azrSchema_get "${resource}.shortName")"
     resObj+=("${value:-$lowerResource}")
 }
 
@@ -273,6 +273,19 @@ azrCreate_prepare() {
     azrCheck
     azrRegistry_rgLoad
     log "ok------"
+
+    azrSchema_getResource actionArgs
+    azrResource_notCreatedYet actionArgs
+    azrResource_prepareName actionArgs
+}
+
+azrDelete_prepare() {
+    local resource="${1:?resource is required}"
+    # shellcheck disable=SC2034
+    declare -ga actionArgs=("${resource}")
+
+    azrCheck
+    azrRegistry_rgLoad
 
     azrSchema_getResource actionArgs
     azrResource_notCreatedYet actionArgs

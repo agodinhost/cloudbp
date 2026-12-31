@@ -18,14 +18,14 @@ az_servicebus_set_connection() {
         error "Could not read the Service Bus CONNECTION string of '${SBUS_NAME}'."
     fi
     printf ' OK.'
-    az_set_registry "servicebus.connection" "${SBUS_CONNECTION}"
+    azrRegistry_set "servicebus.connection" "${SBUS_CONNECTION}"
 }
 
 az_servicebus_create() {
     local SBUS_NAME="${1}"
 
     log "Checking the Azure Service Bus '${SBUS_NAME}' ..."
-    if ! az_resource_exists az servicebus namespace show \
+    if ! azrResource_exists az servicebus namespace show \
         --resource-group "${gAZ_RG}" \
         --name "${SBUS_NAME}"; then
         az_resource_provider_register "Microsoft.ServiceBus"
@@ -38,15 +38,15 @@ az_servicebus_create() {
           --output none
         printf ' CREATED.'
     fi
-    az_set_registry "servicebus.name" "${SBUS_NAME}"
+    azrRegistry_set "servicebus.name" "${SBUS_NAME}"
     az_servicebus_set_connection "${SBUS_NAME}"
 
     local SBUS_TOPIC_DEF SBUS_TOPIC
     SBUS_TOPIC_DEF="${SBUS_NAME}-topic"
-    SBUS_TOPIC="$(get_blueprint_opt "servicebus.topic" "${SBUS_TOPIC_DEF}")"
+    SBUS_TOPIC="$(blueprintResolve "servicebus.topic" "${SBUS_TOPIC_DEF}")"
 
     log "Checking the Azure Service Bus TOPIC '${SBUS_TOPIC}' ..."
-    if ! az_resource_exists az servicebus topic show \
+    if ! azrResource_exists az servicebus topic show \
         --resource-group "${gAZ_RG}" \
         --namespace-name "${SBUS_NAME}" \
         --name "${SBUS_TOPIC}"; then
@@ -58,14 +58,14 @@ az_servicebus_create() {
           --output none
         printf ' CREATED.'
     fi
-    az_set_registry "servicebus.topic" "${SBUS_TOPIC}"
+    azrRegistry_set "servicebus.topic" "${SBUS_TOPIC}"
 
     local SBUS_SUBSCRIPTION_DEF SBUS_SUBSCRIPTION
     SBUS_SUBSCRIPTION_DEF="${SBUS_NAME}-subscription"
-    SBUS_SUBSCRIPTION="$(get_blueprint_opt "servicebus.subscription" "${SBUS_SUBSCRIPTION_DEF}")"
+    SBUS_SUBSCRIPTION="$(blueprintResolve "servicebus.subscription" "${SBUS_SUBSCRIPTION_DEF}")"
 
     log "Checking the Azure Service Bus SUBSCRIPTION '${SBUS_SUBSCRIPTION}' ..."
-    if ! az_resource_exists az servicebus topic subscription show \
+    if ! azrResource_exists az servicebus topic subscription show \
         --resource-group "${gAZ_RG}" \
         --namespace-name "${SBUS_NAME}" \
         --topic-name "${SBUS_TOPIC}" \
@@ -80,13 +80,13 @@ az_servicebus_create() {
           --output none
         printf ' CREATED.'
     fi
-    az_set_registry "servicebus.subscription" "${SBUS_SUBSCRIPTION}"
+    azrRegistry_set "servicebus.subscription" "${SBUS_SUBSCRIPTION}"
 }
 
 az_servicebus_delete() {
     local SBUS_NAME="${1}"
     log "Checking Service Bus: '${SBUS_NAME}' ..."
-    if az_resource_exists az servicebus namespace show \
+    if azrResource_exists az servicebus namespace show \
         --name "${SBUS_NAME}" \
         --resource-group "${gAZ_RG}"; then
         log "Deleting Service Bus: '${SBUS_NAME}' ..."
@@ -97,7 +97,7 @@ az_servicebus_delete() {
             --output none
         printf " DELETED."
     fi
-    az_del_registry "servicebus"
+    azrRegistry_del "servicebus"
 }
 
 # EOF

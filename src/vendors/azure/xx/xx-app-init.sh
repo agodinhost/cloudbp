@@ -16,11 +16,11 @@ AZURE_VENDOR="${AZURE_VENDOR,,}"
 [[ -z "${AZURE_STAGE}" ]] && AZURE_STAGE=dev
 validate_stage "${AZURE_STAGE}"
 
-set_registry_once '.app.name' "${AZURE_APPNAME}"
-set_registry_once '.app.vendor' "${AZURE_VENDOR}"
-set_registry_once ".${AZURE_VENDOR}.stage" "${AZURE_STAGE}"
-set_registry_once ".${AZURE_VENDOR}.${AZURE_STAGE}.region" "${AZURE_REGION}"
-set_registry_once ".${AZURE_VENDOR}.${AZURE_STAGE}.tier" "${AZURE_TIER}"
+registryOnce '.app.name' "${AZURE_APPNAME}"
+registryOnce '.app.vendor' "${AZURE_VENDOR}"
+registryOnce ".${AZURE_VENDOR}.stage" "${AZURE_STAGE}"
+registryOnce ".${AZURE_VENDOR}.${AZURE_STAGE}.region" "${AZURE_REGION}"
+registryOnce ".${AZURE_VENDOR}.${AZURE_STAGE}.tier" "${AZURE_TIER}"
 
 log "AppName / Region: ${AZURE_APPNAME} / ${AZURE_REGION}."
 log "Provider / Stage: ${AZURE_VENDOR} / ${AZURE_STAGE} (${AZURE_TIER})."

@@ -5,7 +5,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 # Installs the containerapp CLI extension if it is not present.
 az_aca_extension_ensure() {
     log "Checking the 'containerapp' CLI extension ..."
-    if ! az_resource_exists az extension show --name containerapp; then
+    if ! azrResource_exists az extension show --name containerapp; then
         log "Installing the 'containerapp' CLI extension ..."
         if ! az extension add --name containerapp --yes --output none; then
             error "Failed to install the 'containerapp' CLI extension."
@@ -31,7 +31,7 @@ az_aca_registry_ensure() {
     fi
 
     log "Checking the Container Registry '${ACR_NAME}' ..."
-    if ! az_resource_exists az acr show \
+    if ! azrResource_exists az acr show \
         --name "${ACR_NAME}" \
         --resource-group "${gAZ_RG}"; then
         az_resource_provider_register "Microsoft.ContainerRegistry"
@@ -47,20 +47,20 @@ az_aca_registry_ensure() {
         fi
         printf ' CREATED.'
     fi
-    az_set_registry "acr.name" "${ACR_NAME}"
+    azrRegistry_set "acr.name" "${ACR_NAME}"
 }
 
 az_aca_environment_ensure() {
     local ENV_NAME="${1}"
 
     local WORKSPACE_NAME
-    WORKSPACE_NAME="$(az_get_registry "otel.workspace.name")"
+    WORKSPACE_NAME="$(azrRegistry_get "otel.workspace.name")"
     if [[ -z "${WORKSPACE_NAME}" ]]; then
         error "Log Analytics workspace is missing in registry.yaml. Run 'bash cloudbp.sh create otel' first."
     fi
 
     log "Checking the Container Apps Environment '${ENV_NAME}' ..."
-    if ! az_resource_exists az containerapp env show \
+    if ! azrResource_exists az containerapp env show \
         --name "${ENV_NAME}" \
         --resource-group "${gAZ_RG}"; then
         az_resource_provider_register "Microsoft.App"
@@ -89,7 +89,7 @@ az_aca_environment_ensure() {
         printf ' OK.'
 
         local ENV_PATH ENV_JSON
-        ENV_PATH="$(az_parameter_path "aca.environment")"
+        ENV_PATH="$(azrBlueprint_path "aca.environment")"
         ENV_JSON="$(yq -o=json -I=0 "${ENV_PATH} // {}" "${gBLUEPRINT_FILE}")"
 
         local args=()
@@ -112,7 +112,7 @@ az_aca_environment_ensure() {
         fi
         printf ' CREATED.'
     fi
-    az_set_registry "aca.environment.name" "${ENV_NAME}"
+    azrRegistry_set "aca.environment.name" "${ENV_NAME}"
 }
 
 # Creates one Container App when it does not exist.
@@ -142,7 +142,7 @@ az_aca_container_ensure() {
     done < <(az_json_to_args "${json}" "name,image")
 
     log "Checking the Container App '${APP_NAME}' ..."
-    if ! az_resource_exists az containerapp show \
+    if ! azrResource_exists az containerapp show \
         --name "${APP_NAME}" \
         --resource-group "${gAZ_RG}"; then
         log "Creating the Container App '${APP_NAME}' ..."
@@ -193,7 +193,7 @@ az_aca_container_ensure() {
         warn "Could not set the Container Registry access for '${APP_NAME}'. Set it manually if needed."
     fi
 
-    az_set_registry "aca.containers.${key}" "${APP_NAME}"
+    azrRegistry_set "aca.containers.${key}" "${APP_NAME}"
 }
 
 az_aca_containers_ensure() {
@@ -201,9 +201,9 @@ az_aca_containers_ensure() {
     local ACR_LOGIN_SERVER="${2}"
 
     local CONTAINERS_PATH
-    CONTAINERS_PATH="$(az_parameter_path "aca.containers")"
+    CONTAINERS_PATH="$(azrBlueprint_path "aca.containers")"
 
-    foreach_blueprint \
+    blueprintForEach \
         "${CONTAINERS_PATH}" \
         az_aca_container_ensure \
         "${ENV_NAME}" \
@@ -216,9 +216,9 @@ az_aca_create() {
     az_aca_extension_ensure
 
     local ACR_NAME
-    ACR_NAME="$(az_get_registry "acr.name")"
+    ACR_NAME="$(azrRegistry_get "acr.name")"
     if [[ -z "${ACR_NAME}" ]]; then
-        ACR_NAME="$(get_blueprint_opt "aca.registryName" "$(az_aca_registry_default_name)")"
+        ACR_NAME="$(blueprintResolve "aca.registryName" "$(az_aca_registry_default_name)")"
     fi
     az_aca_registry_ensure "${ACR_NAME}"
 
@@ -243,15 +243,15 @@ az_aca_delete() {
     local ENV_NAME="${1}"
 
     local CONTAINERS KEY APP_NAME CONTAINERS_PATH
-    CONTAINERS_PATH="$(az_parameter_path "aca.containers")"
+    CONTAINERS_PATH="$(azrBlueprint_path "aca.containers")"
     CONTAINERS="$(yq -r "${CONTAINERS_PATH} // {} | keys | .[]" "${gBLUEPRINT_FILE}")"
     while IFS= read -r KEY; do
         [[ -z "${KEY}" ]] && continue
-        APP_NAME="$(az_get_registry "aca.containers.${KEY}")"
+        APP_NAME="$(azrRegistry_get "aca.containers.${KEY}")"
         [[ -z "${APP_NAME}" ]] && continue
 
         log "Checking the Container App '${APP_NAME}' ..."
-        if az_resource_exists az containerapp show \
+        if azrResource_exists az containerapp show \
             --name "${APP_NAME}" \
             --resource-group "${gAZ_RG}"; then
             log "Deleting the Container App '${APP_NAME}' ..."
@@ -266,7 +266,7 @@ az_aca_delete() {
     done <<< "${CONTAINERS}"
 
     log "Checking the Container Apps Environment '${ENV_NAME}' ..."
-    if az_resource_exists az containerapp env show \
+    if azrResource_exists az containerapp env show \
         --name "${ENV_NAME}" \
         --resource-group "${gAZ_RG}"; then
         log "Deleting the Container Apps Environment '${ENV_NAME}' ..."
@@ -278,19 +278,19 @@ az_aca_delete() {
             --output none
         printf ' DELETED.'
     fi
-    az_del_registry "aca"
+    azrRegistry_del "aca"
 
     # Delete the Container Registry only when these scripts created it with the
     # default name. A name from the parameters can be shared with other apps.
     local ACR_NAME ACR_DEFAULT_NAME
-    ACR_NAME="$(az_get_registry "acr.name")"
+    ACR_NAME="$(azrRegistry_get "acr.name")"
     ACR_DEFAULT_NAME="$(az_aca_registry_default_name)"
     if [[ -n "${ACR_NAME}" && "${ACR_NAME}" != "${ACR_DEFAULT_NAME}" ]]; then
         log "Container Registry '${ACR_NAME}' is not the default name '${ACR_DEFAULT_NAME}'. It is kept."
         printf ' KEPT.'
     elif [[ -n "${ACR_NAME}" ]]; then
         log "Checking the Container Registry '${ACR_NAME}' ..."
-        if az_resource_exists az acr show \
+        if azrResource_exists az acr show \
             --name "${ACR_NAME}" \
             --resource-group "${gAZ_RG}"; then
             log "Deleting the Container Registry '${ACR_NAME}' ..."
@@ -303,7 +303,7 @@ az_aca_delete() {
             printf ' DELETED.'
         fi
     fi
-    az_del_registry "acr"
+    azrRegistry_del "acr"
 }
 
 # EOF

@@ -6,7 +6,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 az_resourcegroup_create() {
     local RG_NAME="${1}"
     log "Checking Resource Group: '${RG_NAME}' ..."
-    if ! az_resource_exists az group show --name "${RG_NAME}"; then
+    if ! azrResource_exists az group show --name "${RG_NAME}"; then
         az_resource_provider_register "Microsoft.Resources"
         log "Creating Resource Group '${RG_NAME}' in '${gAZ_LOCATION}' ..."
         if ! az group create \
@@ -22,7 +22,7 @@ az_resourcegroup_create() {
 az_resourcegroup_delete() {
     local RG_NAME="${1}"
     log "Checking Resource Group: '${RG_NAME}' ..."
-    if az_resource_exists az group show \
+    if azrResource_exists az group show \
         --name "${RG_NAME}"; then
         log "Deleting Resource Group: '${RG_NAME}' ..."
         printf "\n"
@@ -33,7 +33,7 @@ az_resourcegroup_delete() {
             #--no-wait
         printf " DELETED."
     fi
-    az_del_registry "rg"
+    azrRegistry_del "rg"
 }
 
 # EOF

@@ -7,12 +7,12 @@
 # ---------------------------------------------------------------------------
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-appconfig.sh"
 
-az_preconditions
-az_registry_load_app
+azrCheck
+azrRegistry_appLoad
 
 AZURE_VENDOR="$(get_vendor)"
 AZURE_VENDOR="${AZURE_VENDOR,,}"
-AZURE_APPCONFIG="$(az_get_registry 'appconfig.name')"
+AZURE_APPCONFIG="$(azrRegistry_get 'appconfig.name')"
 if [[ -z "${AZURE_APPCONFIG}" ]]; then
     AZURE_APPCONFIG="${gAZ_APP_NAME}-appconfig-${gAZ_STAGE}"
 fi

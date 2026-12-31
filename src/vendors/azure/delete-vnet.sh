@@ -2,10 +2,10 @@
 # Usage: bash cloudbp.sh delete vnet
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-vnet.sh"
 
-az_preconditions
-az_registry_load_rg
+azrCheck
+azrRegistry_rgLoad
 
-AZURE_VNET="$(az_get_registry "vnet.name")"
+AZURE_VNET="$(azrRegistry_get "vnet.name")"
 if [[ -z "${AZURE_VNET}" ]]; then
     log "Virtual Network NOT FOUND in registry.yaml - NOTHING TO DELETE"
 else

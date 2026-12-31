@@ -2,10 +2,10 @@
 # Usage: bash cloudbp.sh delete cosmosdb
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-cosmosdb.sh"
 
-az_preconditions
-az_registry_load_rg
+azrCheck
+azrRegistry_rgLoad
 
-AZURE_COSMOSDB="$(az_get_registry "cosmosdb.name")"
+AZURE_COSMOSDB="$(azrRegistry_get "cosmosdb.name")"
 if [[ -z "${AZURE_COSMOSDB}" ]]; then
     log "CosmosDB NOT FOUND in registry.yaml - NOTHING TO DELETE"
 else

@@ -13,7 +13,7 @@ if ! yq -e ".${AZURE_VENDOR}" "${gBLUEPRINT_FILE}" >/dev/null 2>&1; then
     error "Vendor '${AZURE_VENDOR}' has no configuration in blueprint.yaml"
 fi
 
-set_registry '.app.vendor' "${AZURE_VENDOR}"
+registrySet '.app.vendor' "${AZURE_VENDOR}"
 
 log "Vendor: ${AZURE_VENDOR}."
 log "DONE."

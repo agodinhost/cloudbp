@@ -174,10 +174,10 @@ Values are not printed.
 2. Source `commons/azr-<resource>.sh` when it exists. Else source `commons/azr-commons.sh`.
    Use `source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-commons.sh"`.
    These files already source `../../../commons.sh`.
-3. Call `az_preconditions` and then `az_registry_load_rg` (or `az_registry_load_app`).
-4. Read and write the resource registry with the stage variants: `az_get_registry`,
-   `az_get_registry_required`, `az_set_registry`, `az_set_registry_once` and `az_del_registry`.
-   Write the short path only. Example: `az_get_registry "vnet.name"`.
+3. Call `azrCheck` and then `azrRegistry_rgLoad` (or `azrRegistry_appLoad`).
+4. Read and write the resource registry with the stage variants: `azrRegistry_get`,
+   `azrRegistry_req`, `azrRegistry_set`, `azrRegistry_once` and `azrRegistry_del`.
+   Write the short path only. Example: `azrRegistry_get "vnet.name"`.
    The function adds the `.azure.<stage>` part.
 5. Quote every variable: write `"${VAR}"`, not `${VAR}`.
 6. Check the file in the CI job (or at <https://www.shellcheck.net>) before you open a pull request.
@@ -271,9 +271,9 @@ The test needs ShellCheck and does not touch Azure.
 
 - `cloudbp.sh`: the dispatcher.
 - `src/commons.sh`: shared functions without provider CLI calls (`error`, `log`, `validate_stage`,
-  `get_registry`, `set_registry`, `get_blueprint_opt`, `foreach_blueprint`, ...).
+  `registryGet`, `registrySet`, `blueprintResolve`, `blueprintForEach`, ...).
   It also holds the paths of the YAML files.
-- `src/vendors/azure/commons/azr-commons.sh`: shared Azure functions (`az_preconditions`, `az_registry_load_rg`,
+- `src/vendors/azure/commons/azr-commons.sh`: shared Azure functions (`azrCheck`, `azrRegistry_rgLoad`,
   the `az_*_registry*` stage variants, `az_json_to_args`, `az_resource_provider_register`, ...).
   It sources `src/commons.sh`.
 - `src/vendors/azure/commons/azr-<resource>.sh`: Azure functions for one resource.

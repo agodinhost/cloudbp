@@ -2,10 +2,10 @@
 # Usage: bash cloudbp.sh create otel
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-otel.sh"
 
-az_preconditions
-az_registry_load_rg
+azrCheck
+azrRegistry_rgLoad
 
-az_registry_not_created "otel.workspace.name" "Log Analytics workspace"
+azrRegistry_not_created "otel.workspace.name" "Log Analytics workspace"
 
 # resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE
 AZURE_WORKSPACE="${gAZ_APP_NAME}-log-${gAZ_STAGE}"

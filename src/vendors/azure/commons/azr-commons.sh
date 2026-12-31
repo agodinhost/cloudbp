@@ -4,23 +4,31 @@ source "$(dirname "${BASH_SOURCE[0]}")/../../../commons.sh"
 # Shared Azure functions. Per-resource files import this file.
 # commons.sh already sets the shell options and MSYS_NO_PATHCONV.
 
+# The project YAML files are in the folder where the command runs,
+# not in the tool folder.
+gAZR_SCHEMA_FILE="${gCLOUDBP_HOME}/src/verdors/azure/azr-schema.yaml"
+# Convert Git Bash paths to Windows paths when necessary.
+if command -v cygpath >/dev/null 2>&1; then
+    gAZR_SCHEMA_FILE="$(cygpath -w "${gAZR_SCHEMA_FILE}")"
+fi
+
 # ----------------------------------------------------------------------------------------------------------------------
 
-az_registry_load_app() {
-    gAZ_APP_NAME="$(get_registry_required '.app.name')"
-    gAZ_STAGE="$(get_registry_required '.azure.stage')"
-    gAZ_LOCATION="$(get_registry_required ".azure.${gAZ_STAGE}.region")"
-    gAZ_TIER="$(get_registry_required ".azure.${gAZ_STAGE}.tier")"
+azrRegistry_appLoad() {
+    gAZ_APP_NAME="$(registryReq '.app.name')"
+    gAZ_STAGE="$(registryReq '.azure.stage')"
+    gAZ_LOCATION="$(registryReq ".azure.${gAZ_STAGE}.region")"
+    gAZ_TIER="$(registryReq ".azure.${gAZ_STAGE}.tier")"
     log "Base Res. Name: '${gAZ_APP_NAME}' @ '${gAZ_LOCATION}' (${gAZ_STAGE}/${gAZ_TIER})."
 }
 
-az_registry_load_rg() {
-    az_registry_load_app
-    gAZ_RG="$(az_get_registry_required '.rg.name')"
+azrRegistry_rgLoad() {
+    azrRegistry_appLoad
+    gAZ_RG="$(azrRegistry_req '.rg.name')"
     log "Resource Group: '${gAZ_RG}'."
 }
 
-az_preconditions() {
+azrCheck() {
     log 'Azure CLI installed?'
     if ! command -v az >/dev/null 2>&1; then
         printf ' NOPE!'
@@ -50,44 +58,44 @@ az_preconditions() {
 # ----------------------------------------------------------------------------------------------------------------------
 
 # Reads a YAML property using the current stage context.
-az_get_registry() {
+azrRegistry_get() {
     local path="${1:?Property path is required}"
-    get_registry ".azure.${gAZ_STAGE}.${path#.}"
+    registryGet ".azure.${gAZ_STAGE}.${path#.}"
 }
 
 # Reads a required YAML property using the current stage context.
-az_get_registry_required() {
+azrRegistry_req() {
     local path="${1:?Property path is required}"
-    get_registry_required ".azure.${gAZ_STAGE}.${path#.}"
+    registryReq ".azure.${gAZ_STAGE}.${path#.}"
 }
 
 # Creates or updates a YAML string property.
 # Uses the current stage as path context.
-az_set_registry() {
+azrRegistry_set() {
     local path="${1:?Property path is required}"
     local value="${2?Property value is required}"
-    set_registry ".azure.${gAZ_STAGE}.${path#.}" "${value}"
+    registrySet ".azure.${gAZ_STAGE}.${path#.}" "${value}"
 }
 
 # Sets a YAML property only when it has no existing value.
 # Uses the current stage as path context.
-az_set_registry_once() {
+azrRegistry_once() {
     local path="${1:?Property path is required}"
     local value="${2?Property value is required}"
-    set_registry_once ".azure.${gAZ_STAGE}.${path#.}" "${value}"
+    registryOnce ".azure.${gAZ_STAGE}.${path#.}" "${value}"
 }
 
 # Deletes a YAML property.
 # Uses the current stage as path context.
-az_del_registry() {
+azrRegistry_del() {
     local path="${1:?Property path is required}"
-    del_registry ".azure.${gAZ_STAGE}.${path#.}"
+    registryDel ".azure.${gAZ_STAGE}.${path#.}"
 }
 
 # Checks whether an Azure CLI read command finds the resource.
 # Prints the standard state line and returns 0 when the resource exists.
-# > if az_resource_exists az group show --name "${RG_NAME}"; then
-az_resource_exists() {
+# > if azrResource_exists az group show --name "${RG_NAME}"; then
+azrResource_exists() {
     if "$@" >/dev/null 2>&1; then
         printf ' ALREADY EXISTS.'
         return 0
@@ -97,19 +105,19 @@ az_resource_exists() {
 }
 
 # Stops when the resource is already recorded for the current stage.
-az_registry_not_created() {
+azrRegistry_not_created() {
     local path="${1:?Property path is required}"
     local label="${2:?Resource label is required}"
     local name
 
-    name="$(az_get_registry "${path}")"
+    name="$(azrRegistry_get "${path}")"
     if [[ -n "${name}" ]]; then
         error "${label} '${name}' ALREADY CREATED"
     fi
 }
 
 # Resolves a parameter path. A stage value overrides the app default.
-az_parameter_path() {
+azrBlueprint_path() {
     local SHORT_PATH="${1}"
     local STAGE_PATH=".azure.${gAZ_STAGE}.${SHORT_PATH}"
     if yq -e "${STAGE_PATH}" "${gBLUEPRINT_FILE}" >/dev/null 2>&1; then
@@ -120,7 +128,6 @@ az_parameter_path() {
 }
 
 # ---------------------------------------------------------------------------
-
 # Converts a JSON object into az CLI arguments.
 # Each key becomes --kebab-case with its value.
 # A list of objects becomes repeated --flag key=value groups.
@@ -202,6 +209,74 @@ az_resource_provider_register() {
         --wait \
         --output none || return 1
     printf ' REGISTERED.'
+}
+
+# ----------------------------------------------------------------------------------------------------------------------
+
+# Reads a YAML property.
+azrSchema_get() {
+    local path="${1:?Path is required}"
+    require_project_file "${gAZR_SCHEMA_FILE}"
+    yq -r "${path} // \"\"" "${gAZR_SCHEMA_FILE}"
+}
+
+# Reads a required YAML property.
+azrSchema_getResource() {
+    local -n resObj="${1:?resObj is required}"
+    local resource value
+    # resObj[0] = resource
+    resource="${resObj[0]}"
+    value="$(azrSchema_get ".azure.${resource}")"
+    if [[ -z "${value}" ]]; then
+        error "Resource NOT FOUND: '${resource}'"
+    fi
+    # resObj[1] = displayName
+    value="$(azrSchema_get ".azure.${resource}.displayName")"
+    resObj+=("${value:-$resource}")
+    # resObj[2] = shortName
+    value="$(azrSchema_get ".azure.${resource}.shortName")"
+    resObj+=("${value:-$resource}")
+}
+
+# Stops when the resource is already recorded for the current stage.
+azrResource_notCreatedYet() {
+    local -n resObj="${1:?resObj is required}"
+    local resource display short name
+    resource="${resObj[0]}"
+    display="${resObj[1]}"
+    short="${resObj[2]}"
+    name="$(azrRegistry_get "${resource}.name")"
+    if [[ -n "${name}" ]]; then
+        error "${display} '${name}' ALREADY CREATED"
+    fi
+}
+
+azrResource_prepareName() {
+    local -n resObj="${1:?resObj is required}"
+    local resource display short
+    resource="${resObj[0]}"
+    display="${resObj[1]}"
+    short="${resObj[2]}"
+
+    #TODO: prepare using namingPattern from blueprint, if available
+    #TODO: or use the default below.
+
+    local name
+    name="${gAZ_APP_NAME}-${short}-${gAZ_STAGE}"
+    # result[3] = name
+    resObj+=("${name:-$resource}")
+    log "${display}: ${name}"
+}
+
+azrCreate_prepare() {
+    local -n prepArgs="${1:?prepArgs is required}"
+
+    azrCheck
+    azrRegistry_rgLoad
+
+    azrSchema_getResource prepArgs
+    azrResource_notCreatedYet prepArgs
+    azrResource_prepareName prepArgs
 }
 
 # EOF

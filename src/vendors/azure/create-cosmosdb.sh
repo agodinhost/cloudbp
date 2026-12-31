@@ -2,10 +2,10 @@
 # Usage: bash cloudbp.sh create cosmosdb
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-cosmosdb.sh"
 
-az_preconditions
-az_registry_load_rg
+azrCheck
+azrRegistry_rgLoad
 
-az_registry_not_created "cosmosdb.name" "CosmosDB"
+azrRegistry_not_created "cosmosdb.name" "CosmosDB"
 
 # resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE
 AZURE_COSMOSDB="${gAZ_APP_NAME}-cosmosdb-${gAZ_STAGE}"

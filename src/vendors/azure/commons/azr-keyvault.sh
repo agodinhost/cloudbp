@@ -8,7 +8,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 az_keyvault_create() {
     local KV_NAME="${1}"
     log "Checking Key Vault: '${KV_NAME}' ..."
-    if ! az_resource_exists az keyvault show --name "${KV_NAME}"; then
+    if ! azrResource_exists az keyvault show --name "${KV_NAME}"; then
         az_resource_provider_register "Microsoft.KeyVault"
         log "Creating Key Vault '${KV_NAME}' in '${gAZ_LOCATION}' ..."
         if ! az keyvault create \
@@ -43,7 +43,7 @@ az_keyvault_secret_set() {
 az_keyvault_delete() {
     local KV_NAME="${1}"
     log "Checking Key Vault: '${KV_NAME}' ..."
-    if az_resource_exists az keyvault show \
+    if azrResource_exists az keyvault show \
         --name "${KV_NAME}" \
         --resource-group "${gAZ_RG}"; then
         log "Deleting Key Vault: '${KV_NAME}' ..."
@@ -63,7 +63,7 @@ az_keyvault_delete() {
             --output none
         printf " PURGED."
     fi
-    az_del_registry "keyvault"
+    azrRegistry_del "keyvault"
 }
 
 # EOF

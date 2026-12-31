@@ -3,10 +3,10 @@
 # Requires the Log Analytics workspace. Run `bash cloudbp.sh create otel` first.
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-aca.sh"
 
-az_preconditions
-az_registry_load_rg
+azrCheck
+azrRegistry_rgLoad
 
-az_registry_not_created "aca.environment.name" "Container Apps Environment"
+azrRegistry_not_created "aca.environment.name" "Container Apps Environment"
 
 # resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE
 AZURE_ACA="${gAZ_APP_NAME}-aca-${gAZ_STAGE}"

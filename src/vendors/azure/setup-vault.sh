@@ -6,12 +6,12 @@
 # ---------------------------------------------------------------------------
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-keyvault.sh"
 
-az_preconditions
-az_registry_load_app
+azrCheck
+azrRegistry_appLoad
 
 AZURE_VENDOR="$(get_vendor)"
 AZURE_VENDOR="${AZURE_VENDOR,,}"
-AZURE_KV="$(az_get_registry 'keyvault.name')"
+AZURE_KV="$(azrRegistry_get 'keyvault.name')"
 if [[ -z "${AZURE_KV}" ]]; then
     AZURE_KV="${gAZ_APP_NAME}-keyvault-${gAZ_STAGE}"
 fi

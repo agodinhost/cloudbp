@@ -2,10 +2,10 @@
 # Usage: bash cloudbp.sh delete servicebus
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-servicebus.sh"
 
-az_preconditions
-az_registry_load_rg
+azrCheck
+azrRegistry_rgLoad
 
-AZURE_SBUS="$(az_get_registry "servicebus.name")"
+AZURE_SBUS="$(azrRegistry_get "servicebus.name")"
 if [[ -z "${AZURE_SBUS}" ]]; then
     log "Service Bus NOT FOUND in registry.yaml - NOTHING TO DELETE"
 else

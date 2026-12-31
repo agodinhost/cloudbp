@@ -140,7 +140,7 @@ done
 # The current vendor/provider comes from the registry.
 # shellcheck source=src/commons.sh
 source "${gCLOUDBP_HOME}/src/commons.sh"
-gCLOUDBP_VENDOR="$(get_registry '.app.vendor')"
+gCLOUDBP_VENDOR="$(registryGet '.app.vendor')"
 gCLOUDBP_VENDOR="${gCLOUDBP_VENDOR,,}"
 if [[ -z "${gCLOUDBP_VENDOR}" ]]; then
     printf "ERROR: registry.yaml has no app.vendor (current vendor).\n" >&2

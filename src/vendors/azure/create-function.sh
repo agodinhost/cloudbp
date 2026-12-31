@@ -2,10 +2,10 @@
 # Usage: bash cloudbp.sh create function
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-function.sh"
 
-az_preconditions
-az_registry_load_rg
+azrCheck
+azrRegistry_rgLoad
 
-az_registry_not_created "function.name" "Function App"
+azrRegistry_not_created "function.name" "Function App"
 
 # resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE
 AZURE_FUNCTION="${gAZ_APP_NAME}-function-${gAZ_STAGE}"

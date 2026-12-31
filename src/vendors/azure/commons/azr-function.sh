@@ -32,17 +32,17 @@ az_function_parameters_create() {
     local FUNCTION_NAME="${1}"
 
     local SBUS_TOPIC SBUS_SUBSCRIPTION SBUS_CONNECTION
-    #SBUS_NAME="$(az_get_registry_required "servicebus.name")"
-    SBUS_TOPIC="$(az_get_registry_required "servicebus.topic")"
-    SBUS_SUBSCRIPTION="$(az_get_registry_required "servicebus.subscription")"
-    SBUS_CONNECTION="$(az_get_registry_required "servicebus.connection")"
+    #SBUS_NAME="$(azrRegistry_req "servicebus.name")"
+    SBUS_TOPIC="$(azrRegistry_req "servicebus.topic")"
+    SBUS_SUBSCRIPTION="$(azrRegistry_req "servicebus.subscription")"
+    SBUS_CONNECTION="$(azrRegistry_req "servicebus.connection")"
 
     local COSMOSDB_ENDPOINT COSMOSDB_KEY COSMOSDB_DATABASE COSMOSDB_CONTAINER
-    #COSMOSDB_NAME="$(az_get_registry_required "cosmosdb.name")"
-    COSMOSDB_ENDPOINT="$(az_get_registry_required "cosmosdb.endpoint")"
-    COSMOSDB_KEY="$(az_get_registry_required "cosmosdb.key")"
-    COSMOSDB_DATABASE="$(az_get_registry_required "cosmosdb.database.name")"
-    COSMOSDB_CONTAINER="$(az_get_registry_required "cosmosdb.database.containers.SaldosDiarios")"
+    #COSMOSDB_NAME="$(azrRegistry_req "cosmosdb.name")"
+    COSMOSDB_ENDPOINT="$(azrRegistry_req "cosmosdb.endpoint")"
+    COSMOSDB_KEY="$(azrRegistry_req "cosmosdb.key")"
+    COSMOSDB_DATABASE="$(azrRegistry_req "cosmosdb.database.name")"
+    COSMOSDB_CONTAINER="$(azrRegistry_req "cosmosdb.database.containers.SaldosDiarios")"
 
     log "Setting the Function App application settings ..."
     if ! az functionapp config appsettings set \
@@ -66,16 +66,16 @@ az_function_create() {
     local FUNCTION_NAME="${1}"
 
     local RUNTIME RUNTIME_VERSION FUNCTIONS_VERSION OS_TYPE
-    RUNTIME="$(get_blueprint_opt "function.runtime" "java")"
-    RUNTIME_VERSION="$(get_blueprint_opt "function.runtimeVersion" "21")"
-    FUNCTIONS_VERSION="$(get_blueprint_opt "function.functionsVersion" "4")"
-    OS_TYPE="$(get_blueprint_opt "function.osType" "Linux")"
+    RUNTIME="$(blueprintResolve "function.runtime" "java")"
+    RUNTIME_VERSION="$(blueprintResolve "function.runtimeVersion" "21")"
+    FUNCTIONS_VERSION="$(blueprintResolve "function.functionsVersion" "4")"
+    OS_TYPE="$(blueprintResolve "function.osType" "Linux")"
 
     local STORAGE_NAME
-    STORAGE_NAME="$(az_get_registry_required "sa.name")"
+    STORAGE_NAME="$(azrRegistry_req "sa.name")"
 
     log "Checking the Function App '${FUNCTION_NAME}' ..."
-    if ! az_resource_exists az functionapp show \
+    if ! azrResource_exists az functionapp show \
         --name "${FUNCTION_NAME}" \
         --resource-group "${gAZ_RG}"; then
         az_resource_provider_register "Microsoft.Web"
@@ -97,14 +97,14 @@ az_function_create() {
 
         az_function_parameters_create "${FUNCTION_NAME}"
     fi
-    az_set_registry "function.name" "${FUNCTION_NAME}"
+    azrRegistry_set "function.name" "${FUNCTION_NAME}"
 }
 
 az_function_delete() {
     local FUNCTION_NAME="${1}"
 
     log "Checking the Function App: '${FUNCTION_NAME}' ..."
-    if az_resource_exists az functionapp show \
+    if azrResource_exists az functionapp show \
         --name "${FUNCTION_NAME}" \
         --resource-group "${gAZ_RG}"; then
         log "Deleting the Function App: '${FUNCTION_NAME}' ..."
@@ -115,7 +115,7 @@ az_function_delete() {
             --output none
         printf " DELETED."
     fi
-    az_del_registry "function"
+    azrRegistry_del "function"
 }
 
 # EOF

@@ -59,8 +59,8 @@ schema:
 # schema:
 #   vendor:
 #      resourceName: the resource's name.
-#        displayName: required, the resource's friendly display name.
-#        shortName: optional, equals to resourceName when not provided.
+#        displayName: required, the resource's display name.
+#        shortName: optional, the resource's short name - equals to resourceName when not provided.
 # ----------------------------------------------------------------------------------------------------------------------
   azure:
     resourceGroup:
@@ -82,19 +82,32 @@ schema:
       displayName: Application Insights
       shortName: appi
 
-    otel:
+    openTelemetry:
       displayName: Open Telemetry
+      shortName: otel
 
-    servicebus:
+    serviceBus:
       displayName: Service Bus
 
     cosmosdb:
       displayName: Cosmos DB
 
-    aca:
+    redis:
+      displayName: Redis DB
+
+    postgres:
+      displayName: Postgres DB
+
+    mysql:
+      displayName: MySQL DB
+
+    containerApps:
       displayName: Azure Container Apps
 
-    function: Azure Function
+    functionApps:
+      displayName: Azure Function Apps
+      shortName: fn
 
-    vnet: Virtual Network
+    vnet:
+      displayName: Virtual Network
 

@@ -7,15 +7,15 @@ az_vnet_create() {
     local VNET_NAME="${1}"
 
     log "Checking the Virtual Network '${VNET_NAME}' ..."
-    if ! az_resource_exists az network vnet show \
+    if ! azrResource_exists az network vnet show \
     --resource-group "${gAZ_RG}" \
     --name "${VNET_NAME}"; then
         az_resource_provider_register "Microsoft.Network"
 
         local VNET_PREFIX SNET_APP_NAME SNET_APP_PREFIX
-        VNET_PREFIX="$(get_blueprint_opt "vnet.prefix")"
-        SNET_APP_NAME="$(get_blueprint_opt "vnet.snetAppName")"
-        SNET_APP_PREFIX="$(get_blueprint_opt "vnet.snetAppPrefix")"
+        VNET_PREFIX="$(blueprintResolve "vnet.prefix")"
+        SNET_APP_NAME="$(blueprintResolve "vnet.snetAppName")"
+        SNET_APP_PREFIX="$(blueprintResolve "vnet.snetAppPrefix")"
 
         log "Creating the Virtual Network (VNet) ..."
         printf "\n"
@@ -29,8 +29,8 @@ az_vnet_create() {
         printf ' CREATED.'
 
         local SNET_PE_NAME SNET_PE_PREFIX
-        SNET_PE_NAME="$(get_blueprint_opt "vnet.snetPeName")"
-        SNET_PE_PREFIX="$(get_blueprint_opt "vnet.snetPePrefix")"
+        SNET_PE_NAME="$(blueprintResolve "vnet.snetPeName")"
+        SNET_PE_PREFIX="$(blueprintResolve "vnet.snetPePrefix")"
 
         log "Creating the Private Endpoint Subnet ..."
         printf "\n"
@@ -42,14 +42,14 @@ az_vnet_create() {
             --output none
         printf ' CREATED.'
 
-        az_set_registry "vnet.name" "${VNET_NAME}"
+        azrRegistry_set "vnet.name" "${VNET_NAME}"
     fi
 }
 
 az_vnet_delete() {
     local VNET_NAME="${1}"
     log "Checking Virtual Network: '${VNET_NAME}' ..."
-    if az_resource_exists az network vnet show \
+    if azrResource_exists az network vnet show \
         --name "${VNET_NAME}" \
         --resource-group "${gAZ_RG}"; then
         log "Deleting Virtual Network: '${VNET_NAME}' ..."
@@ -60,7 +60,7 @@ az_vnet_delete() {
             --output none
         printf " DELETED."
     fi
-    az_del_registry "vnet"
+    azrRegistry_del "vnet"
 }
 
 # EOF

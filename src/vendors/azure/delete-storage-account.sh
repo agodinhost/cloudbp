@@ -2,10 +2,10 @@
 # Usage: bash cloudbp.sh delete storage-account
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-storage-account.sh"
 
-az_preconditions
-az_registry_load_rg
+azrCheck
+azrRegistry_rgLoad
 
-AZURE_SA="$(az_get_registry "sa.name")"
+AZURE_SA="$(azrRegistry_get "sa.name")"
 if [[ -z "${AZURE_SA}" ]]; then
     log "Storage Account NOT FOUND in registry.yaml - NOTHING TO DELETE"
 else

@@ -11,7 +11,7 @@ AZURE_STAGE="${AZURE_STAGE,,}"
 validate_stage "${AZURE_STAGE}"
 
 AZURE_VENDOR="$(get_vendor)"
-set_registry ".${AZURE_VENDOR}.stage" "${AZURE_STAGE}"
+registrySet ".${AZURE_VENDOR}.stage" "${AZURE_STAGE}"
 
 log "Vendor / Stage: ${AZURE_VENDOR} / ${AZURE_STAGE}."
 log "DONE."

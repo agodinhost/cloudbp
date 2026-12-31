@@ -2,10 +2,10 @@
 # Usage: bash cloudbp.sh delete keyvault
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-keyvault.sh"
 
-az_preconditions
-az_registry_load_rg
+azrCheck
+azrRegistry_rgLoad
 
-AZURE_KEYVAULT="$(az_get_registry "keyvault.name")"
+AZURE_KEYVAULT="$(azrRegistry_get "keyvault.name")"
 if [[ -z "${AZURE_KEYVAULT}" ]]; then
     log "Key Vault NOT FOUND in registry.yaml - NOTHING TO DELETE"
 else

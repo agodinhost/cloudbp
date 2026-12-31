@@ -2,10 +2,10 @@
 # Usage: bash cloudbp.sh create vnet
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-vnet.sh"
 
-az_preconditions
-az_registry_load_rg
+azrCheck
+azrRegistry_rgLoad
 
-az_registry_not_created "vnet.name" "Virtual Network"
+azrRegistry_not_created "vnet.name" "Virtual Network"
 
 # resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE
 AZURE_VNET="${gAZ_APP_NAME}-vnet-${gAZ_STAGE}"

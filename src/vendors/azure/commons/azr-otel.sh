@@ -6,7 +6,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 # Installs the application-insights CLI extension if it is not present.
 az_otel_extension_ensure() {
     log "Checking the 'application-insights' CLI extension ..."
-    if ! az_resource_exists az extension show --name application-insights; then
+    if ! azrResource_exists az extension show --name application-insights; then
         log "Installing the 'application-insights' CLI extension ..."
         if ! az extension add --name application-insights --yes --output none; then
             error "Failed to install the 'application-insights' CLI extension."
@@ -43,15 +43,15 @@ az_otel_create() {
     esac
 
     local WORKSPACE_RETENTION TABLE_RETENTION
-    WORKSPACE_RETENTION="$(get_blueprint_opt "otel.workspaceRetention" "${WORKSPACE_RETENTION_DEF}")"
-    TABLE_RETENTION="$(get_blueprint_opt "otel.tableRetention" "${TABLE_RETENTION_DEF}")"
+    WORKSPACE_RETENTION="$(blueprintResolve "otel.workspaceRetention" "${WORKSPACE_RETENTION_DEF}")"
+    TABLE_RETENTION="$(blueprintResolve "otel.tableRetention" "${TABLE_RETENTION_DEF}")"
 
     # -----------------------------------------------------------------------
     # Log Analytics workspace.
     # Subscription limits: https://docs.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits#log-analytics-workspaces.
     # -----------------------------------------------------------------------
     log "Checking the Log Analytics WORKSPACE '${WORKSPACE_NAME}' ..."
-    if ! az_resource_exists az monitor log-analytics workspace show \
+    if ! azrResource_exists az monitor log-analytics workspace show \
         --resource-group "${gAZ_RG}" \
         --workspace-name "${WORKSPACE_NAME}"; then
         az_resource_provider_register "Microsoft.OperationalInsights"
@@ -76,7 +76,7 @@ az_otel_create() {
         fi
         printf ' UPDATED.'
 
-        az_set_registry "otel.workspace.name" "${WORKSPACE_NAME}"
+        azrRegistry_set "otel.workspace.name" "${WORKSPACE_NAME}"
     fi
 
     local WORKSPACE_ID
@@ -94,7 +94,7 @@ az_otel_create() {
     # Application Insights resource (workspace-based).
     # -----------------------------------------------------------------------
     log "Checking the Application Insights (workspace-based): '${APP_INSIGHTS_NAME}' ..."
-    if ! az_resource_exists az monitor app-insights component show \
+    if ! azrResource_exists az monitor app-insights component show \
         --resource-group "${gAZ_RG}" \
         --app "${APP_INSIGHTS_NAME}"; then
         az_resource_provider_register "Microsoft.Insights"
@@ -110,7 +110,7 @@ az_otel_create() {
         fi
         printf ' CREATED.'
 
-        az_set_registry "otel.appInsights.name" "${APP_INSIGHTS_NAME}"
+        azrRegistry_set "otel.appInsights.name" "${APP_INSIGHTS_NAME}"
 
         # The App* tables created by Application Insights keep data for 90 days by default and do NOT
         # follow the workspace default, so lower them explicitly. The tables only exist after the first
@@ -155,7 +155,7 @@ az_otel_delete() {
     az_otel_extension_ensure
 
     log "Checking Application Insights: '${APP_INSIGHTS_NAME}' ..."
-    if az_resource_exists az monitor app-insights component show \
+    if azrResource_exists az monitor app-insights component show \
         --resource-group "${gAZ_RG}" \
         --app "${APP_INSIGHTS_NAME}"; then
         log "Deleting Application Insights: '${APP_INSIGHTS_NAME}' ..."
@@ -167,7 +167,7 @@ az_otel_delete() {
     fi
 
     log "Checking Log Analytics Workspace: '${WORKSPACE_NAME}' ..."
-    if az_resource_exists az monitor log-analytics workspace show \
+    if azrResource_exists az monitor log-analytics workspace show \
         --resource-group "${gAZ_RG}" \
         --workspace-name "${WORKSPACE_NAME}"; then
         log "Deleting Log Analytics Workspace: '${WORKSPACE_NAME}' ..."
@@ -180,7 +180,7 @@ az_otel_delete() {
             --output none
         printf " DELETED."
     fi
-    az_del_registry "otel"
+    azrRegistry_del "otel"
 }
 
 # EOF

@@ -28,6 +28,157 @@ warn() { printf '\n==> WARNING - %s' "${*}" >&2; }
 
 log() { printf '\n--> %s' "${*}"; }
 
+# ----------------------------------------------------------------------------------------------------------------------
+
+# Creates the registry file if it does not exist.
+registryCreate() {
+    if [[ ! -f "${gREGISTRY_FILE}" ]]; then
+        printf '{}\n' > "${gREGISTRY_FILE}"
+    fi
+}
+
+# Reads a registry YAML property.
+# root path, does not uses the stage context.
+registryGet() {
+    local path="${1:?Property path is required}"
+    require_project_file "${gREGISTRY_FILE}"
+    yq -r "${path} // \"\"" "${gREGISTRY_FILE}"
+}
+
+# Reads a registry required YAML property.
+# root path, does not uses the stage context.
+registryReq() {
+    local path="${1:?Property path is required}"
+    local value
+    value="$(registryGet "${path}")"
+    if [[ -z "${value}" ]]; then
+        error "REQUIRED REGISTRY property is missing: '${path}'"
+    fi
+    printf '%s\n' "${value}"
+}
+
+# Creates or updates a registry YAML string property.
+# root path, does not uses the stage context.
+registrySet() {
+    local path="${1:?Property path is required}"
+    local value="${2:?Property value is required}"
+
+    require_project_file "${gREGISTRY_FILE}"
+    VALUE="${value}" yq -i \
+        "${path} = strenv(VALUE)" \
+        "${gREGISTRY_FILE}"
+}
+
+# Sets a registry YAML property only when it has no existing value.
+# root path, does not uses the stage context.
+registryOnce() {
+    local path="${1:?Property path is required}"
+    local value="${2:?Property value is required}"
+    local current
+    current="$(registryGet "${path}")"
+    if [[ -n "${current}" ]]; then
+        error "REGISTRY property already set: '${path}=${current}'"
+    fi
+    registrySet "${path}" "${value}"
+}
+
+# Deletes a registry YAML property.
+# root path, does not uses the stage context.
+registryDel() {
+    local path="${1:?Property path is required}"
+    require_project_file "${gREGISTRY_FILE}"
+    yq -i "del(${path})" "${gREGISTRY_FILE}"
+}
+
+# ----------------------------------------------------------------------------------------------------------------------
+
+
+# Reads a blueprint YAML property.
+blueprintGet() {
+    local path="${1:?Property path is required}"
+    require_project_file "${gBLUEPRINT_FILE}"
+    yq -r "${path} // \"\"" "${gBLUEPRINT_FILE}"
+}
+
+# Resolves a blueprint YAML property.
+# .<vendor>.<stage>
+# .<vendor>
+# def
+# if no input def then REQUIRED.
+blueprintResolve() {
+    local shortPath="${1:?Property shortPath is required}"
+    # optional
+    local defValue="${2:-}"
+
+    local vendor
+    vendor="$(get_vendor)"
+
+    # Use the loaded stage when it exists. Else read it from the registry.
+    local CUR_STAGE="${gAZ_STAGE:-}"
+    if [[ -z "${CUR_STAGE}" ]]; then
+        CUR_STAGE="$(registryReq ".${vendor}.stage")"
+    fi
+
+    local value path
+    path=".${vendor}.${CUR_STAGE}.${shortPath}"
+    value="$(blueprintGet "${path}")"
+    if [[ -n "${value}" ]]; then
+        printf '%s\n' "${value}"
+    else
+        path=".${vendor}.${shortPath}"
+        value="$(blueprintGet "${path}")"
+        if [[ -n "${value}" ]]; then
+            printf '%s\n' "${value}"
+        else
+            if [[ -n "${defValue}" ]]; then
+                printf '%s\n' "${defValue}"
+            else
+                error "BLUEPRINT property not found AND no DEFAULT value"
+            fi
+        fi
+    fi
+}
+
+# Iterates over blueprint YAML collection entries and invokes a callback.
+#
+# Parameters:
+#   ${1} - YAML property path.
+#   ${2} - Callback function name.
+#
+# The callback receives the entry key and its blueprint YAML path.
+blueprintForEach() {
+    local path="${1:?PARAMTER path is required!}"
+    local callback="${2:?Callback function is required!}"
+    shift 2
+
+    if ! declare -F "${callback}" >/dev/null; then
+        error "Callback function not found: ${callback}"
+    fi
+
+    require_project_file "${gBLUEPRINT_FILE}"
+
+    # Read entries preserving blueprint YAML declaration order.
+    local entries key item
+    entries="$(yq -r \
+        "${path} | to_entries | .[].key" \
+        "${gBLUEPRINT_FILE}")" || return 1
+
+    while IFS= read -r key; do
+        [[ -z "${key}" ]] && continue
+
+        # Read the complete resource configuration.
+        item="$(KEY="${key}" yq -o=json -I=0 \
+            "${path}[strenv(KEY)]" \
+            "${gBLUEPRINT_FILE}")" || return 1
+
+        # Invoke the callback once per resource.
+        "${callback}" "${key}" "${item}" "${@}" || return 1
+
+    done <<< "${entries}"
+}
+
+# ----------------------------------------------------------------------------------------------------------------------
+
 # Stops when a project YAML file is missing from the current folder.
 require_project_file() {
     local file="${1:?File path is required}"
@@ -35,6 +186,27 @@ require_project_file() {
     if [[ ! -f "${file}" ]]; then
         error "File not found: '${file}'. Run the command from the project folder that has the CloudBP YAML files."
     fi
+}
+
+# Reads the current vendor/provider from the registry.
+# The vendor given to cloudbp.sh takes precedence over the registry value.
+get_vendor() {
+    local vendor="${gCLOUDBP_VENDOR:-}"
+    if [[ -z "${vendor}" ]]; then
+        vendor="$(registryGet '.app.vendor')"
+        if [[ -z "${vendor}" ]]; then
+            error "REQUIRED REGISTRY property is missing: '.app.vendor'"
+        fi
+    fi
+    printf '%s\n' "${vendor}"
+}
+
+# Reads the current stage of the current vendor from the registry. Else 'dev'.
+get_stage() {
+    local vendor stage
+    vendor="$(get_vendor)"
+    stage="$(registryGet ".${vendor}.stage")"
+    printf '%s\n' "${stage:-dev}"
 }
 
 # Stops when the stage is not one of the supported values.
@@ -48,92 +220,6 @@ validate_stage() {
             error "Invalid Stage: '${stage}'"
             ;;
     esac
-}
-
-# ----------------------------------------------------------------------------------------------------------------------
-
-## Creates the resource file if it does not exist.
-#init_resources() {
-#    if [[ ! -f "${gREGISTRY_FILE}" ]]; then
-#        printf '{}\n' > "${gREGISTRY_FILE}"
-#    fi
-#}
-#init_resources
-
-# Reads a YAML property.
-get_registry() {
-    local path="${1:?Property path is required}"
-    require_project_file "${gREGISTRY_FILE}"
-    yq -r "${path} // \"\"" "${gREGISTRY_FILE}"
-}
-
-# Reads a required YAML property.
-get_registry_required() {
-    local path="${1:?Property path is required}"
-    local value
-    value="$(get_registry "${path}")"
-    if [[ -z "${value}" ]]; then
-        error "REQUIRED REGISTRY property is missing: '${path}'"
-    fi
-    printf '%s\n' "${value}"
-}
-
-# Creates or updates a YAML string property.
-# root path, does not uses the stage context.
-set_registry() {
-    local path="${1:?Property path is required}"
-    local value="${2:?Property value is required}"
-
-    require_project_file "${gREGISTRY_FILE}"
-    VALUE="${value}" yq -i \
-        "${path} = strenv(VALUE)" \
-        "${gREGISTRY_FILE}"
-}
-
-# Sets a YAML property only when it has no existing value.
-# root path, does not uses the stage context.
-set_registry_once() {
-    local path="${1:?Property path is required}"
-    local value="${2:?Property value is required}"
-    local current
-    current="$(get_registry "${path}")"
-    if [[ -n "${current}" ]]; then
-        error "REGISTRY property already set: '${path}=${current}'"
-    fi
-    set_registry "${path}" "${value}"
-}
-
-# Deletes a YAML property.
-# root path, does not uses the stage context.
-del_registry() {
-    local path="${1:?Property path is required}"
-    require_project_file "${gREGISTRY_FILE}"
-    yq -i "del(${path})" "${gREGISTRY_FILE}"
-}
-
-# ----------------------------------------------------------------------------------------------------------------------
-
-# Reads the current vendor/provider from the registry.
-# The vendor given to cloudbp.sh takes precedence over the registry value.
-get_vendor() {
-    local vendor="${gCLOUDBP_VENDOR:-}"
-
-    if [[ -z "${vendor}" ]]; then
-        vendor="$(get_registry '.app.vendor')"
-        if [[ -z "${vendor}" ]]; then
-            error "REQUIRED REGISTRY property is missing: '.app.vendor'"
-        fi
-    fi
-    printf '%s\n' "${vendor}"
-}
-
-# Reads the current stage of the current vendor from the registry. Else 'dev'.
-get_stage() {
-    local vendor stage
-
-    vendor="$(get_vendor)"
-    stage="$(get_registry ".${vendor}.stage")"
-    printf '%s\n' "${stage:-dev}"
 }
 
 # Resolves a value reference to registry.yaml for the current vendor and stage.
@@ -151,8 +237,10 @@ resolve_value_ref() {
     vendor="$(get_vendor)"
     stage="$(get_stage)"
     path="${value#@resources:}"
-    get_registry ".${vendor}.${stage}.${path}"
+    registryGet ".${vendor}.${stage}.${path}"
 }
+
+# ----------------------------------------------------------------------------------------------------------------------
 
 # Prints the leaf entries of a YAML stage block, one "key<TAB>value<TAB>description" per line.
 # A stage key overrides the value key. An entry without a value prints an empty value.
@@ -198,91 +286,6 @@ yaml_stage_entries() {
         | flat(""; $s; null)
     ' | tr -d '\r'
 }
-
-# Reads a YAML property.
-get_blueprint() {
-    local path="${1}"
-    require_project_file "${gBLUEPRINT_FILE}"
-    yq -r "${path} // \"\"" "${gBLUEPRINT_FILE}"
-}
-
-# .<vendor>.<stage>
-# .<vendor>
-# def
-# if no input def then REQUIRED.
-get_blueprint_opt() {
-    local shortPath="${1}"
-    # optional
-    local defValue="${2:-}"
-
-    local vendor
-    vendor="$(get_vendor)"
-
-    # Use the loaded stage when it exists. Else read it from the registry.
-    local CUR_STAGE="${gAZ_STAGE:-}"
-    if [[ -z "${CUR_STAGE}" ]]; then
-        CUR_STAGE="$(get_registry_required ".${vendor}.stage")"
-    fi
-
-    local value path
-    path=".${vendor}.${CUR_STAGE}.${shortPath}"
-    value="$(get_blueprint "${path}")"
-    if [[ -n "${value}" ]]; then
-        printf '%s\n' "${value}"
-    else
-        path=".${vendor}.${shortPath}"
-        value="$(get_blueprint "${path}")"
-        if [[ -n "${value}" ]]; then
-            printf '%s\n' "${value}"
-        else
-            if [[ -n "${defValue}" ]]; then
-                printf '%s\n' "${defValue}"
-            else
-                error "BLUEPRINT property not found AND no DEFAULT value"
-            fi
-        fi
-    fi
-}
-
-# Iterates over YAML collection entries and invokes a callback.
-#
-# Parameters:
-#   ${1} - YAML property path.
-#   ${2} - Callback function name.
-#
-# The callback receives the entry key and its YAML path.
-foreach_blueprint() {
-    local path="${1:?PARAMTER path is required!}"
-    local callback="${2:?Callback function is required!}"
-    shift 2
-
-    if ! declare -F "${callback}" >/dev/null; then
-        error "Callback function not found: ${callback}"
-    fi
-
-    require_project_file "${gBLUEPRINT_FILE}"
-
-    # Read entries preserving YAML declaration order.
-    local entries key item
-    entries="$(yq -r \
-        "${path} | to_entries | .[].key" \
-        "${gBLUEPRINT_FILE}")" || return 1
-
-    while IFS= read -r key; do
-        [[ -z "${key}" ]] && continue
-
-        # Read the complete resource configuration.
-        item="$(KEY="${key}" yq -o=json -I=0 \
-            "${path}[strenv(KEY)]" \
-            "${gBLUEPRINT_FILE}")" || return 1
-
-        # Invoke the callback once per resource.
-        "${callback}" "${key}" "${item}" "${@}" || return 1
-
-    done <<< "${entries}"
-}
-
-# ----------------------------------------------------------------------------------------------------------------------
 
 # Creates or updates a property in an .env file.
 #

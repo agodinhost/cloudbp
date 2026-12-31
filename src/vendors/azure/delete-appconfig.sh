@@ -2,10 +2,10 @@
 # Usage: bash cloudbp.sh delete appconfig
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-appconfig.sh"
 
-az_preconditions
-az_registry_load_rg
+azrCheck
+azrRegistry_rgLoad
 
-AZURE_APPCONFIG="$(az_get_registry "appconfig.name")"
+AZURE_APPCONFIG="$(azrRegistry_get "appconfig.name")"
 if [[ -z "${AZURE_APPCONFIG}" ]]; then
     log "App Configuration NOT FOUND in registry.yaml - NOTHING TO DELETE"
 else

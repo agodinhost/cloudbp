@@ -82,7 +82,7 @@ az_appconfig_grant_access() {
 az_appconfig_purge_and_create() {
     local APPCONFIG_NAME="${1}"
     log "Checking the App Configuration STORE: '${APPCONFIG_NAME}' ..."
-    if ! az_resource_exists az appconfig show --name "${APPCONFIG_NAME}" --resource-group "${gAZ_RG}"; then
+    if ! azrResource_exists az appconfig show --name "${APPCONFIG_NAME}" --resource-group "${gAZ_RG}"; then
         az_resource_provider_register "Microsoft.AppConfiguration"
         if az_appconfig_purge "${APPCONFIG_NAME}"; then
             echo "Waiting for STORE to become available..."
@@ -96,7 +96,7 @@ az_appconfig_purge_and_create() {
             --resource-group "${gAZ_RG}" \
             --query endpoint -o tsv)
         log "App Configuration ENDPOINT: '${APPCONFIG_ENDPOINT}'."
-        az_set_registry "appconfig.endpoint" "${APPCONFIG_ENDPOINT}"
+        azrRegistry_set "appconfig.endpoint" "${APPCONFIG_ENDPOINT}"
     fi
 }
 
@@ -157,7 +157,7 @@ az_appconfig_set_feature() {
 az_appconfig_delete() {
     local APPCONFIG_NAME="${1}"
     log "Checking App Configuration STORE: '${APPCONFIG_NAME}' ..."
-    if az_resource_exists az appconfig show \
+    if azrResource_exists az appconfig show \
         --name "${APPCONFIG_NAME}" \
         --resource-group "${gAZ_RG}"; then
         log "Deleting App Configuration STORE: '${APPCONFIG_NAME}' ..."
@@ -173,7 +173,7 @@ az_appconfig_delete() {
             echo "Waiting for STORE to become available ..."
         fi
     fi
-    az_del_registry "appconfig"
+    azrRegistry_del "appconfig"
 }
 
 # EOF

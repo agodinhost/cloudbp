@@ -2,10 +2,10 @@
 # Usage: bash cloudbp.sh create storage-account
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-storage-account.sh"
 
-az_preconditions
-az_registry_load_rg
+azrCheck
+azrRegistry_rgLoad
 
-az_registry_not_created "sa.name" "Storage Account"
+azrRegistry_not_created "sa.name" "Storage Account"
 
 # resource name = gAZ_APP_NAME + resource-type + gAZ_STAGE
 AZURE_TMP="${gAZ_APP_NAME}-${gAZ_STAGE}"

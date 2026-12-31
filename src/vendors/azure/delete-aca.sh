@@ -2,10 +2,10 @@
 # Usage: bash cloudbp.sh delete aca
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-aca.sh"
 
-az_preconditions
-az_registry_load_rg
+azrCheck
+azrRegistry_rgLoad
 
-AZURE_ACA="$(az_get_registry "aca.environment.name")"
+AZURE_ACA="$(azrRegistry_get "aca.environment.name")"
 if [[ -z "${AZURE_ACA}" ]]; then
     log "Container Apps Environment NOT FOUND in registry.yaml - NOTHING TO DELETE"
 else

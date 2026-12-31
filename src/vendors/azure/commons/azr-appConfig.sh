@@ -80,7 +80,12 @@ az_appconfig_grant_access() {
 }
 
 az_appconfig_purge_and_create() {
-    local APPCONFIG_NAME="${1}"
+    # resObj[0] = resource
+    # resObj[1] = displayName
+    # resObj[2] = shortName
+    # resObj[3] = resourceName
+    local -n resObj="${1:?resObj is required}"
+    local APPCONFIG_NAME="${3}"
     log "Checking the App Configuration STORE: '${APPCONFIG_NAME}' ..."
     if ! azrResource_exists az appconfig show --name "${APPCONFIG_NAME}" --resource-group "${gAZ_RG}"; then
         az_resource_provider_register "Microsoft.AppConfiguration"

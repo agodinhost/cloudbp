@@ -221,6 +221,10 @@ azrSchema_get() {
 }
 
 # Reads a required YAML property.
+# resObj[0] = resource
+# resObj[1] = displayName
+# resObj[2] = shortName
+# resObj[3] = resourceName
 azrSchema_getResource() {
     local -n resObj="${1:?resObj is required}"
     local resource value

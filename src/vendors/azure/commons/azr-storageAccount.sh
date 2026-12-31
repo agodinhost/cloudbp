@@ -17,7 +17,7 @@ azrStorageAccount_set_endpoint() {
         error "Could not read the Storage Account CONNECTION string of '${SA_NAME}'."
     fi
     printf ' OK.'
-    azrRegistry_set "sa.connection" "${SA_CONNECTION}"
+    azrRegistry_set "storageAccount.connection" "${SA_CONNECTION}"
 }
 
 # Validates the Azure Storage Account naming rules.
@@ -67,14 +67,19 @@ azrStorageAccount_name_generate() {
 }
 
 azrStorageAccount_create() {
-    local SA_NAME="${1}"
-    log "Checking the Azure Storage Account '${SA_NAME}' ..."
+    local -n resObj="${1:?resObj is required}"
+    local resource="${resObj[0]}"
+    local display="${resObj[1]}"
+    local SA_NAME="${resObj[3]}"
+
+    log "${display}: ${SA_NAME}"
+    log "Checking the ${display} '${SA_NAME}' ..."
     if ! azrResource_exists az storage account show \
     --resource-group "${gAZ_RG}" \
     --name "${SA_NAME}"; then
         azrResourceProvider_register "Microsoft.Storage"
 
-        log "Creating the Azure Storage Account '${SA_NAME}' in location '${gAZ_LOCATION}' ..."
+        log "Creating the ${display} '${SA_NAME}' in location '${gAZ_LOCATION}' ..."
         az storage account create \
             --resource-group "${gAZ_RG}" \
             --name "${SA_NAME}" \
@@ -87,10 +92,10 @@ azrStorageAccount_create() {
     fi
 
     # Record the name and the connection string also when the account already exists.
-    if [[ -z "$(azrRegistry_get "sa.name")" ]]; then
-        azrRegistry_set "sa.name" "${SA_NAME}"
+    if [[ -z "$(azrRegistry_get "${resource}.name")" ]]; then
+        azrRegistry_set "${resource}.name" "${SA_NAME}"
     fi
-    if [[ -z "$(azrRegistry_get "sa.connection")" ]]; then
+    if [[ -z "$(azrRegistry_get "storageAccount.connection")" ]]; then
         azrStorageAccount_set_endpoint "${SA_NAME}"
     fi
 }
@@ -110,7 +115,7 @@ azrStorageAccount_delete() {
             --yes
         printf " DELETED."
     fi
-    azrRegistry_del "sa"
+    azrRegistry_del "storageAccount"
 }
 
 # EOF

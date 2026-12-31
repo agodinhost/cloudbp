@@ -5,7 +5,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-keyVault.sh"
 azrCheck
 azrRegistry_rgLoad
 
-AZURE_KEYVAULT="$(azrRegistry_get "keyvault.name")"
+AZURE_KEYVAULT="$(azrRegistry_get "keyVault.name")"
 if [[ -z "${AZURE_KEYVAULT}" ]]; then
     log "Key Vault NOT FOUND in registry.yaml - NOTHING TO DELETE"
 else

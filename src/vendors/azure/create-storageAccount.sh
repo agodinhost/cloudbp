@@ -2,18 +2,15 @@
 # Usage: bash cloudbp.sh create storageAccount
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-storageAccount.sh"
 
-azrCheck
-azrRegistry_rgLoad
+azrCreate_prepare "storageAccount"
 
-azrRegistry_not_created "sa.name" "Storage Account"
-
-# resource name = g_APPNAME + resource-type + gCUR_STAGE
-AZURE_TMP="${g_APPNAME}-${gCUR_STAGE}"
+# Storage Account names allow only lowercase letters and numbers.
+AZURE_TMP="${g_APPNAME}-${actionArgs[2]}-${gCUR_STAGE}"
 AZURE_SA="$(azrStorageAccount_name_generate "${AZURE_TMP}")"
 if [[ -z "${AZURE_SA}" ]]; then
     error "Failed to generate a Storage Account NAME from '${AZURE_TMP}'"
 fi
-log "Storage Account: ${AZURE_SA}"
-azrStorageAccount_create "${AZURE_SA}"
+actionArgs[3]="${AZURE_SA}"
 
+azrStorageAccount_create actionArgs
 log "DONE."

@@ -4,19 +4,24 @@ source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 # ---------------------------------------------------------------------------
 
 azrResourceGroup_create() {
-    local RG_NAME="${1}"
-    log "Checking Resource Group: '${RG_NAME}' ..."
-    if ! azrResource_exists az group show --name "${RG_NAME}"; then
+    local -n resObj="${1:?resObj is required}"
+    local resource="${resObj[0]}"
+    local display="${resObj[1]}"
+    local resourceName="${resObj[3]}"
+
+    log "Checking ${display}: '${resourceName}' ..."
+    if ! azrResource_exists az group show --name "${resourceName}"; then
         azrResourceProvider_register "Microsoft.Resources"
-        log "Creating Resource Group '${RG_NAME}' in '${gAZ_LOCATION}' ..."
+        log "Creating ${display} '${resourceName}' in '${gAZ_LOCATION}' ..."
         if ! az group create \
-            --name "${RG_NAME}" \
+            --name "${resourceName}" \
             --location "${gAZ_LOCATION}" \
             --output none; then
-            error "Failed to create Resource Group '${RG_NAME}' in '${gAZ_LOCATION}'"
+            error "Failed to create ${display} '${resourceName}' in '${gAZ_LOCATION}'"
         fi
         printf ' CREATED.'
     fi
+    azrRegistry_once "${resource}.name" "${resourceName}"
 }
 
 azrResourceGroup_delete() {

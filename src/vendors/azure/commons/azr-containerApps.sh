@@ -54,7 +54,7 @@ azrContainerApps_environment_ensure() {
     local ENV_NAME="${1}"
 
     local WORKSPACE_NAME
-    WORKSPACE_NAME="$(azrRegistry_get "otel.workspace.name")"
+    WORKSPACE_NAME="$(azrRegistry_get "openTelemetry.name")"
     if [[ -z "${WORKSPACE_NAME}" ]]; then
         error "Log Analytics workspace is missing in registry.yaml. Run 'bash cloudbp.sh create openTelemetry' first."
     fi
@@ -112,7 +112,7 @@ azrContainerApps_environment_ensure() {
         fi
         printf ' CREATED.'
     fi
-    azrRegistry_set "aca.environment.name" "${ENV_NAME}"
+    azrRegistry_set "containerApps.name" "${ENV_NAME}"
 }
 
 # Creates one Container App when it does not exist.
@@ -193,7 +193,7 @@ azrContainerApps_container_ensure() {
         warn "Could not set the Container Registry access for '${APP_NAME}'. Set it manually if needed."
     fi
 
-    azrRegistry_set "aca.containers.${key}" "${APP_NAME}"
+    azrRegistry_set "containerApps.containers.${key}" "${APP_NAME}"
 }
 
 azrContainerApps_containers_ensure() {
@@ -211,8 +211,12 @@ azrContainerApps_containers_ensure() {
 }
 
 azrContainerApps_create() {
-    local ENV_NAME="${1}"
+    local -n resObj="${1:?resObj is required}"
+    local resource="${resObj[0]}"
+    local display="${resObj[1]}"
+    local ENV_NAME="${resObj[3]}"
 
+    log "${display}: ${ENV_NAME}"
     azrContainerApps_extension_ensure
 
     local ACR_NAME
@@ -237,6 +241,7 @@ azrContainerApps_create() {
 
     azrContainerApps_environment_ensure "${ENV_NAME}"
     azrContainerApps_containers_ensure "${ENV_NAME}" "${ACR_LOGIN_SERVER}"
+    azrRegistry_set "${resource}.name" "${ENV_NAME}"
 }
 
 azrContainerApps_delete() {
@@ -247,7 +252,7 @@ azrContainerApps_delete() {
     CONTAINERS="$(yq -r "${CONTAINERS_PATH} // {} | keys | .[]" "${gBLUEPRINT_FILE}")"
     while IFS= read -r KEY; do
         [[ -z "${KEY}" ]] && continue
-        APP_NAME="$(azrRegistry_get "aca.containers.${KEY}")"
+        APP_NAME="$(azrRegistry_get "containerApps.containers.${KEY}")"
         [[ -z "${APP_NAME}" ]] && continue
 
         log "Checking the Container App '${APP_NAME}' ..."
@@ -278,7 +283,7 @@ azrContainerApps_delete() {
             --output none
         printf ' DELETED.'
     fi
-    azrRegistry_del "aca"
+    azrRegistry_del "containerApps"
 
     # Delete the Container Registry only when these scripts created it with the
     # default name. A name from the parameters can be shared with other apps.

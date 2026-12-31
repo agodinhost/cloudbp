@@ -32,10 +32,10 @@ azrFunctionApps_parameters_create() {
     local FUNCTION_NAME="${1}"
 
     local SBUS_TOPIC SBUS_SUBSCRIPTION SBUS_CONNECTION
-    #SBUS_NAME="$(azrRegistry_req "servicebus.name")"
-    SBUS_TOPIC="$(azrRegistry_req "servicebus.topic")"
-    SBUS_SUBSCRIPTION="$(azrRegistry_req "servicebus.subscription")"
-    SBUS_CONNECTION="$(azrRegistry_req "servicebus.connection")"
+    #SBUS_NAME="$(azrRegistry_req "serviceBus.name")"
+    SBUS_TOPIC="$(azrRegistry_req "serviceBus.topic")"
+    SBUS_SUBSCRIPTION="$(azrRegistry_req "serviceBus.subscription")"
+    SBUS_CONNECTION="$(azrRegistry_req "serviceBus.connection")"
 
     local COSMOSDB_ENDPOINT COSMOSDB_KEY COSMOSDB_DATABASE COSMOSDB_CONTAINER
     #COSMOSDB_NAME="$(azrRegistry_req "cosmosdb.name")"
@@ -63,7 +63,10 @@ azrFunctionApps_parameters_create() {
 }
 
 azrFunctionApps_create() {
-    local FUNCTION_NAME="${1}"
+    local -n resObj="${1:?resObj is required}"
+    local resource="${resObj[0]}"
+    local display="${resObj[1]}"
+    local FUNCTION_NAME="${resObj[3]}"
 
     local RUNTIME RUNTIME_VERSION FUNCTIONS_VERSION OS_TYPE
     RUNTIME="$(blueprintResolve "function.runtime" "java")"
@@ -72,15 +75,15 @@ azrFunctionApps_create() {
     OS_TYPE="$(blueprintResolve "function.osType" "Linux")"
 
     local STORAGE_NAME
-    STORAGE_NAME="$(azrRegistry_req "sa.name")"
+    STORAGE_NAME="$(azrRegistry_req "storageAccount.name")"
 
-    log "Checking the Function App '${FUNCTION_NAME}' ..."
+    log "Checking the ${display} '${FUNCTION_NAME}' ..."
     if ! azrResource_exists az functionapp show \
         --name "${FUNCTION_NAME}" \
         --resource-group "${gAZ_RG}"; then
         azrResourceProvider_register "Microsoft.Web"
 
-        log "Creating the Function App '${FUNCTION_NAME}' in '${gAZ_LOCATION}' ..."
+        log "Creating the ${display} '${FUNCTION_NAME}' in '${gAZ_LOCATION}' ..."
         if ! az functionapp create \
             --name "${FUNCTION_NAME}" \
             --resource-group "${gAZ_RG}" \
@@ -91,13 +94,13 @@ azrFunctionApps_create() {
             --functions-version "${FUNCTIONS_VERSION}" \
             --os-type "${OS_TYPE}" \
             --output none; then
-            error "Failed to create the Function App '${FUNCTION_NAME}' in '${gAZ_LOCATION}'."
+            error "Failed to create the ${display} '${FUNCTION_NAME}' in '${gAZ_LOCATION}'."
         fi
         printf ' CREATED.'
 
         azrFunctionApps_parameters_create "${FUNCTION_NAME}"
     fi
-    azrRegistry_set "function.name" "${FUNCTION_NAME}"
+    azrRegistry_set "${resource}.name" "${FUNCTION_NAME}"
 }
 
 azrFunctionApps_delete() {
@@ -115,7 +118,7 @@ azrFunctionApps_delete() {
             --output none
         printf " DELETED."
     fi
-    azrRegistry_del "function"
+    azrRegistry_del "functionApps"
 }
 
 # EOF

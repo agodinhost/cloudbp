@@ -5,7 +5,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-storageAccount.sh"
 azrCheck
 azrRegistry_rgLoad
 
-AZURE_SA="$(azrRegistry_get "sa.name")"
+AZURE_SA="$(azrRegistry_get "storageAccount.name")"
 if [[ -z "${AZURE_SA}" ]]; then
     log "Storage Account NOT FOUND in registry.yaml - NOTHING TO DELETE"
 else

@@ -16,7 +16,7 @@ fi
 
 azrRegistry_rgLoad() {
     registry_appLoad
-    gAZ_RG="$(azrRegistry_req '.rg.name')"
+    gAZ_RG="$(azrRegistry_req '.resourceGroup.name')"
     log "Resource Group: '${gAZ_RG}'."
 }
 
@@ -271,8 +271,11 @@ azrCreate_prepare() {
     declare -ga actionArgs=("${resource}")
 
     azrCheck
-    azrRegistry_rgLoad
-    log "ok------"
+    if [[ "${resource}" == "resourceGroup" ]]; then
+        registry_appLoad
+    else
+        azrRegistry_rgLoad
+    fi
 
     azrSchema_getResource actionArgs
     azrResource_notCreatedYet actionArgs

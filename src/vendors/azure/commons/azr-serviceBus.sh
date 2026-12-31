@@ -18,18 +18,21 @@ azrServiceBus_set_connection() {
         error "Could not read the Service Bus CONNECTION string of '${SBUS_NAME}'."
     fi
     printf ' OK.'
-    azrRegistry_set "servicebus.connection" "${SBUS_CONNECTION}"
+    azrRegistry_set "serviceBus.connection" "${SBUS_CONNECTION}"
 }
 
 azrServiceBus_create() {
-    local SBUS_NAME="${1}"
+    local -n resObj="${1:?resObj is required}"
+    local resource="${resObj[0]}"
+    local display="${resObj[1]}"
+    local SBUS_NAME="${resObj[3]}"
 
-    log "Checking the Azure Service Bus '${SBUS_NAME}' ..."
+    log "Checking the ${display} '${SBUS_NAME}' ..."
     if ! azrResource_exists az servicebus namespace show \
         --resource-group "${gAZ_RG}" \
         --name "${SBUS_NAME}"; then
         azrResourceProvider_register "Microsoft.ServiceBus"
-        log "Creating the Service Bus '${SBUS_NAME}' ..."
+        log "Creating the ${display} '${SBUS_NAME}' ..."
         az servicebus namespace create \
           --resource-group "${gAZ_RG}" \
           --name "${SBUS_NAME}" \
@@ -38,7 +41,7 @@ azrServiceBus_create() {
           --output none
         printf ' CREATED.'
     fi
-    azrRegistry_set "servicebus.name" "${SBUS_NAME}"
+    azrRegistry_set "${resource}.name" "${SBUS_NAME}"
     azrServiceBus_set_connection "${SBUS_NAME}"
 
     local SBUS_TOPIC_DEF SBUS_TOPIC
@@ -58,7 +61,7 @@ azrServiceBus_create() {
           --output none
         printf ' CREATED.'
     fi
-    azrRegistry_set "servicebus.topic" "${SBUS_TOPIC}"
+    azrRegistry_set "serviceBus.topic" "${SBUS_TOPIC}"
 
     local SBUS_SUBSCRIPTION_DEF SBUS_SUBSCRIPTION
     SBUS_SUBSCRIPTION_DEF="${SBUS_NAME}-subscription"
@@ -80,7 +83,7 @@ azrServiceBus_create() {
           --output none
         printf ' CREATED.'
     fi
-    azrRegistry_set "servicebus.subscription" "${SBUS_SUBSCRIPTION}"
+    azrRegistry_set "serviceBus.subscription" "${SBUS_SUBSCRIPTION}"
 }
 
 azrServiceBus_delete() {
@@ -97,7 +100,7 @@ azrServiceBus_delete() {
             --output none
         printf " DELETED."
     fi
-    azrRegistry_del "servicebus"
+    azrRegistry_del "serviceBus"
 }
 
 # EOF

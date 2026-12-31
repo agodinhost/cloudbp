@@ -68,7 +68,6 @@ azrCosmosdb_account_create() {
         "${args[@]}" \
         --output none
     printf ' CREATED.'
-    azrRegistry_set "cosmosdb.name" "${COSMOSDB_NAME}"
     azrCosmosdb_set_endpoint "${COSMOSDB_NAME}"
 }
 
@@ -241,25 +240,29 @@ azrCosmosdb_containers_ensure() {
 }
 
 azrCosmosdb_create() {
-    local COSMOSDB_NAME="${1}"
+    local -n resObj="${1:?resObj is required}"
+    local resource="${resObj[0]}"
+    local display="${resObj[1]}"
+    local resourceName="${resObj[3]}"
 
-    log "Checking the Azure Cosmos DB '${COSMOSDB_NAME}' ..."
+    log "Checking the ${display} '${resourceName}' ..."
     if ! azrResource_exists az cosmosdb show \
-    --name "${COSMOSDB_NAME}" \
+    --name "${resourceName}" \
     --resource-group "${gAZ_RG}"; then
         azrResourceProvider_register "Microsoft.DocumentDB"
-        azrCosmosdb_account_create "${COSMOSDB_NAME}"
+        azrCosmosdb_account_create "${resourceName}"
     fi
+    azrRegistry_once "${resource}.name" "${resourceName}"
 
     # Record the ENDPOINT and the KEY when they are missing, for example when the
     # account was created outside these scripts.
     if [[ -z "$(azrRegistry_get "cosmosdb.endpoint")" ]] ||
         [[ -z "$(azrRegistry_get "cosmosdb.key")" ]]; then
-        azrCosmosdb_set_endpoint "${COSMOSDB_NAME}"
+        azrCosmosdb_set_endpoint "${resourceName}"
     fi
 
-    azrCosmosdb_database_ensure "${COSMOSDB_NAME}"
-    azrCosmosdb_containers_ensure "${COSMOSDB_NAME}"
+    azrCosmosdb_database_ensure "${resourceName}"
+    azrCosmosdb_containers_ensure "${resourceName}"
 }
 
 azrCosmosdb_delete() {

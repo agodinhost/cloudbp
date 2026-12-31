@@ -6,11 +6,15 @@ source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 # sku = standard OU premium, não tem free tier.
 # pago conforme o uso.
 azrKeyVault_create() {
-    local KV_NAME="${1}"
-    log "Checking Key Vault: '${KV_NAME}' ..."
+    local -n resObj="${1:?resObj is required}"
+    local resource="${resObj[0]}"
+    local display="${resObj[1]}"
+    local KV_NAME="${resObj[3]}"
+
+    log "Checking ${display}: '${KV_NAME}' ..."
     if ! azrResource_exists az keyvault show --name "${KV_NAME}"; then
         azrResourceProvider_register "Microsoft.KeyVault"
-        log "Creating Key Vault '${KV_NAME}' in '${gAZ_LOCATION}' ..."
+        log "Creating ${display} '${KV_NAME}' in '${gAZ_LOCATION}' ..."
         if ! az keyvault create \
         --name "${KV_NAME}" \
         --resource-group "${gAZ_RG}" \
@@ -18,10 +22,11 @@ azrKeyVault_create() {
         --sku standard \
         --enable-rbac-authorization true \
         --output none; then
-            error "Failed to create Key Vault '${KV_NAME}' in '${gAZ_LOCATION}'"
+            error "Failed to create ${display} '${KV_NAME}' in '${gAZ_LOCATION}'"
         fi
         printf ' CREATED.'
     fi
+    azrRegistry_once "${resource}.name" "${KV_NAME}"
 }
 
 # Sets one secret in Key Vault. Creates it or updates its value.
@@ -63,7 +68,7 @@ azrKeyVault_delete() {
             --output none
         printf " PURGED."
     fi
-    azrRegistry_del "keyvault"
+    azrRegistry_del "keyVault"
 }
 
 # EOF

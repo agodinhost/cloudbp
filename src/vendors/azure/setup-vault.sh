@@ -11,9 +11,9 @@ registry_appLoad
 
 AZURE_VENDOR="$(registry_vendorGet)"
 AZURE_VENDOR="${AZURE_VENDOR,,}"
-AZURE_KV="$(azrRegistry_get 'keyvault.name')"
+AZURE_KV="$(azrRegistry_get 'keyVault.name')"
 if [[ -z "${AZURE_KV}" ]]; then
-    AZURE_KV="${g_APPNAME}-keyvault-${gCUR_STAGE}"
+    AZURE_KV="${g_APPNAME}-kv-${gCUR_STAGE}"
 fi
 
 log "Key Vault: ${AZURE_KV}."

@@ -16,9 +16,14 @@ azrOpenTelemetry_extension_ensure() {
 }
 
 azrOpenTelemetry_create() {
-    local WORKSPACE_NAME="${1}"
-    local APP_INSIGHTS_NAME="${2}"
+    local -n resObj="${1:?resObj is required}"
+    local resource="${resObj[0]}"
+    local display="${resObj[1]}"
+    local WORKSPACE_NAME="${resObj[3]}"
+    local APP_INSIGHTS_NAME="${g_APPNAME}-appi-${gCUR_STAGE}"
 
+    log "${display}: ${WORKSPACE_NAME}"
+    log "Application Insights: ${APP_INSIGHTS_NAME}"
     azrOpenTelemetry_extension_ensure
 
     # Default retention per stage (days).
@@ -76,7 +81,7 @@ azrOpenTelemetry_create() {
         fi
         printf ' UPDATED.'
 
-        azrRegistry_set "otel.workspace.name" "${WORKSPACE_NAME}"
+        azrRegistry_set "${resource}.name" "${WORKSPACE_NAME}"
     fi
 
     local WORKSPACE_ID
@@ -110,7 +115,7 @@ azrOpenTelemetry_create() {
         fi
         printf ' CREATED.'
 
-        azrRegistry_set "otel.appInsights.name" "${APP_INSIGHTS_NAME}"
+        azrRegistry_set "appInsights.name" "${APP_INSIGHTS_NAME}"
 
         # The App* tables created by Application Insights keep data for 90 days by default and do NOT
         # follow the workspace default, so lower them explicitly. The tables only exist after the first
@@ -180,7 +185,8 @@ azrOpenTelemetry_delete() {
             --output none
         printf " DELETED."
     fi
-    azrRegistry_del "otel"
+    azrRegistry_del "openTelemetry"
+    azrRegistry_del "appInsights"
 }
 
 # EOF

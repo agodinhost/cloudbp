@@ -4,9 +4,12 @@ source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 # ---------------------------------------------------------------------------
 
 azrVnet_create() {
-    local VNET_NAME="${1}"
+    local -n resObj="${1:?resObj is required}"
+    local resource="${resObj[0]}"
+    local display="${resObj[1]}"
+    local VNET_NAME="${resObj[3]}"
 
-    log "Checking the Virtual Network '${VNET_NAME}' ..."
+    log "Checking the ${display} '${VNET_NAME}' ..."
     if ! azrResource_exists az network vnet show \
     --resource-group "${gAZ_RG}" \
     --name "${VNET_NAME}"; then
@@ -42,7 +45,7 @@ azrVnet_create() {
             --output none
         printf ' CREATED.'
 
-        azrRegistry_set "vnet.name" "${VNET_NAME}"
+        azrRegistry_set "${resource}.name" "${VNET_NAME}"
     fi
 }
 

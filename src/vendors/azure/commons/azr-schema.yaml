@@ -59,8 +59,8 @@ schema:
 # schema:
 #   vendor:
 #      resourceName: the resource's name.
-#        displayName: required, the resource's display name.
-#        shortName: optional, the resource's short name - equals to resourceName when not provided.
+#        displayName: optional, the resource's display name - equals to lowercase resourceName when not provided.
+#        shortName: optional, the resource's short name - equals to lowercase resourceName when not provided.
 # ----------------------------------------------------------------------------------------------------------------------
   azure:
     resourceGroup:

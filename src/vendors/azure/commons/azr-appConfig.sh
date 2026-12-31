@@ -80,29 +80,28 @@ az_appconfig_grant_access() {
 }
 
 az_appconfig_purge_and_create() {
-    # resObj[0] = resource
-    # resObj[1] = displayName
-    # resObj[2] = shortName
-    # resObj[3] = resourceName
     local -n resObj="${1:?resObj is required}"
-    local APPCONFIG_NAME="${3}"
-    log "Checking the App Configuration STORE: '${APPCONFIG_NAME}' ..."
-    if ! azrResource_exists az appconfig show --name "${APPCONFIG_NAME}" --resource-group "${gAZ_RG}"; then
+    local resource="${resObj[0]}"
+    local display="${resObj[1]}"
+    local resourceName="${resObj[3]}"
+    log "Checking the ${display}: '${resourceName}' ..."
+    if ! azrResource_exists az appconfig show --name "${resourceName}" --resource-group "${gAZ_RG}"; then
         az_resource_provider_register "Microsoft.AppConfiguration"
-        if az_appconfig_purge "${APPCONFIG_NAME}"; then
+        if az_appconfig_purge "${resourceName}"; then
             echo "Waiting for STORE to become available..."
         fi
-        az_appconfig_create "${APPCONFIG_NAME}"
-        az_appconfig_grant_access "${APPCONFIG_NAME}" "App Configuration Data Reader"
+        az_appconfig_create "${resourceName}"
+        az_appconfig_grant_access "${resourceName}" "App Configuration Data Reader"
 
         local APPCONFIG_ENDPOINT
         APPCONFIG_ENDPOINT=$(az appconfig show \
-            --name "${APPCONFIG_NAME}" \
+            --name "${resourceName}" \
             --resource-group "${gAZ_RG}" \
             --query endpoint -o tsv)
         log "App Configuration ENDPOINT: '${APPCONFIG_ENDPOINT}'."
-        azrRegistry_set "appconfig.endpoint" "${APPCONFIG_ENDPOINT}"
+        azrRegistry_set "${resource}.endpoint" "${APPCONFIG_ENDPOINT}"
     fi
+    azrRegistry_once "${resource}.name" "${resourceName}"
 }
 
 # Sets one key and value in App Configuration for a stage label.
@@ -178,7 +177,7 @@ az_appconfig_delete() {
             echo "Waiting for STORE to become available ..."
         fi
     fi
-    azrRegistry_del "appconfig"
+    azrRegistry_del "appConfig"
 }
 
 # EOF

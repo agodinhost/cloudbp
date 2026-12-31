@@ -12,7 +12,7 @@ azrRegistry_appLoad
 
 AZURE_VENDOR="$(get_vendor)"
 AZURE_VENDOR="${AZURE_VENDOR,,}"
-AZURE_APPCONFIG="$(azrRegistry_get 'appconfig.name')"
+AZURE_APPCONFIG="$(azrRegistry_get 'appConfig.name')"
 if [[ -z "${AZURE_APPCONFIG}" ]]; then
     AZURE_APPCONFIG="${gAZ_APP_NAME}-appconfig-${gAZ_STAGE}"
 fi

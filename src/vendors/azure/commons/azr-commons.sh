@@ -6,7 +6,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../../../commons.sh"
 
 # The project YAML files are in the folder where the command runs,
 # not in the tool folder.
-gAZR_SCHEMA_FILE="${gCLOUDBP_HOME}/src/verdors/azure/azr-schema.yaml"
+gAZR_SCHEMA_FILE="${gCLOUDBP_HOME}/src/vendors/azure/commons/azr-schema.yaml"
 # Convert Git Bash paths to Windows paths when necessary.
 if command -v cygpath >/dev/null 2>&1; then
     gAZR_SCHEMA_FILE="$(cygpath -w "${gAZR_SCHEMA_FILE}")"
@@ -227,19 +227,20 @@ azrSchema_get() {
 # resObj[3] = resourceName
 azrSchema_getResource() {
     local -n resObj="${1:?resObj is required}"
-    local resource value
+    local resource value lowerResource
     # resObj[0] = resource
     resource="${resObj[0]}"
-    value="$(azrSchema_get ".azure.${resource}")"
+    value="$(azrSchema_get ".schema.azure.${resource}")"
     if [[ -z "${value}" ]]; then
         error "Resource NOT FOUND: '${resource}'"
     fi
-    # resObj[1] = displayName
-    value="$(azrSchema_get ".azure.${resource}.displayName")"
-    resObj+=("${value:-$resource}")
-    # resObj[2] = shortName
-    value="$(azrSchema_get ".azure.${resource}.shortName")"
-    resObj+=("${value:-$resource}")
+    lowerResource="${resource,,}"
+    # resObj[1] = displayName, defaults to the lowercase resource name
+    value="$(azrSchema_get ".schema.azure.${resource}.displayName")"
+    resObj+=("${value:-$lowerResource}")
+    # resObj[2] = shortName, defaults to the lowercase resource name
+    value="$(azrSchema_get ".schema.azure.${resource}.shortName")"
+    resObj+=("${value:-$lowerResource}")
 }
 
 # Stops when the resource is already recorded for the current stage.
@@ -273,14 +274,16 @@ azrResource_prepareName() {
 }
 
 azrCreate_prepare() {
-    local -n prepArgs="${1:?prepArgs is required}"
+    local resource="${1:?resource is required}"
+    # shellcheck disable=SC2034
+    declare -ga actionArgs=("${resource}")
 
     azrCheck
     azrRegistry_rgLoad
 
-    azrSchema_getResource prepArgs
-    azrResource_notCreatedYet prepArgs
-    azrResource_prepareName prepArgs
+    azrSchema_getResource actionArgs
+    azrResource_notCreatedYet actionArgs
+    azrResource_prepareName actionArgs
 }
 
 # EOF

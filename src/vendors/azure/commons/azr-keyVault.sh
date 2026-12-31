@@ -46,12 +46,16 @@ azrKeyVault_secret_set() {
 }
 
 azrKeyVault_delete() {
-    local KV_NAME="${1}"
-    log "Checking Key Vault: '${KV_NAME}' ..."
+    local -n resObj="${1:?resObj is required}"
+    local resource="${resObj[0]}"
+    local display="${resObj[1]}"
+    local KV_NAME="${resObj[3]}"
+
+    log "Checking ${display}: '${KV_NAME}' ..."
     if azrResource_exists az keyvault show \
         --name "${KV_NAME}" \
         --resource-group "${gAZ_RG}"; then
-        log "Deleting Key Vault: '${KV_NAME}' ..."
+        log "Deleting ${display}: '${KV_NAME}' ..."
         printf "\n"
         az keyvault delete \
             --name "${KV_NAME}" \
@@ -60,7 +64,7 @@ azrKeyVault_delete() {
             --yes
         printf " DELETED."
 
-        log "Purging Key Vault: '${KV_NAME}' ..."
+        log "Purging ${display}: '${KV_NAME}' ..."
         printf "\n"
         az keyvault purge \
             --name "${KV_NAME}" \
@@ -68,7 +72,7 @@ azrKeyVault_delete() {
             --output none
         printf " PURGED."
     fi
-    azrRegistry_del "keyVault"
+    azrRegistry_del "${resource}"
 }
 
 # EOF

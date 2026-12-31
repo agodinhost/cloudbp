@@ -2,14 +2,6 @@
 # Usage: bash cloudbp.sh delete containerApps
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-containerApps.sh"
 
-azrCheck
-azrRegistry_rgLoad
-
-AZURE_ACA="$(azrRegistry_get "containerApps.name")"
-if [[ -z "${AZURE_ACA}" ]]; then
-    log "Container Apps Environment NOT FOUND in registry.yaml - NOTHING TO DELETE"
-else
-    azrContainerApps_delete "${AZURE_ACA}"
-fi
-
+azrDelete_prepare "containerApps"
+azrContainerApps_delete actionArgs
 log "DONE."

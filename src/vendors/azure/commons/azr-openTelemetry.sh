@@ -154,28 +154,34 @@ azrOpenTelemetry_create() {
 }
 
 azrOpenTelemetry_delete() {
-    local WORKSPACE_NAME="${1}"
-    local APP_INSIGHTS_NAME="${2}"
+    local -n resObj="${1:?resObj is required}"
+    local resource="${resObj[0]}"
+    local display="${resObj[1]}"
+    local WORKSPACE_NAME="${resObj[3]}"
+    local APP_INSIGHTS_NAME
+    APP_INSIGHTS_NAME="$(azrRegistry_get "appInsights.name")"
 
     azrOpenTelemetry_extension_ensure
 
-    log "Checking Application Insights: '${APP_INSIGHTS_NAME}' ..."
-    if azrResource_exists az monitor app-insights component show \
-        --resource-group "${gAZ_RG}" \
-        --app "${APP_INSIGHTS_NAME}"; then
-        log "Deleting Application Insights: '${APP_INSIGHTS_NAME}' ..."
-        az monitor app-insights component delete \
+    if [[ -n "${APP_INSIGHTS_NAME}" ]]; then
+        log "Checking Application Insights: '${APP_INSIGHTS_NAME}' ..."
+        if azrResource_exists az monitor app-insights component show \
             --resource-group "${gAZ_RG}" \
-            --app "${APP_INSIGHTS_NAME}" \
-            --output none
-        printf " DELETED."
+            --app "${APP_INSIGHTS_NAME}"; then
+            log "Deleting Application Insights: '${APP_INSIGHTS_NAME}' ..."
+            az monitor app-insights component delete \
+                --resource-group "${gAZ_RG}" \
+                --app "${APP_INSIGHTS_NAME}" \
+                --output none
+            printf " DELETED."
+        fi
     fi
 
-    log "Checking Log Analytics Workspace: '${WORKSPACE_NAME}' ..."
+    log "Checking ${display}: '${WORKSPACE_NAME}' ..."
     if azrResource_exists az monitor log-analytics workspace show \
         --resource-group "${gAZ_RG}" \
         --workspace-name "${WORKSPACE_NAME}"; then
-        log "Deleting Log Analytics Workspace: '${WORKSPACE_NAME}' ..."
+        log "Deleting ${display}: '${WORKSPACE_NAME}' ..."
         printf "\n"
         az monitor log-analytics workspace delete \
             --resource-group "${gAZ_RG}" \
@@ -185,7 +191,7 @@ azrOpenTelemetry_delete() {
             --output none
         printf " DELETED."
     fi
-    azrRegistry_del "openTelemetry"
+    azrRegistry_del "${resource}"
     azrRegistry_del "appInsights"
 }
 

@@ -61,7 +61,7 @@ azrServiceBus_create() {
           --output none
         printf ' CREATED.'
     fi
-    azrRegistry_set "serviceBus.topic" "${SBUS_TOPIC}"
+    azrRegistry_set "${resource}.topic" "${SBUS_TOPIC}"
 
     local SBUS_SUBSCRIPTION_DEF SBUS_SUBSCRIPTION
     SBUS_SUBSCRIPTION_DEF="${SBUS_NAME}-subscription"
@@ -83,16 +83,20 @@ azrServiceBus_create() {
           --output none
         printf ' CREATED.'
     fi
-    azrRegistry_set "serviceBus.subscription" "${SBUS_SUBSCRIPTION}"
+    azrRegistry_set "${resource}.subscription" "${SBUS_SUBSCRIPTION}"
 }
 
 azrServiceBus_delete() {
-    local SBUS_NAME="${1}"
-    log "Checking Service Bus: '${SBUS_NAME}' ..."
+    local -n resObj="${1:?resObj is required}"
+    local resource="${resObj[0]}"
+    local display="${resObj[1]}"
+    local SBUS_NAME="${resObj[3]}"
+
+    log "Checking ${display}: '${SBUS_NAME}' ..."
     if azrResource_exists az servicebus namespace show \
         --name "${SBUS_NAME}" \
         --resource-group "${gAZ_RG}"; then
-        log "Deleting Service Bus: '${SBUS_NAME}' ..."
+        log "Deleting ${display}: '${SBUS_NAME}' ..."
         printf "\n"
         az servicebus namespace delete \
             --name "${SBUS_NAME}" \
@@ -100,7 +104,7 @@ azrServiceBus_delete() {
             --output none
         printf " DELETED."
     fi
-    azrRegistry_del "serviceBus"
+    azrRegistry_del "${resource}"
 }
 
 # EOF

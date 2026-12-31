@@ -266,12 +266,16 @@ azrCosmosdb_create() {
 }
 
 azrCosmosdb_delete() {
-    local COSMOSDB_NAME="${1}"
-    log "Checking Cosmos DB: '${COSMOSDB_NAME}' ..."
+    local -n resObj="${1:?resObj is required}"
+    local resource="${resObj[0]}"
+    local display="${resObj[1]}"
+    local COSMOSDB_NAME="${resObj[3]}"
+
+    log "Checking ${display}: '${COSMOSDB_NAME}' ..."
     if azrResource_exists az cosmosdb show \
         --name "${COSMOSDB_NAME}" \
         --resource-group "${gAZ_RG}"; then
-        log "Deleting Cosmos DB: '${COSMOSDB_NAME}' ..."
+        log "Deleting ${display}: '${COSMOSDB_NAME}' ..."
         printf "\n"
         az cosmosdb delete \
             --name "${COSMOSDB_NAME}" \
@@ -279,7 +283,7 @@ azrCosmosdb_delete() {
             --output none
         printf " DELETED."
     fi
-    azrRegistry_del "cosmosdb"
+    azrRegistry_del "${resource}"
 }
 
 # EOF

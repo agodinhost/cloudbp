@@ -50,12 +50,16 @@ azrVnet_create() {
 }
 
 azrVnet_delete() {
-    local VNET_NAME="${1}"
-    log "Checking Virtual Network: '${VNET_NAME}' ..."
+    local -n resObj="${1:?resObj is required}"
+    local resource="${resObj[0]}"
+    local display="${resObj[1]}"
+    local VNET_NAME="${resObj[3]}"
+
+    log "Checking ${display}: '${VNET_NAME}' ..."
     if azrResource_exists az network vnet show \
         --name "${VNET_NAME}" \
         --resource-group "${gAZ_RG}"; then
-        log "Deleting Virtual Network: '${VNET_NAME}' ..."
+        log "Deleting ${display}: '${VNET_NAME}' ..."
         printf "\n"
         az network vnet delete \
             --resource-group "${gAZ_RG}" \
@@ -63,7 +67,7 @@ azrVnet_delete() {
             --output none
         printf " DELETED."
     fi
-    azrRegistry_del "vnet"
+    azrRegistry_del "${resource}"
 }
 
 # EOF

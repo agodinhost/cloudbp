@@ -245,7 +245,10 @@ azrContainerApps_create() {
 }
 
 azrContainerApps_delete() {
-    local ENV_NAME="${1}"
+    local -n resObj="${1:?resObj is required}"
+    local resource="${resObj[0]}"
+    local display="${resObj[1]}"
+    local ENV_NAME="${resObj[3]}"
 
     local CONTAINERS KEY APP_NAME CONTAINERS_PATH
     CONTAINERS_PATH="$(azrBlueprint_path "aca.containers")"
@@ -270,11 +273,11 @@ azrContainerApps_delete() {
         fi
     done <<< "${CONTAINERS}"
 
-    log "Checking the Container Apps Environment '${ENV_NAME}' ..."
+    log "Checking the ${display} Environment '${ENV_NAME}' ..."
     if azrResource_exists az containerapp env show \
         --name "${ENV_NAME}" \
         --resource-group "${gAZ_RG}"; then
-        log "Deleting the Container Apps Environment '${ENV_NAME}' ..."
+        log "Deleting the ${display} Environment '${ENV_NAME}' ..."
         printf '\n'
         az containerapp env delete \
             --name "${ENV_NAME}" \
@@ -283,7 +286,7 @@ azrContainerApps_delete() {
             --output none
         printf ' DELETED.'
     fi
-    azrRegistry_del "containerApps"
+    azrRegistry_del "${resource}"
 
     # Delete the Container Registry only when these scripts created it with the
     # default name. A name from the parameters can be shared with other apps.

@@ -159,25 +159,28 @@ azrAppConfig_set_feature() {
 }
 
 azrAppConfig_delete() {
-    local APPCONFIG_NAME="${1}"
-    log "Checking App Configuration STORE: '${APPCONFIG_NAME}' ..."
+    local -n resObj="${1:?resObj is required}"
+    local resource="${resObj[0]}"
+    local display="${resObj[1]}"
+    local resourceName="${resObj[3]}"
+    log "Checking ${display}: '${resourceName}' ..."
     if azrResource_exists az appconfig show \
-        --name "${APPCONFIG_NAME}" \
+        --name "${resourceName}" \
         --resource-group "${gAZ_RG}"; then
-        log "Deleting App Configuration STORE: '${APPCONFIG_NAME}' ..."
+        log "Deleting ${display}: '${resourceName}' ..."
         printf "\n"
         az appconfig delete \
-            --name "${APPCONFIG_NAME}" \
+            --name "${resourceName}" \
             --resource-group "${gAZ_RG}" \
             --output none \
             --yes
         printf " DELETED."
 
-        if azrAppConfig_purge "${APPCONFIG_NAME}"; then
+        if azrAppConfig_purge "${resourceName}"; then
             echo "Waiting for STORE to become available ..."
         fi
     fi
-    azrRegistry_del "appConfig"
+    azrRegistry_del "${resource}"
 }
 
 # EOF

@@ -25,20 +25,24 @@ azrResourceGroup_create() {
 }
 
 azrResourceGroup_delete() {
-    local RG_NAME="${1}"
-    log "Checking Resource Group: '${RG_NAME}' ..."
+    local -n resObj="${1:?resObj is required}"
+    local resource="${resObj[0]}"
+    local display="${resObj[1]}"
+    local resourceName="${resObj[3]}"
+
+    log "Checking ${display}: '${resourceName}' ..."
     if azrResource_exists az group show \
-        --name "${RG_NAME}"; then
-        log "Deleting Resource Group: '${RG_NAME}' ..."
+        --name "${resourceName}"; then
+        log "Deleting ${display}: '${resourceName}' ..."
         printf "\n"
         az group delete \
-            --name "${RG_NAME}" \
+            --name "${resourceName}" \
             --output none \
             --yes
             #--no-wait
         printf " DELETED."
     fi
-    azrRegistry_del "resourceGroup"
+    azrRegistry_del "${resource}"
 }
 
 # EOF

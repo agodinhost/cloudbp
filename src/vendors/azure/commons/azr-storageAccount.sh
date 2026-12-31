@@ -101,12 +101,16 @@ azrStorageAccount_create() {
 }
 
 azrStorageAccount_delete() {
-    local SA_NAME="${1}"
-    log "Checking Storage Account: '${SA_NAME}' ..."
+    local -n resObj="${1:?resObj is required}"
+    local resource="${resObj[0]}"
+    local display="${resObj[1]}"
+    local SA_NAME="${resObj[3]}"
+
+    log "Checking ${display}: '${SA_NAME}' ..."
     if azrResource_exists az storage account show \
         --name "${SA_NAME}" \
         --resource-group "${gAZ_RG}"; then
-        log "Deleting Storage Account: '${SA_NAME}' ..."
+        log "Deleting ${display}: '${SA_NAME}' ..."
         printf "\n"
         az storage account delete \
             --name "${SA_NAME}" \
@@ -115,7 +119,7 @@ azrStorageAccount_delete() {
             --yes
         printf " DELETED."
     fi
-    azrRegistry_del "storageAccount"
+    azrRegistry_del "${resource}"
 }
 
 # EOF

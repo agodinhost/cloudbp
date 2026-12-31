@@ -104,13 +104,16 @@ azrFunctionApps_create() {
 }
 
 azrFunctionApps_delete() {
-    local FUNCTION_NAME="${1}"
+    local -n resObj="${1:?resObj is required}"
+    local resource="${resObj[0]}"
+    local display="${resObj[1]}"
+    local FUNCTION_NAME="${resObj[3]}"
 
-    log "Checking the Function App: '${FUNCTION_NAME}' ..."
+    log "Checking the ${display} '${FUNCTION_NAME}' ..."
     if azrResource_exists az functionapp show \
         --name "${FUNCTION_NAME}" \
         --resource-group "${gAZ_RG}"; then
-        log "Deleting the Function App: '${FUNCTION_NAME}' ..."
+        log "Deleting the ${display} '${FUNCTION_NAME}' ..."
         printf "\n"
         az functionapp delete \
             --name "${FUNCTION_NAME}" \
@@ -118,7 +121,7 @@ azrFunctionApps_delete() {
             --output none
         printf " DELETED."
     fi
-    azrRegistry_del "functionApps"
+    azrRegistry_del "${resource}"
 }
 
 # EOF

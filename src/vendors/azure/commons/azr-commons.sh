@@ -260,7 +260,7 @@ azrResource_prepareName() {
 
     local name
     name="${g_APPNAME}-${short}-${gCUR_STAGE}"
-    # result[3] = name
+    # resObj[3] = name
     resObj+=("${name:-$resource}")
     log "${display}: ${name}"
 }
@@ -288,11 +288,22 @@ azrDelete_prepare() {
     declare -ga actionArgs=("${resource}")
 
     azrCheck
-    azrRegistry_rgLoad
+    if [[ "${resource}" == "resourceGroup" ]]; then
+        registry_appLoad
+    else
+        azrRegistry_rgLoad
+    fi
 
     azrSchema_getResource actionArgs
-    azrResource_notCreatedYet actionArgs
-    azrResource_prepareName actionArgs
+
+    local display name
+    display="${actionArgs[1]}"
+    name="$(azrRegistry_get "${resource}.name")"
+    if [[ -z "${name}" ]]; then
+        error "${display} NOT FOUND in registry.yaml - NOTHING TO DELETE"
+    fi
+    # actionArgs[3] = name
+    actionArgs+=("${name}")
 }
 
 # EOF

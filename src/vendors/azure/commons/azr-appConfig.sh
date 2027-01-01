@@ -12,6 +12,7 @@ azrAppConfig_purge() {
         -o tsv)"
     if [[ -n "${deleted_location}" ]]; then
         log "Purging App Configuration STORE '${APPCONFIG_NAME}' (${deleted_location}) ..."
+        printf "\n"
         az appconfig purge \
             --name "${APPCONFIG_NAME}" \
             --location "${deleted_location}" \
@@ -33,6 +34,7 @@ azrAppConfig_create() {
     local retry_delay=90
     for ((i=1; i<=max_retries; i++)); do
         log "Creating the App Configuration STORE '${APPCONFIG_NAME}' in '${gAZ_LOCATION}' (attempt ${i}/${max_retries}) ..."
+        printf "\n"
         if az appconfig create \
             --name "${APPCONFIG_NAME}" \
             --resource-group "${gAZ_RG}" \
@@ -68,6 +70,7 @@ azrAppConfig_grantAccess() {
 
     if [[ -n "${USER_ID}" ]]; then
         log "Granting '${APPCONFIG_ROLE}' to the signed-in user ..."
+        printf "\n"
         az role assignment create \
             --assignee "${USER_ID}" \
             --role "${APPCONFIG_ROLE}" \
@@ -91,6 +94,9 @@ azrAppConfig_purgeAndCreate() {
             echo "Waiting for STORE to become available..."
         fi
         azrAppConfig_create "${resourceName}"
+
+        azrRegistry_set "${resource}.name" "${resourceName}"
+
         azrAppConfig_grantAccess "${resourceName}" "App Configuration Data Reader"
 
         local APPCONFIG_ENDPOINT
@@ -101,7 +107,6 @@ azrAppConfig_purgeAndCreate() {
         log "App Configuration ENDPOINT: '${APPCONFIG_ENDPOINT}'."
         azrRegistry_set "${resource}.endpoint" "${APPCONFIG_ENDPOINT}"
     fi
-    azrRegistry_once "${resource}.name" "${resourceName}"
 }
 
 # Sets one key and value in App Configuration for a stage label.
@@ -176,11 +181,12 @@ azrAppConfig_delete() {
             --yes
         printf " DELETED."
 
+        azrRegistry_del "${resource}"
+
         if azrAppConfig_purge "${resourceName}"; then
             echo "Waiting for STORE to become available ..."
         fi
     fi
-    azrRegistry_del "${resource}"
 }
 
 # EOF

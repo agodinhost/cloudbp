@@ -19,7 +19,7 @@ declare -ga gACTION_ARGS=()
 
 azrRegistry_rgLoad() {
     registry_appLoad
-    gAZ_RG="$(azrRegistry_req "$(azrSchema_get 'registryKeys.resourceGroupName')")"
+    gAZ_RG="$(azrRegistry_req "resourceGroup.name")"
     log "Resource Group: '${gAZ_RG}'."
 }
 
@@ -209,6 +209,54 @@ azrResourceProvider_register() {
 
 # ----------------------------------------------------------------------------------------------------------------------
 
+# Validates the Azure Special Name (name for Storage Account)
+azrSpecial_nameValidate() {
+    local SA_NAME="${1}"
+    if [[ ! "${SA_NAME}" =~ ^[a-z0-9]{3,24}$ ]]; then
+        error "Invalid Storage Account name: ${SA_NAME} - Use 3-24 lowercase letters or numbers only"
+    fi
+}
+
+# Generates a valid Azure Special Name (name for Storage Account).
+# Format: <sanitized-app-name><random-suffix>
+# Maximum length: 24 characters.
+azrSpecial_nameGenerate() {
+    local APPNAME="${1}"
+    # Generate an 4-character random suffix.
+    local suffix
+    suffix=""
+    if command -v uuidgen >/dev/null 2>&1; then
+        suffix="$(uuidgen | tr -d '-' | tr '[:upper:]' '[:lower:]' | cut -c1-4)"
+    elif command -v openssl >/dev/null 2>&1; then
+        suffix="$(openssl rand -hex 8 | cut -c1-4)"
+    else
+        suffix="$(date +%s%N | sha256sum | cut -c1-4)"
+    fi
+    # Convert to lowercase and remove invalid characters.
+    local prefix
+    prefix="$(printf '%s' "${APPNAME}" |
+        tr '[:upper:]' '[:lower:]' |
+        tr -cd 'a-z0-9')"
+    # Reserve 4 characters for the suffix.
+    prefix="${prefix:0:20}"
+    # Ensure the prefix is not empty.
+    if [[ -z "${prefix}" ]]; then
+        prefix="sa"
+    fi
+    printf '%s%s\n' "${prefix}" "${suffix}"
+}
+
+azrSpecial_namePrepare() {
+    local -n resObj="${1:?resObj is required}"
+    local name="${resObj[3]}"
+    local specialName
+    specialName="$(azrSpecial_nameGenerate "${name}")"
+    azrSpecial_nameValidate "${specialName}"
+    resObj[3]="${specialName}"
+}
+
+# ----------------------------------------------------------------------------------------------------------------------
+
 # Reads a YAML property.
 azrSchema_get() {
     local path="${1:?Path is required}"
@@ -242,14 +290,26 @@ azrSchema_getResource() {
 # Stops when the resource is already recorded for the current stage.
 azrResource_notCreatedYet() {
     local -n resObj="${1:?resObj is required}"
-    local resource display short name
+    local resource display name
     resource="${resObj[0]}"
     display="${resObj[1]}"
-    short="${resObj[2]}"
     name="$(azrRegistry_get "${resource}.name")"
     if [[ -n "${name}" ]]; then
         error "${display} '${name}' ALREADY CREATED"
     fi
+}
+
+azrResource_alreadyCreated() {
+    local -n resObj="${1:?resObj is required}"
+    local resource display name
+    resource="${resObj[0]}"
+    display="${resObj[1]}"
+    name="$(azrRegistry_get "${resource}.name")"
+    if [[ -z "${name}" ]]; then
+        error "${display} NOT FOUND in registry.yaml - NOTHING TO DELETE"
+    fi
+    # resObj[3] = name
+    resObj+=("${name}")
 }
 
 azrResource_prepareName() {
@@ -309,15 +369,7 @@ azrDelete_prepare() {
 
     azrSchema_getResource gACTION_ARGS
     blueprint_resourceDeclared ".azure.${gACTION_ARGS[0]}"
-
-    local display name
-    display="${gACTION_ARGS[1]}"
-    name="$(azrRegistry_get "${resource}.name")"
-    if [[ -z "${name}" ]]; then
-        error "${display} NOT FOUND in registry.yaml - NOTHING TO DELETE"
-    fi
-    # gACTION_ARGS[3] = name
-    gACTION_ARGS+=("${name}")
+    azrResource_alreadyCreated gACTION_ARGS
 }
 
 # EOF

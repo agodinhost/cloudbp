@@ -3,10 +3,15 @@
 source "$(dirname "${BASH_SOURCE[0]}")/azr-commons.sh"
 # ---------------------------------------------------------------------------
 
-azrStorageAccount_setEndpoint() {
-    local SA_NAME="${1}"
+azrStorageAccount_setRegistry() {
+    local -n resObj2="${1:?resObj2 is required}"
+    local resource="${resObj2[0]}"
+    local display="${resObj2[1]}"
+    local SA_NAME="${resObj2[3]}"
 
-    log "Reading the Storage Account CONNECTION string of '${SA_NAME}' ..."
+    azrRegistry_set "${resource}.name" "${SA_NAME}"
+
+    log "Reading the ${display} CONNECTION string of '${SA_NAME}' ..."
     local SA_CONNECTION
     SA_CONNECTION="$(az storage account show-connection-string \
             --resource-group "${gAZ_RG}" \
@@ -14,56 +19,11 @@ azrStorageAccount_setEndpoint() {
             --query connectionString \
             --output tsv)"
     if [[ -z "${SA_CONNECTION}" ]]; then
-        error "Could not read the Storage Account CONNECTION string of '${SA_NAME}'."
+        error "Could not read the ${display} CONNECTION string of '${SA_NAME}'."
     fi
     printf ' OK.'
-    azrRegistry_set "$(azrSchema_get "registryKeys.storageAccountConnection")" "${SA_CONNECTION}"
-}
 
-# Validates the Azure Storage Account naming rules.
-azrStorageAccount_nameValidate() {
-    local SA_NAME="${1}"
-    if [[ ! "${SA_NAME}" =~ ^[a-z0-9]{3,24}$ ]]; then
-        error "Invalid Storage Account name: ${SA_NAME} - Use 3-24 lowercase letters or numbers only"
-    fi
-}
-
-# Generates a valid Azure Storage Account name.
-# Format: <sanitized-app-name><random-suffix>
-# Maximum length: 24 characters.
-azrStorageAccount_nameGenerate() {
-    local APPNAME="${1}"
-
-    # Generate an 4-character random suffix.
-    local suffix
-    suffix=""
-    if command -v uuidgen >/dev/null 2>&1; then
-        suffix="$(uuidgen | tr -d '-' | tr '[:upper:]' '[:lower:]' | cut -c1-4)"
-    elif command -v openssl >/dev/null 2>&1; then
-        suffix="$(openssl rand -hex 8 | cut -c1-4)"
-    else
-        suffix="$(date +%s%N | sha256sum | cut -c1-4)"
-    fi
-
-    # Convert to lowercase and remove invalid characters.
-    local prefix
-    prefix="$(printf '%s' "${APPNAME}" |
-        tr '[:upper:]' '[:lower:]' |
-        tr -cd 'a-z0-9')"
-
-    # Reserve 4 characters for the suffix.
-    prefix="${prefix:0:20}"
-
-    # Ensure the prefix is not empty.
-    if [[ -z "${prefix}" ]]; then
-        prefix="st"
-    fi
-
-    local SA_NAME
-    SA_NAME="${prefix}${suffix}"
-    azrStorageAccount_nameValidate "${SA_NAME}"
-
-    printf '%s%s\n' "${prefix}" "${suffix}"
+    azrRegistry_set "${resource}.connection" "${SA_CONNECTION}"
 }
 
 azrStorageAccount_create() {
@@ -80,6 +40,7 @@ azrStorageAccount_create() {
         azrResourceProvider_register "Microsoft.Storage"
 
         log "Creating the ${display} '${SA_NAME}' in location '${gAZ_LOCATION}' ..."
+        printf "\n"
         az storage account create \
             --resource-group "${gAZ_RG}" \
             --name "${SA_NAME}" \
@@ -89,14 +50,8 @@ azrStorageAccount_create() {
             --access-tier "Hot" \
             -o none
         printf ' CREATED.'
-    fi
 
-    # Record the name and the connection string also when the account already exists.
-    if [[ -z "$(azrRegistry_get "${resource}.name")" ]]; then
-        azrRegistry_set "${resource}.name" "${SA_NAME}"
-    fi
-    if [[ -z "$(azrRegistry_get "$(azrSchema_get "registryKeys.storageAccountConnection")")" ]]; then
-        azrStorageAccount_setEndpoint "${SA_NAME}"
+        azrStorageAccount_setRegistry resObj
     fi
 }
 
@@ -118,8 +73,9 @@ azrStorageAccount_delete() {
             --output none \
             --yes
         printf " DELETED."
+
+        azrRegistry_del "${resource}"
     fi
-    azrRegistry_del "${resource}"
 }
 
 # EOF

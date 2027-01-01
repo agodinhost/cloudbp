@@ -115,32 +115,3 @@ schema:
 
     vnet:
       displayName: Virtual Network
-
-    # Registry key paths relative to the stage block.
-    # TODO: não gostei! remover isso
-    registryKeys:
-      resourceGroupName: resourceGroup.name
-      storageAccountName: storageAccount.name
-      storageAccountConnection: storageAccount.connection
-      keyVaultName: keyVault.name
-      appConfigName: appConfig.name
-      appInsights: appInsights
-      appInsightsName: appInsights.name
-      openTelemetryName: openTelemetry.name
-      serviceBusName: serviceBus.name
-      serviceBusTopic: serviceBus.topic
-      serviceBusSubscription: serviceBus.subscription
-      serviceBusConnection: serviceBus.connection
-      cosmosdbName: cosmosdb.name
-      cosmosdbEndpoint: cosmosdb.endpoint
-      cosmosdbKey: cosmosdb.key
-      cosmosdbDatabaseName: cosmosdb.database.name
-      cosmosdbContainers: cosmosdb.database.containers
-      cosmosdbLeases: cosmosdb.database.leases
-      containerAppsName: containerApps.name
-      containerAppsContainers: containerApps.containers
-      acr: acr
-      acrName: acr.name
-      functionAppsName: functionApps.name
-      vnetName: vnet.name
-

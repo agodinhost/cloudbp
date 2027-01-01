@@ -20,8 +20,9 @@ azrResourceGroup_create() {
             error "Failed to create ${display} '${resourceName}' in '${gAZ_LOCATION}'"
         fi
         printf ' CREATED.'
+
+        azrRegistry_set "${resource}.name" "${resourceName}"
     fi
-    azrRegistry_once "${resource}.name" "${resourceName}"
 }
 
 azrResourceGroup_delete() {
@@ -40,8 +41,9 @@ azrResourceGroup_delete() {
             --output none \
             --yes
         printf " DELETED."
+
+        azrRegistry_del "${resource}"
     fi
-    azrRegistry_del "${resource}"
 }
 
 # EOF

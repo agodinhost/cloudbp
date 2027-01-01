@@ -42,7 +42,7 @@ cloudbp/                     the tool folder (can be on the OS PATH)
 │       ├── azure/           provider folder for Azure
 │       │   ├── create-<resource>.sh one action file per resource
 │       │   ├── delete-<resource>.sh one action file per resource
-│       │   ├── update-<resource>.sh sets properties, features or vault values
+│       │   ├── update-<resource>.sh sets properties, features or secrets values
 │       │   ├── select-<target>.sh   selects the stage or the vendor
 │       │   ├── list-<target>.sh     lists one YAML file
 │       │   ├── commons/             Azure shared functions
@@ -63,16 +63,18 @@ Each application project has its own YAML files, in the folder where you run the
 <project>/cloudbp/
 ├── blueprint.yaml           manual parameters (read only)
 ├── registry.yaml            resource registry (read and written)
-├── vault.yaml               vault values, by stage (read only)
-└── config.yaml              app config and feature flags, by stage (read only)
+├── secrets.yaml             secret values, by stage (read only)
+├── properties.yaml          property values, by stage (read only)
+└── features.yaml            feature flags, by stage (read only)
 ```
 
 | File | Purpose |
 |---|---|
 | `blueprint.yaml` | Manual parameters and stage values. The scripts only read it. |
 | `registry.yaml` | Resource names, identifiers, and the values used during provisioning. The scripts read and write it. |
-| `vault.yaml` | Vault values, by stage. The scripts only read it. |
-| `config.yaml` | App config and feature flags, by stage. The scripts only read it. |
+| `secrets.yaml` | Secret values, by stage. The scripts only read it. |
+| `properties.yaml` | Property values, by stage. The scripts only read it. |
+| `features.yaml` | Feature flags, by stage. The scripts only read it. |
 
 Below `app` only `app.name` and the stage list stay. All provider values live below the
 provider key, for example `azure`. The current provider is stored in `app.vendor` in `registry.yaml`.
@@ -99,8 +101,8 @@ cloudbp.sh create openTelemetry
 
 `cloudbp.sh` takes the action and the resource. The action is `create`,
 `delete`, `list` or `update`. For `list`, the resource is the target to list:
-`registry`, `blueprint`, `config` (config values and feature flags) or `vault` (vault key names).
-For `update`, the resource is `properties`, `features` or `vault`.
+`registry`, `blueprint`, `properties` (property values), `features` (feature flags) or `secrets` (secret key names).
+For `update`, the resource is `properties`, `features` or `secrets`.
 The current vendor comes from `app.vendor` in `registry.yaml`.
 Run it from the project folder that has the YAML files.
 
@@ -111,11 +113,12 @@ bash ../../cloudbp/cloudbp.sh create containerApps
 bash ../../cloudbp/cloudbp.sh delete openTelemetry
 bash ../../cloudbp/cloudbp.sh list registry
 bash ../../cloudbp/cloudbp.sh list blueprint
-bash ../../cloudbp/cloudbp.sh list config
-bash ../../cloudbp/cloudbp.sh list vault
+bash ../../cloudbp/cloudbp.sh list properties
+bash ../../cloudbp/cloudbp.sh list features
+bash ../../cloudbp/cloudbp.sh list secrets
 bash ../../cloudbp/cloudbp.sh update properties
 bash ../../cloudbp/cloudbp.sh update features
-bash ../../cloudbp/cloudbp.sh update vault
+bash ../../cloudbp/cloudbp.sh update secrets
 bash ../../cloudbp/cloudbp.sh select stage dev
 bash ../../cloudbp/cloudbp.sh select vendor azure
 ```
@@ -142,7 +145,7 @@ and `create keyVault` first. `update` uses the current stage as the App Configur
   uses the description of the nearest parent block.
 - `update features`: sets each item under `<vendor>.features` as a feature flag.
   The value is `true` or `false`. The `description` key sets the feature description.
-- `update vault`: sets each item under `<vendor>.vault` as a Key Vault secret.
+- `update secrets`: sets each item under `<vendor>.vault` as a Key Vault secret.
   A stage value overrides the `value` key. Underscores in key names become `-`,
   because Key Vault secret names allow only letters, digits and dashes.
 
@@ -280,8 +283,9 @@ The test needs ShellCheck and does not touch Azure.
   Each one sources `azr-commons.sh` and is sourced by its action script.
 - `blueprint.yaml`: manual parameters, in the project folder. The scripts only read it.
 - `registry.yaml`: resource registry, in the project folder. The scripts read and write it.
-- `vault.yaml`: vault values, by stage, in the project folder. The scripts only read it.
-- `config.yaml`: app config and feature flags, by stage, in the project folder. The scripts only read it.
+- `secrets.yaml`: secret values, by stage, in the project folder. The scripts only read it.
+- `properties.yaml`: property values, by stage, in the project folder. The scripts only read it.
+- `features.yaml`: feature flags, by stage, in the project folder. The scripts only read it.
 - `src/vendors/azure/select-stage.sh`: select the current stage of the current vendor in `registry.yaml`.
 - `src/vendors/azure/select-vendor.sh`: select the current provider in `registry.yaml`.
 - `src/vendors/azure/xx/xx-app-vendor.sh`: change the current provider in `registry.yaml`.
@@ -289,14 +293,16 @@ The test needs ShellCheck and does not touch Azure.
   from `registry.yaml`.
 - `src/vendors/azure/list-blueprint.sh`: list the blueprint values for the current vendor and stage
   from `blueprint.yaml`. A stage value overrides the vendor default.
-- `src/vendors/azure/list-config.sh`: list the config values and feature flags for the current vendor and stage
-  from `config.yaml`. A stage value overrides the `value` key.
-- `src/vendors/azure/list-vault.sh`: list the vault key names for the current vendor from `vault.yaml`.
-- `src/vendors/azure/update-properties.sh`: set the properties from `config.yaml` in App Configuration
+- `src/vendors/azure/list-properties.sh`: list the properties for the current vendor and stage
+  from `properties.yaml`. A stage value overrides the `value` key.
+- `src/vendors/azure/list-features.sh`: list the feature flags for the current vendor and stage
+  from `features.yaml`. A stage value overrides the `value` key.
+- `src/vendors/azure/list-secrets.sh`: list the secret key names for the current vendor from `secrets.yaml`.
+- `src/vendors/azure/update-properties.sh`: set the properties from `properties.yaml` in App Configuration
   for the current vendor and stage.
-- `src/vendors/azure/update-features.sh`: set the feature flags from `config.yaml` in App Configuration
+- `src/vendors/azure/update-features.sh`: set the feature flags from `features.yaml` in App Configuration
   for the current vendor and stage.
-- `src/vendors/azure/update-vault.sh`: set the vault secrets from `vault.yaml` in Key Vault
+- `src/vendors/azure/update-secrets.sh`: set the secrets from `secrets.yaml` in Key Vault
   for the current vendor and stage.
 - `.shellcheckrc`: ShellCheck configuration for this folder.
 - `tests/shellcheck.test.sh`: ShellCheck test for the dispatcher and every script.

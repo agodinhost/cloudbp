@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
-# Lists the vault keys for the current vendor.
-# Usage: cloudbp.sh list vault
-# Prints the key names only. The values stay in vault.yaml.
+# Lists the secret keys for the current vendor.
+# Usage: cloudbp.sh list secrets
+# Prints the key names only. The values stay in secrets.yaml.
 # ---------------------------------------------------------------------------
 source "$(dirname "${BASH_SOURCE[0]}")/../../commons.sh"
 

@@ -3,11 +3,11 @@
 # cloudbp: runs one action for the current cloud provider.
 #
 # > cloudbp.sh <create|delete> <resource>
-# > cloudbp.sh list <registry|blueprint|config|vault>
+# > cloudbp.sh list <registry|blueprint|properties|features|secrets>
 # > cloudbp.sh select <stage|vendor>
 # > cloudbp.sh create <resource> <value>
 # > cloudbp.sh delete <resource> <value>
-# > cloudbp.sh update <properties|features|vault>
+# > cloudbp.sh update <properties|features|secrets>
 #
 # > cloudbp.sh list registry
 # > cloudbp.sh select stage dev
@@ -17,7 +17,7 @@
 #
 # The current provider comes from app.vendor in registry.yaml.
 # Run it from the project folder. The YAML files (blueprint.yaml,
-# registry.yaml, vault.yaml, config.yaml)
+# registry.yaml, secrets.yaml, properties.yaml, features.yaml)
 # are read from the current folder, not from this tool folder.
 #
 # The action file lives in the provider folder:

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
 # Sets the Key Vault secrets for the current vendor and stage.
-# Usage: cloudbp.sh update vault
+# Usage: cloudbp.sh update secrets
 # A stage value overrides the value key. Secret names use '-' instead of '_'.
 # ---------------------------------------------------------------------------
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-keyVault.sh"

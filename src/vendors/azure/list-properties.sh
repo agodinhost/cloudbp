@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
-# Lists the app config values and feature flags for the current vendor and stage.
-# Usage: cloudbp.sh list config
+# Lists the properties for the current vendor and stage.
+# Usage: cloudbp.sh list properties
 # A stage value overrides the value key. Empty values show as empty.
 # ---------------------------------------------------------------------------
 source "$(dirname "${BASH_SOURCE[0]}")/../../commons.sh"
@@ -51,6 +51,5 @@ yq -o=json '.' "${gPROPS_FILE}" | jq -r --arg v "${VENDOR}" --arg s "${STAGE}" '
         end;
 
     .[$v] as $c
-    | ((($c // {}).config // {}) | resolve($s) | flat("config")),
-      ((($c // {}).features // {}) | resolve($s) | flat("features"))
+    | (($c // {}).properties // {}) | resolve($s) | flat("properties")
 '

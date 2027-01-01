@@ -40,7 +40,7 @@ while IFS=$'\t' read -r KEY VALUE DESCRIPTION; do
             ;;
     esac
     log "Setting feature '${KEY}' = ${VALUE} (label '${gCUR_STAGE}') ..."
-    azrAppConfig_setFeature "${APPCONFIG}" "${KEY}" "${VALUE}" "${gCUR_STAGE}" "${DESCRIPTION}"
+    azrAppConfig_setFeatureValue "${APPCONFIG}" "${KEY}" "${VALUE}" "${gCUR_STAGE}" "${DESCRIPTION}"
     SET_COUNT=$((SET_COUNT + 1))
 done <<< "${ENTRIES}"
 

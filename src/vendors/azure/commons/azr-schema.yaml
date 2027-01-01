@@ -117,6 +117,7 @@ schema:
       displayName: Virtual Network
 
     # Registry key paths relative to the stage block.
+    # TODO: não gostei! remover isso
     registryKeys:
       resourceGroupName: resourceGroup.name
       storageAccountName: storageAccount.name

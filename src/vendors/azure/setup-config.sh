@@ -32,7 +32,7 @@ while IFS=$'\t' read -r KEY VALUE DESCRIPTION; do
         continue
     fi
     log "Setting config '${KEY}' (label '${gCUR_STAGE}') ..."
-    azrAppConfig_setKv "${APPCONFIG}" "${KEY}" "${VALUE}" "${gCUR_STAGE}" "${DESCRIPTION}"
+    azrAppConfig_setKeyValue "${APPCONFIG}" "${KEY}" "${VALUE}" "${gCUR_STAGE}" "${DESCRIPTION}"
     SET_COUNT=$((SET_COUNT + 1))
 done <<< "${ENTRIES}"
 

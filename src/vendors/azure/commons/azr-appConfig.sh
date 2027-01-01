@@ -106,7 +106,7 @@ azrAppConfig_purgeAndCreate() {
 
 # Sets one key and value in App Configuration for a stage label.
 # DESCRIPTION is optional. The description is set only when it is not empty.
-azrAppConfig_setKv() {
+azrAppConfig_setKeyValue() {
     local APPCONFIG_NAME="${1:?App Configuration name is required}"
     local KEY="${2:?Key is required}"
     local VALUE="${3?Value is required}"
@@ -127,7 +127,7 @@ azrAppConfig_setKv() {
 
 # Sets one feature flag in App Configuration for a stage label.
 # VALUE is true or false. DESCRIPTION is optional.
-azrAppConfig_setFeature() {
+azrAppConfig_setFeatureValue() {
     local APPCONFIG_NAME="${1:?App Configuration name is required}"
     local FEATURE="${2:?Feature name is required}"
     local VALUE="${3:?Feature value is required}"

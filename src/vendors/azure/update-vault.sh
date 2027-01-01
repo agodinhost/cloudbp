@@ -1,24 +1,17 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
 # Sets the Key Vault secrets for the current vendor and stage.
-# Usage: cloudbp.sh setup vault
+# Usage: cloudbp.sh update vault
 # A stage value overrides the value key. Secret names use '-' instead of '_'.
 # ---------------------------------------------------------------------------
 source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-keyVault.sh"
 
 azr_check
 registry_appLoad
+KEYVAULT="$(azrRegistry_req "keyVault.name")"
+log "Key Vault: ${KEYVAULT} (label '${gCUR_STAGE}')."
 
-VENDOR="$(registry_vendorGet)"
-VENDOR="${VENDOR,,}"
-KV="$(azrRegistry_get "$(azrSchema_get 'registryKeys.keyVaultName')")"
-if [[ -z "${KV}" ]]; then
-    KV="${gAPP_NAME}-$(azrSchema_get 'keyVault.shortName')-${gCUR_STAGE}"
-fi
-
-log "Key Vault: ${KV}."
-
-ENTRIES="$(yaml_stageEntries "${gVAULT_FILE}" "[\"${VENDOR}\",\"vault\"]" "${gCUR_STAGE}")"
+ENTRIES="$(yaml_stageEntries "${gSECRETS_FILE}" "[\"${gCUR_VENDOR}\",\"vault\"]" "${gCUR_STAGE}")"
 SET_COUNT=0
 SKIP_COUNT=0
 
@@ -36,7 +29,7 @@ while IFS=$'\t' read -r KEY VALUE _; do
     else
         log "Setting secret '${KEY}' ..."
     fi
-    azrKeyVault_secretSet "${KV}" "${SECRET_NAME}" "${VALUE}"
+    azrKeyVault_secretSet "${KEYVAULT}" "${SECRET_NAME}" "${VALUE}"
     SET_COUNT=$((SET_COUNT + 1))
 done <<< "${ENTRIES}"
 

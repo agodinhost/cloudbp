@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
 # Sets the feature flags in App Configuration for the current vendor and stage.
-# Usage: cloudbp.sh setup features
+# Usage: cloudbp.sh update features
 # The stage is the App Configuration label. A stage value overrides the value key.
 # Each value is true or false.
 # ---------------------------------------------------------------------------
@@ -9,17 +9,10 @@ source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-appConfig.sh"
 
 azr_check
 registry_appLoad
-
-VENDOR="$(registry_vendorGet)"
-VENDOR="${VENDOR,,}"
-APPCONFIG="$(azrRegistry_get "$(azrSchema_get 'registryKeys.appConfigName')")"
-if [[ -z "${APPCONFIG}" ]]; then
-    APPCONFIG="${gAPP_NAME}-$(azrSchema_get 'appConfig.shortName')-${gCUR_STAGE}"
-fi
-
+APPCONFIG="$(azrRegistry_req "appConfig.name")"
 log "App Configuration: ${APPCONFIG} (label '${gCUR_STAGE}')."
 
-ENTRIES="$(yaml_stageEntries "${gCONFIG_FILE}" "[\"${VENDOR}\",\"features\"]" "${gCUR_STAGE}")"
+ENTRIES="$(yaml_stageEntries "${gFEATS_FILE}" "[\"${gCUR_VENDOR}\",\"features\"]" "${gCUR_STAGE}")"
 SET_COUNT=0
 SKIP_COUNT=0
 

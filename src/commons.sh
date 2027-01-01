@@ -7,18 +7,20 @@ export MSYS_NO_PATHCONV=1
 
 # The project YAML files are in the folder where the command runs,
 # not in the tool folder.
-declare -g gPROJECT_DIR gBLUEPRINT_FILE gREGISTRY_FILE gVAULT_FILE gCONFIG_FILE
+declare -g gPROJECT_DIR gBLUEPRINT_FILE gREGISTRY_FILE gSECRETS_FILE gPROPS_FILE gFEATS_FILE
 gPROJECT_DIR="$(pwd)"
 gBLUEPRINT_FILE="${gPROJECT_DIR}/blueprint.yaml"
 gREGISTRY_FILE="${gPROJECT_DIR}/registry.yaml"
-gVAULT_FILE="${gPROJECT_DIR}/vault.yaml"
-gCONFIG_FILE="${gPROJECT_DIR}/config.yaml"
+gSECRETS_FILE="${gPROJECT_DIR}/secrets.yaml"
+gPROPS_FILE="${gPROJECT_DIR}/properties.yaml"
+gFEATS_FILE="${gPROJECT_DIR}/features.yaml"
 # Convert Git Bash paths to Windows paths when necessary.
 if command -v cygpath >/dev/null 2>&1; then
     gBLUEPRINT_FILE="$(cygpath -w "${gBLUEPRINT_FILE}")"
     gREGISTRY_FILE="$(cygpath -w "${gREGISTRY_FILE}")"
-    gVAULT_FILE="$(cygpath -w "${gVAULT_FILE}")"
-    gCONFIG_FILE="$(cygpath -w "${gCONFIG_FILE}")"
+    gSECRETS_FILE="$(cygpath -w "${gSECRETS_FILE}")"
+    gPROPS_FILE="$(cygpath -w "${gPROPS_FILE}")"
+    gFEATS_FILE="$(cygpath -w "${gFEATS_FILE}")"
 fi
 
 declare -g gAPP_NAME=""

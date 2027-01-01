@@ -6,7 +6,7 @@
 # ---------------------------------------------------------------------------
 source "$(dirname "${BASH_SOURCE[0]}")/../../commons.sh"
 
-file_mustExists "${gCONFIG_FILE}"
+file_mustExists "${gPROPS_FILE}"
 
 VENDOR="$(registry_vendorGet)"
 VENDOR="${VENDOR,,}"
@@ -16,7 +16,7 @@ stage_validate "${STAGE}"
 log "Vendor / Stage: ${VENDOR} / ${STAGE}."
 printf '\n'
 
-yq -o=json '.' "${gCONFIG_FILE}" | jq -r --arg v "${VENDOR}" --arg s "${STAGE}" '
+yq -o=json '.' "${gPROPS_FILE}" | jq -r --arg v "${VENDOR}" --arg s "${STAGE}" '
     def isleaf:
         if type == "object" then
             has("value")

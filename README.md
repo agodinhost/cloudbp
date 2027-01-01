@@ -42,7 +42,7 @@ cloudbp/                     the tool folder (can be on the OS PATH)
 │       ├── azure/           provider folder for Azure
 │       │   ├── create-<resource>.sh one action file per resource
 │       │   ├── delete-<resource>.sh one action file per resource
-│       │   ├── setup-<resource>.sh  sets config, features or vault values
+│       │   ├── update-<resource>.sh sets properties, features or vault values
 │       │   ├── select-<target>.sh   selects the stage or the vendor
 │       │   ├── list-<target>.sh     lists one YAML file
 │       │   ├── commons/             Azure shared functions
@@ -98,9 +98,9 @@ cloudbp.sh create openTelemetry
 ## How to run an action
 
 `cloudbp.sh` takes the action and the resource. The action is `create`,
-`delete`, `list` or `setup`. For `list`, the resource is the target to list:
+`delete`, `list` or `update`. For `list`, the resource is the target to list:
 `registry`, `blueprint`, `config` (config values and feature flags) or `vault` (vault key names).
-For `setup`, the resource is `config`, `features` or `vault`.
+For `update`, the resource is `properties`, `features` or `vault`.
 The current vendor comes from `app.vendor` in `registry.yaml`.
 Run it from the project folder that has the YAML files.
 
@@ -113,9 +113,9 @@ bash ../../cloudbp/cloudbp.sh list registry
 bash ../../cloudbp/cloudbp.sh list blueprint
 bash ../../cloudbp/cloudbp.sh list config
 bash ../../cloudbp/cloudbp.sh list vault
-bash ../../cloudbp/cloudbp.sh setup config
-bash ../../cloudbp/cloudbp.sh setup features
-bash ../../cloudbp/cloudbp.sh setup vault
+bash ../../cloudbp/cloudbp.sh update properties
+bash ../../cloudbp/cloudbp.sh update features
+bash ../../cloudbp/cloudbp.sh update vault
 bash ../../cloudbp/cloudbp.sh select stage dev
 bash ../../cloudbp/cloudbp.sh select vendor azure
 ```
@@ -129,24 +129,24 @@ resourceGroup serviceBus storageAccount vnet`.
 Each action file is small. It sources its commons file and runs the action,
 so no action lives in the dispatcher.
 
-### Setup values
+### Update values
 
-`setup` needs the App Configuration store or the Key Vault to exist. Run `create appConfig`
-and `create keyVault` first. `setup` uses the current stage as the App Configuration label.
+`update` needs the App Configuration store or the Key Vault to exist. Run `create appConfig`
+and `create keyVault` first. `update` uses the current stage as the App Configuration label.
 
-- `setup config`: sets each item under `<vendor>.config` in App Configuration.
+- `update properties`: sets each item under `<vendor>.properties` in App Configuration.
   The key is the item path, for example `cosmosdb.connection`.
   A stage value overrides the `value` key. A value like `@resources:cosmosdb.endpoint`
   is read from `registry.yaml` for the current vendor and stage.
   The `description` key sets the key description. A nested item without a description
   uses the description of the nearest parent block.
-- `setup features`: sets each item under `<vendor>.features` as a feature flag.
+- `update features`: sets each item under `<vendor>.features` as a feature flag.
   The value is `true` or `false`. The `description` key sets the feature description.
-- `setup vault`: sets each item under `<vendor>.vault` as a Key Vault secret.
+- `update vault`: sets each item under `<vendor>.vault` as a Key Vault secret.
   A stage value overrides the `value` key. Underscores in key names become `-`,
   because Key Vault secret names allow only letters, digits and dashes.
 
-An empty value for the stage is skipped with a warning. Rerun `setup` after you fill it.
+An empty value for the stage is skipped with a warning. Rerun `update` after you fill it.
 Values are not printed.
 
 ### Select the stage and the vendor
@@ -168,7 +168,7 @@ Values are not printed.
 ## Add a new action
 
 1. Create the file `src/vendors/azure/<action>-<resource>.sh` in the `azure` folder.
-   The action is `create`, `delete`, `setup` or `select`.
+   The action is `create`, `delete`, `update` or `select`.
    Start the file with a short `#` comment and the line
    `# Usage: bash cloudbp.sh <action> <resource>`.
 2. Source `commons/azr-<resource>.sh` when it exists. Else source `commons/azr-commons.sh`.
@@ -292,11 +292,11 @@ The test needs ShellCheck and does not touch Azure.
 - `src/vendors/azure/list-config.sh`: list the config values and feature flags for the current vendor and stage
   from `config.yaml`. A stage value overrides the `value` key.
 - `src/vendors/azure/list-vault.sh`: list the vault key names for the current vendor from `vault.yaml`.
-- `src/vendors/azure/setup-config.sh`: set the config values from `config.yaml` in App Configuration
+- `src/vendors/azure/update-properties.sh`: set the properties from `config.yaml` in App Configuration
   for the current vendor and stage.
-- `src/vendors/azure/setup-features.sh`: set the feature flags from `config.yaml` in App Configuration
+- `src/vendors/azure/update-features.sh`: set the feature flags from `config.yaml` in App Configuration
   for the current vendor and stage.
-- `src/vendors/azure/setup-vault.sh`: set the vault secrets from `vault.yaml` in Key Vault
+- `src/vendors/azure/update-vault.sh`: set the vault secrets from `vault.yaml` in Key Vault
   for the current vendor and stage.
 - `.shellcheckrc`: ShellCheck configuration for this folder.
 - `tests/shellcheck.test.sh`: ShellCheck test for the dispatcher and every script.

@@ -7,13 +7,13 @@
 # > cloudbp.sh select <stage|vendor>
 # > cloudbp.sh create <resource> <value>
 # > cloudbp.sh delete <resource> <value>
-# > cloudbp.sh setup <config|features|vault>
+# > cloudbp.sh update <properties|features|vault>
 #
 # > cloudbp.sh list registry
 # > cloudbp.sh select stage dev
 # > cloudbp.sh create containerApps
 # > cloudbp.sh delete openTelemetry
-# > cloudbp.sh setup config
+# > cloudbp.sh update properties
 #
 # The current provider comes from app.vendor in registry.yaml.
 # Run it from the project folder. The YAML files (blueprint.yaml,
@@ -53,7 +53,7 @@ usage() {
 
     printf 'Usage: %s <create|delete> <resource>\n' "$(basename "${0}")" >&2
     printf '       %s list <target>\n' "$(basename "${0}")" >&2
-    printf '       %s setup <resource>\n' "$(basename "${0}")" >&2
+    printf '       %s update <resource>\n' "$(basename "${0}")" >&2
     printf '       %s select <stage|vendor> <value>\n' "$(basename "${0}")" >&2
     printf 'Vendors: %s\n' "${gCLOUDBP_VENDORS}" >&2
     for vendor in ${gCLOUDBP_VENDORS}; do
@@ -74,13 +74,13 @@ usage() {
         lists="${lists% }"
         printf '%s list targets: %s\n' "${vendor}" "${lists}" >&2
         lists=""
-        for file in "${gCLOUDBP_HOME}/src/vendors/${vendor}"/setup-*.sh; do
+        for file in "${gCLOUDBP_HOME}/src/vendors/${vendor}"/update-*.sh; do
             [[ -f "${file}" ]] || continue
             name="$(basename "${file}" .sh)"
-            lists+="${name#setup-} "
+            lists+="${name#update-} "
         done
         lists="${lists% }"
-        printf '%s setup resources: %s\n' "${vendor}" "${lists}" >&2
+        printf '%s update resources: %s\n' "${vendor}" "${lists}" >&2
         lists=""
         for file in "${gCLOUDBP_HOME}/src/vendors/${vendor}"/select-*.sh; do
             [[ -f "${file}" ]] || continue
@@ -122,10 +122,10 @@ if [[ -z "${gCLOUDBP_ACTION}" ]]; then
 fi
 
 case "${gCLOUDBP_ACTION}" in
-    create|delete|list|setup|select)
+    create|delete|list|update|select)
         ;;
     *)
-        printf "ERROR: unknown action '%s'. Use 'create', 'delete', 'list', 'setup' or 'select'.\n" "${gCLOUDBP_ACTION}" >&2
+        printf "ERROR: unknown action '%s'. Use 'create', 'delete', 'list', 'update' or 'select'.\n" "${gCLOUDBP_ACTION}" >&2
         usage
         exit 1
         ;;

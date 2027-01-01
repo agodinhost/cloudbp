@@ -6,7 +6,7 @@
 # ---------------------------------------------------------------------------
 source "$(dirname "${BASH_SOURCE[0]}")/../../commons.sh"
 
-file_mustExists "${gVAULT_FILE}"
+file_mustExists "${gSECRETS_FILE}"
 
 VENDOR="$(registry_vendorGet)"
 VENDOR="${VENDOR,,}"
@@ -15,7 +15,7 @@ log "Vendor: ${VENDOR}."
 printf '\n'
 
 if ! yq -e ".[\"${VENDOR}\"].vault | tag == \"!!map\"" \
-    "${gVAULT_FILE}" >/dev/null 2>&1; then
+    "${gSECRETS_FILE}" >/dev/null 2>&1; then
     error "No vault keys found for vendor '${VENDOR}'"
 fi
 
@@ -23,4 +23,4 @@ VENDOR="${VENDOR}" yq -r '
     .[strenv(VENDOR)].vault
     | to_entries[]
     | "vault.\(.key)"
-' "${gVAULT_FILE}"
+' "${gSECRETS_FILE}"

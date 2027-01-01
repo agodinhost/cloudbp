@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
 # Sets the app config values in App Configuration for the current vendor and stage.
-# Usage: cloudbp.sh setup config
+# Usage: cloudbp.sh update properties
 # The stage is the App Configuration label. A stage value overrides the value key.
 # Values like "@resources:<path>" are read from registry.yaml.
 # ---------------------------------------------------------------------------
@@ -9,12 +9,10 @@ source "$(dirname "${BASH_SOURCE[0]}")/commons/azr-appConfig.sh"
 
 azr_check
 registry_appLoad
-
 APPCONFIG="$(azrRegistry_req "appConfig.name")"
-
 log "App Configuration: ${APPCONFIG} (label '${gCUR_STAGE}')."
 
-ENTRIES="$(yaml_stageEntries "${gCONFIG_FILE}" "[\"${gCUR_VENDOR}\",\"properties\"]" "${gCUR_STAGE}")"
+ENTRIES="$(yaml_stageEntries "${gPROPS_FILE}" "[\"${gCUR_VENDOR}\",\"properties\"]" "${gCUR_STAGE}")"
 SET_COUNT=0
 SKIP_COUNT=0
 

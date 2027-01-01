@@ -30,30 +30,30 @@ actions:
   - list
   - create
   - delete
-  - setup
+  - update
 
 schema:
 # ----------------------------------------------------------------------------------------------------------------------
 # Each vendor has its own product names, keywords and lingo - we MUST respect that to avoid misunderstandings.
 # ----------------------------------------------------------------------------------------------------------------------
 
-  config:
+  properties:
     dynamicName:
-      description: optional, config entry description.
-      value: optional, config entry value for all stages.
-      stages[]: optional, overrides one or more entry values per stage.
+      description: optional, property entry description.
+      value: optional, property entry value for all stages.
+      stages[]: optional, overrides one or more property entry values per stage.
 
   features:
     dynamicName:
       description: optional, feature entry description.
       value: optional, feature entry value for all stages.
-      stages[]: optional, overrides one or more entry values per stage.
+      stages[]: optional, overrides one or more feature entry values per stage.
 
-  vault:
+  secrets:
     dynamicName:
-      description: optional, vault entry description.
-      value: optional, vault entry value for all stages.
-      stages[]: optional, overrides one or more entry values per stage.
+      description: optional, secret entry description.
+      value: optional, secret entry value for all stages.
+      stages[]: optional, overrides one or more secret entry values per stage.
 
 # ----------------------------------------------------------------------------------------------------------------------
 # schema:

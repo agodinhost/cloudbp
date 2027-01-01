@@ -159,11 +159,24 @@ blueprint_get() {
     yq -r "${path} // \"\"" "${gBLUEPRINT_FILE}"
 }
 
+blueprint_resourceDeclared() {
+    local path="${1:?Blueprint path is required}"
+    local resource
+    resource="$(blueprint_get "${path}")"
+    if [[ -z "${resource}" ]]; then
+        error "Resource '${path}' NOT declared into your blueprint file"
+    fi
+}
+
 # Resolves a blueprint YAML property.
-# .<vendor>.<stage>
-# .<vendor>
+# .<vendor>.<stage>.resource.targetEntry
+# .<vendor>.resource.targetEntry
 # def
 # if no input def then REQUIRED.
+#
+# TODO: this function must be reviewed
+# it should get the first matching path starting from right to left
+# from context=resource
 blueprint_resolve() {
     local path="${1:?Blueprint path is required}"
     # optional
@@ -249,7 +262,6 @@ blueprint_forEach() {
 # Stops when a project YAML file is missing from the current folder.
 file_mustExists() {
     local file="${1:?File path is required}"
-
     if [[ ! -f "${file}" ]]; then
         error "File not found: '${file}'. Run the command from the project folder that has the CloudBP YAML files."
     fi
@@ -258,7 +270,6 @@ file_mustExists() {
 # Stops when the stage is not one of the supported values.
 stage_validate() {
     local stage="${1:?Stage is required}"
-
     case "${stage}" in
         dev|hml|prd)
             ;;
@@ -266,6 +277,21 @@ stage_validate() {
             error "Invalid Stage: '${stage}'"
             ;;
     esac
+}
+
+pattern_resolve() {
+    local pattern="${1:?Pattern is required}"
+    local variable value placeholder
+    while [[ "${pattern}" =~ \$\{([a-zA-Z_][a-zA-Z0-9_]*)\} ]]; do
+        placeholder="${BASH_REMATCH[0]}"
+        variable="${BASH_REMATCH[1]}"
+        if [[ ! -v "${variable}" ]]; then
+            error "UNDEFINED Variable '${variable}'"
+        fi
+        value="${!variable}"
+        pattern="${pattern//"${placeholder}"/"${value}"}"
+    done
+    printf '%s\n' "${pattern}"
 }
 
 # ----------------------------------------------------------------------------------------------------------------------

@@ -112,6 +112,7 @@ azrRegistry_notCreated() {
 }
 
 # Resolves a parameter path. A stage value overrides the app default.
+# MOVE: should be in commons.sh
 azrBlueprint_path() {
     local SHORT_PATH="${1}"
     local STAGE_PATH=".azure.${gCUR_STAGE}.${SHORT_PATH}"
@@ -258,14 +259,24 @@ azrResource_prepareName() {
     display="${resObj[1]}"
     short="${resObj[2]}"
 
-    #TODO: prepare using namingPattern from blueprint, if available
-    #TODO: or use the default below.
+    local userName name namingPattern
+    userName="$(blueprint_get ".azure.${resource}.name")"
+    if [[ -z "${userName}" ]]; then
+        namingPattern="$(blueprint_get ".app.namingPattern")"
+        if [[ -z "${namingPattern}" ]]; then
+            name="${gAPP_NAME}-${short}-${gCUR_STAGE}"
+        else
+            name="$(pattern_resolve "$namingPattern")"
+            if [[ -z "${name}" ]]; then
+                warn "Could not resolve the namingPattern '${namingPattern}'"
+            fi
+        fi
+    else
+        name="${userName}"
+    fi
 
-    local name
-    name="${gAPP_NAME}-${short}-${gCUR_STAGE}"
     # resObj[3] = name
     resObj+=("${name:-$resource}")
-    log "${display}: ${name}"
 }
 
 azrCreate_prepare() {
@@ -280,6 +291,7 @@ azrCreate_prepare() {
     fi
 
     azrSchema_getResource gACTION_ARGS
+    blueprint_resourceDeclared ".azure.${gACTION_ARGS[0]}"
     azrResource_notCreatedYet gACTION_ARGS
     azrResource_prepareName gACTION_ARGS
 }
@@ -296,6 +308,7 @@ azrDelete_prepare() {
     fi
 
     azrSchema_getResource gACTION_ARGS
+    blueprint_resourceDeclared ".azure.${gACTION_ARGS[0]}"
 
     local display name
     display="${gACTION_ARGS[1]}"

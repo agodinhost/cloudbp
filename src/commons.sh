@@ -133,20 +133,20 @@ registry_appLoad() {
 }
 
 # Resolves a value reference to registry.yaml for the current vendor and stage.
-# Example: "@resources:cosmosdb.endpoint" reads .<vendor>.<stage>.cosmosdb.endpoint.
+# Example: "@resource:cosmosdb.endpoint" reads .<vendor>.<stage>.cosmosdb.endpoint.
 # A value without the prefix is returned unchanged.
 registry_refResolve() {
     local value="${1?Value is required}"
     local vendor stage path
 
-    if [[ "${value}" != @resources:* ]]; then
+    if [[ "${value}" != @resource:* ]]; then
         printf '%s\n' "${value}"
         return 0
     fi
 
     vendor="$(registry_vendorGet)"
     stage="$(registry_stageGet)"
-    path="${value#@resources:}"
+    path="${value#@resource:}"
     registry_get ".${vendor}.${stage}.${path}"
 }
 
@@ -310,8 +310,8 @@ yaml_stageEntries() {
         def isleaf:
             if type == "object" then
                 has("value")
-                or ((has("description") or has("dev") or has("hml") or has("prd"))
-                    and ((keys - ["description", "value", "dev", "hml", "prd"]) | length) == 0)
+                or ((has("description") or has("dev") or has("qa") or has("prd"))
+                    and ((keys - ["description", "value", "dev", "qa", "prd"]) | length) == 0)
             else
                 false
             end;
@@ -320,7 +320,7 @@ yaml_stageEntries() {
             if type == "object" and (isleaf | not) then
                 (if has("description") then .description else $d end) as $nd
                 | to_entries[]
-                | select(.key as $k | ["description", "dev", "hml", "prd"] | index($k) | not)
+                | select(.key as $k | ["description", "dev", "qa", "prd"] | index($k) | not)
                 | .key as $k
                 | .value
                 | flat(if $p == "" then $k else "\($p).\($k)" end; $stage; $nd)
